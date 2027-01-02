@@ -48,6 +48,10 @@ Estimated price: 10 to 25 CAD plus shipping.
 - Solder the two wires to G and SW on the lid board. Either way around works.
 - Use a 4-pin socket at LID, so that no 2-pin motor plug fits into it.
 
+**Q1**
+
+- The dot marks its gate, pin 1.
+
 **Pico 2**
 
 - Pins 1 and 40 (GP0 and VBUS) are not used. Their holes have no pad, so leave them unsoldered.
@@ -58,21 +62,3 @@ Estimated price: 10 to 25 CAD plus shipping.
 Keep all the KiCad files in one folder. The schematic shows the circuit but does not drive the board: both come from the scripts in [`source/`](../source/).
 
 The copper areas in `glove_board.kicad_pcb` are filled. After a change, press <kbd>B</kbd> to fill them again, then run the design rule check. The scripts write an unfilled copy to [`source/`](../source/). Order from the Gerbers, not from this copy.
-
-## Changes
-
-**Rev 3.1** (nothing has moved since rev 3)
-
-- D3 is an SMBJ8.5A instead of an SMBJ10A. It should hold a voltage spike closer to the motor drivers' 11.8 V limit.
-- Tight gaps are wider.
-- Loose bits of copper that touched nothing are gone from the Gerbers. Use the files from 2027-01-02 or later.
-
-**Rev 3** (same parts as rev 2)
-
-- BAL socket: moved to the front of the left strip, within reach of the battery's own 45 mm balance wires.
-- F2, F3 (0.5 A): moved directly behind BAL, on the back.
-- BATT pads: moved to the rear end of the strip. The XT30 pair lies on the bare strip between the two white lines.
-- F1, Q1: moved to the back so the plug can lie flat. The dot on Q1 marks its gate, pin 1.
-- Buzzer holes: 5.25 mm apart and 1.0 mm wide, to fit buzzers with 5 or 5.5 mm pin spacing.
-
-Each board fits only the box of its own revision.

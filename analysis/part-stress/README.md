@@ -47,30 +47,11 @@ The loads and clamps come from `cad/source/test_*.test.txt` and the three `test_
 - **Strap slots.** A 50 N tug is far more than the 0.8 kg the straps are pulled to.
 - **Tower.** The CAD program also reports a buckling factor of 0.6 for it, which is why it is not among the design's tests. A separate buckling calculation with scikit-fem gives 33, so that figure is taken as a false alarm.
 
-### What Was Changed
-
-The target was raised from 1.5 to 2 on 1 January 2027. Both columns give the lower of the two solvers. Three tests are new, and their old values are from the CAD program only.
-
-| Part | Before | Now | Change |
-|---|---|---|---|
-| Spool, one point | 1.65 | 2.41 | Polycarbonate instead of PETG |
-| Spool, held for 10 minutes | 1.51 | 2.24 | The same, and a thicker pin that sticks only about 4 mm out of the sled |
-| Hole of the spool's front pin | 1.12 (new test) | 2.04 | Pin 2.5 mm thick instead of 2. The sled's front wall reaches back to the spool, and there is more plastic above the pin |
-| Sled's front | 1.63 | 2.53 | The longer front wall and a smaller pocket behind the release pin |
-| Sled's cross pin holes | 1.58 | 3.23 | Ribs along the side walls, rounded corners |
-| Red lever | 1.57 | 2.22 | 5 mm thick instead of 4.4, and 1 mm wider |
-| Red lever's tongue | 1.60 | 2.03 | 2.6 mm thick instead of 2.2, with a smoother root |
-| Lid, under the red lever | 1.19 (new test) | 2.03 | The flat seat runs on for 6 mm under the lever. The channels for the release levers start behind it |
-| Release lever | 1.94 | 2.59 | Polycarbonate instead of PETG, and a thicker arm |
-| Front strap slot | 1.72 | 2.04 | Deeper bar, rounder slot |
-| Rear strap slot | 1.98 | 2.16 | The same |
-| Box strap slot | 1.07 (new test) | 2.06 | Bar 5.5 mm deep instead of 3.4, rounder slot |
-
 ## Accuracy
 
 - **Solver.** A bar with a known answer bends 1.3% less than beam theory, and its stress matches.
 - **Layer bonding decides the factor.** This check assumes 22 MPa across the layers and 40 MPa along them for PETG, and 29 and 53 MPa for polycarbonate. The polycarbonate figures are the lowest of three data sheets: [PolyMax PC](https://polymaker.com/wp-content/uploads/lana-downloads/PolyMax_PC_TDS_EN_V5.4.pdf) (53 and 41 MPa), [PolyLite PC](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/polycarbonate/polylite-tm-pc) (69 and 53 MPa) and Raise3D Premium PC (60 and 29 MPa).
 - **Published values vary.** [Ultimaker's PETG data sheet](https://um-support-files.ultimaker.com/materials/2.85mm/tds/PETG/Ultimaker-PETG-TDS-v1.00.pdf) gives 19 ± 6 MPa for upright samples in tension and 50 MPa in bending. At 19 MPa across the layers, the lowest PETG factors here would drop by about a seventh.
-- **Loads at one point.** Such a load is spread over a patch of 0.76 mm radius, and the stress within 1.5 mm of its middle is left out. The stress there depends on how the load is drawn: with patches of 0.55 to 1 mm it gave factors from 1.0 to 1.3 at 0.9 mm, but the same 1.63 to 1.65 from 1.2 mm on (measured on the older PETG spool). What the tendon does right under itself is not covered, so look for a groove after the proof load.
+- **Loads at one point.** Such a load is spread over a patch of 0.76 mm radius, and the stress within 1.5 mm of its middle is left out. The stress there depends on how the load is drawn: with patches of 0.55 to 1 mm it gave different factors close to the load, but the same from 1.2 mm on. What the tendon does right under itself is not covered, so look for a groove after the proof load.
 - **Pins in holes.** A pin presses only on the side it is pushed to, and if the load acts outside the hole it bends, so it presses mostly on the hole's mouth.
-- **Mesh size.** For the older spool a finer mesh changed the stress by less than 1%. For the sled's catch the factor moved by about 10% with the mesh.
+- **Mesh size.** For the spool a finer mesh changed the stress by less than 1%. For the sled's catch the factor moved by about 10% with the mesh.

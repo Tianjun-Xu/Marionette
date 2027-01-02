@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## 2027-01-02
 
+### Removed
+
+- Everything outdated: the `archive/` folder, board rev 2, the first grip-force calculation, and the parts of the research notes about the earlier design with a lock. All of it is still in the history of the repository.
+
 ### Added
 
 - **Print files** for every part in [`cad/print/`](cad/print/README.md), checked and sliced, with rings and bands in up to five sizes per finger.
@@ -136,7 +140,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Removed
 
-- **Ratchets and servo.** The gears in the motors hold the tendons, and the motors unwind them to release. The previous version is in `archive/ratchet-version-2026-12-30`.
+- **Ratchets and servo.** The gears in the motors hold the tendons, and the motors unwind them to release.
 - Bulge in the pack lid.
 
 ### Fixed
@@ -146,7 +150,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Deprecated
 
-- All print files from 23 December, including the lock test. They are in `archive/`.
+- All print files from 23 December, including the lock test.
 
 ## 2026-12-24
 

@@ -14,19 +14,11 @@ One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery 
 | **Parts** | 63. The main switch sits on a small board that snaps off one corner |
 | **Checked with** | KiCad 8: electrical rules, design rules, netlist, footprints and Gerbers |
 
-The current glove has no servo and no cut-off switch, but it uses the same board. Leave the place marked SERVO empty, and solder a 10 mm piece of bare 22 AWG wire across the two CUT-OFF holes. The motors' supply runs through that wire. See [Wiring](../docs/wiring.md).
+The board has places for a servo and a cut-off switch that this glove does not use. Leave the place marked SERVO empty, and solder a 10 mm piece of bare 22 AWG wire across the two CUT-OFF holes. The motors' supply runs through that wire. See [Wiring](../docs/wiring.md).
 
 ## Schematic
 
 [`rev3/glove_board_schematic.pdf`](rev3/glove_board_schematic.pdf) shows the whole circuit on one page. The editable file is `rev3/glove_board.kicad_sch`, for KiCad 8. It uses KiCad's own symbols and is made from the same data as the board. Give a reviewer this page first.
-
-## Versions
-
-| Version | Folder | Status |
-|---|---|---|
-| Rev 3.1 | [`rev3/`](rev3/README.md) | **Current.** Wider gaps and 5 V copper, and D3 changed to an SMBJ8.5A |
-| Rev 3 | – | Replaced by rev 3.1. Moved the balance socket within reach of the battery's own 45 mm wires, put the XT30 behind it, and moved the main fuse and power transistor to the back |
-| Rev 2 | [`rev2/`](rev2/README.md) | Replaced. Made for an earlier box |
 
 ## Ordering
 

@@ -2,13 +2,10 @@
 
 Sizing of the motors, Bowden sheaths, tendons and battery for a tendon-driven grip-augmentation glove. Literature notes, collected on 21 December 2026.
 
-**Current design:** The glove now uses four 6 V 380:1 low-power (LP) gearmotors instead of the HPCB version discussed here, a 2S 450 mAh battery, and greased 0.6 mm braided tendons in PTFE-lined spring housings. See [Design Decisions](../design-decisions.md).
-
 Labels: **[MFR]** marks a manufacturer or retailer claim that is not independently verified. **[SECONDARY]** marks a number from a citing source or search summary, not from the primary paper's text.
 
 ## Contents
 
-- [Assumptions Checked](#assumptions-checked)
 - [Bowden Friction](#bowden-friction)
 - [Actuators in Existing Gloves](#actuators-in-existing-gloves)
 - [Micro Gearmotors](#micro-gearmotors)
@@ -23,22 +20,8 @@ Labels: **[MFR]** marks a manufacturer or retailer claim that is not independent
 - **The N20 gearbox limits tendon tension.** At a 3 mm spool radius the instantaneous cap is about 65 N (most ratios) or about 82 N (380:1 and 1000:1).
 - **6 V HPCB 380:1 is the best N20 fit on 2S.** Current-limit each motor to about 0.9–1.0 A and close in two phases.
 - **HMPE braid strength margin shrinks fast.** A 0.5 mm braid is rated at roughly 40–56 kg [MFR], but knots cut it to about 40–50%.
-- **Creep is the weak point for a zero-power carry lock.** Use 0.6–0.8 mm tendon and design the lock to be re-tensioned.
+- **Creep matters for long holds.** A tendon under constant load slowly grows longer and has to be tightened again.
 - **A 2S 350 mAh pack is small.** It holds about 2.6 Wh, or about 25–35 minutes of continuous active use.
-
-## Assumptions Checked
-
-| Item | Assumption |
-|---|---|
-| Actuators | Four N20 micro gearmotors with encoders, one per finger |
-| Spool radius | ~3 mm |
-| Tendon | 0.5–0.8 mm Dyneema |
-| Sheath | Short PTFE-lined Bowden sheaths over the wrist |
-| Added grip | +20–30 N across four fingers |
-| Tendon tension | ~10x added fingertip force |
-| Sheath friction budget | x1.5 for ~180–270 deg total bend |
-| Battery | 2S ~350 mAh LiPo |
-| Static loads | Zero-power carry lock |
 
 ## Bowden Friction
 
@@ -82,39 +65,6 @@ Question checked: whether x1.5 is a reasonable budget for ~180–270 deg total b
 
 A tendon on a spool must stay under tension or it can derail. SNU's slack-enabling mechanism (used on Exo-Glove) keeps the motor-side tendon tensioned while the glove-side tendon goes slack. ([SNU Biorobotics lab paper](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_ed5f7e71c048437eae45216a8065c3c5.pdf))
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-The CMU efficiency of 0.53 at 2π gives µ = -ln(0.53)/(2π) ≈ 0.10.
-
-Capstan factor T_motor/T_finger = e^(µθ):
-
-| µ | 90 deg | 180 deg | 270 deg | 360 deg |
-|---|---|---|---|---|
-| 0.05 | 1.08 | 1.17 | 1.27 | 1.37 |
-| 0.08 | 1.13 | 1.29 | 1.46 | 1.65 |
-| 0.10 (≈ CMU measured) | 1.17 | 1.37 | 1.60 | 1.87 |
-| 0.13 | 1.23 | 1.50 | 1.85 | 2.26 |
-| 0.15 | 1.27 | 1.60 | 2.03 | 2.57 |
-| 0.20 | 1.37 | 1.87 | 2.57 | 3.51 |
-
-- **Budget:** x1.5 is reasonable at about 180 deg with clean PTFE and Dyneema. At 270 deg, budget **x1.6 nominal and x2.0 worst case** (tight radii, sweat or grit, high load, aged liner).
-- **Total bend:** include every place the tendon slides: wrist sheath bends, the turn into the spool, and especially glove-side guides over the knuckles and fingers. In soft gloves those guides often add more friction than the sheath itself (see the 37% overall efficiency under [Actuators in Existing Gloves](#actuators-in-existing-gloves)).
-- **Carry lock:** when the hand loads the tendon and the lock holds at the motor end, sheath friction resists tendon movement toward the hand. The lock sees roughly finger tension / e^(µθ), not more. Friction helps holding and hurts driving.
-- **Position control:** when the motor pays out tendon, finger-side tension lags. This produces the dead zone and hysteresis that Alicea et al. observed. Encoder position control at the motor will not equal fingertip force control without a force sensor or a hysteresis model.
-- **Sheath type (reasoning, not measured):** plain PTFE tube compresses and shortens under load, causing lost motion and hysteresis. A coil-wound, compression-resistant housing with a PTFE liner (the Alicea build, or bicycle *brake* housing) keeps length better. Bicycle *shift* housing (longitudinal strands) is compressionless but stiff to bend.
-- **Bend radius:** keep it large, at least ~20–30 mm if possible, given the guidance above. This radius is engineering judgment, not a sourced figure.
-- **Preload:** in the ideal capstan model friction is proportional to tension, so efficiency does not depend on load. Real data (Alicea; UMN thesis) deviate, with a dead zone at low load. A small standing preload (a few N) removes slack and dead zone at the cost of constant friction and spool torque.
-
-### Open Questions
-
-- Not found: a paper that directly measures efficiency vs. bend angle for Dyneema in PTFE-lined sheaths at glove-scale loads (10–100 N).
-- Best follow-ups, not retrieved (connection refused, 403, binary PDF): the CMU, UMN and ETH texts (Hofmann, "Bowden cable based remote actuation system for wearables") and "Sensorless model-based tension control for a cable-driven exosuit" (arXiv 2406.18412).
-- Not found: quantitative data on **speed** dependence (viscous or Stribeck effects) for PTFE-Dyneema pairs.
-- A search snippet reported that tension-control error fell from 5.21 N to 0.50 N over 0–400 deg sheath bend with bend-angle compensation. The attribution is unclear (possibly Jeong & Cho 2019), so it is not treated as fact.
-- Not found: a Harvard soft-exosuit Bowden efficiency number.
-
 ## Actuators in Existing Gloves
 
 - **One actuator for several fingers is the norm.** Most published soft tendon gloves use underactuation, differentials or synergies: HERO, Gerez et al.'s four-output differential, Alicea et al. (one Maxon EC-i 40 for three tendons) and the Exo-Glove / Exo-Glove Poly family. They deliver roughly 6–16 N fingertip or pinch force.
@@ -138,22 +88,6 @@ Capstan factor T_motor/T_finger = e^(µθ):
 
 - **Alicea comparison table:** fingertip force of about 15 N for its own glove, 6–8 N for Exo-Glove Poly II, 10 N for HERO and 15 N for the SEM glove. [SECONDARY] The extracted table was garbled, so verify against the original. ([SSSA repository PDF](https://www.iris.sssup.it/retrieve/0ed37e5e-563a-4ea8-9aab-531e458dbb5e/03_p_2021_a-soft-synergy-based-robotic-glove-for-grasping-assistance.pdf))
 - **Conflicting Exo-Glove figures:** the 20 N pinch and 40 N grasp figures conflict with the 6–8 N fingertip figure. The two likely measure different things (pinch or grasp vs. per fingertip).
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Benchmark:** a fingertip addition of **5–7.5 N per finger** (the project target of 20–30 N over four fingers) matches or exceeds most published soft tendon gloves (6–16 N). Achievable, but not conservative.
-- **The 10x tension multiplier is plausible for lateral or low-moment-arm routing but pessimistic for palmar routing.** The Haptics 2023 glove's 37% grasp/motor ratio means motor force was about 2.7x total grasp force *including* all friction, with a different routing and force definition.
-- **Rough biomechanics (not sourced):** with a joint moment arm r_t and a 40–90 mm lever L to the contact point, F_tip/T ≈ r_t/L. That is about 1/4 to 1/10 for r_t of 8–10 mm, and 1/10 to 1/20 for r_t of 3–5 mm (lateral routing).
-- **Highest-value test:** measure tendon tension vs. fingertip force on the real glove early. It scales every motor and battery number below.
-- **One motor per finger** buys independent control and redundancy at the cost of four motors' mass, current and wiring. The literature favors one stronger motor plus a differential or whiffletree for grasping-only assist. That is a viable fallback if four N20s fall short (see [Micro Gearmotors](#micro-gearmotors)).
-
-### Open Questions
-
-- Not found: closing time or speed in any retrieved source.
-- RoboGlove (NASA/GM) actuator specs were not retrieved. Patents for its "grasp assist system" surfaced but were not read.
-- Motor model and ratio for Graspy Glove, Exo-Glove Poly II and Bioservo were not retrieved.
 
 ## Micro Gearmotors
 
@@ -206,69 +140,13 @@ All [MFR], from the [Pololu micro metal gearmotor category page](https://www.pol
 - **Actuonix L12 listings:** one 210:1 6 V listing shows 45 N at 2.5 mm/s peak power, 450 mA stall, 117 x 17 x 14.5 mm, 39 g. A 12 V 30 mm listing shows 34 g. [MFR/retailer]
 - **Micro gearmotors in a wearable:** Xu et al. used 380:1 and 1000:1 units and reached 5–8 N per fingertip. The motor model is not named. ([PMC10079272](https://pmc.ncbi.nlm.nih.gov/articles/PMC10079272/))
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-**Requirement.** +20–30 N over 4 fingers is 5–7.5 N per finger. At 10x that is 50–75 N of finger-side tension. At x1.5 friction it is **75–113 N at the spool** (80–120 N at x1.6; 100–150 N at x2.0). At r = 3 mm, 75 N needs 0.225 N·m (2.3 kg·cm) and 113 N needs 0.34 N·m (3.5 kg·cm).
-
-**Gearbox ceiling.** Tension at Pololu's instantaneous limit = limit torque / r:
-
-| Spool radius | 2.0 kg·cm limit (most ratios) | 2.5 kg·cm limit (380:1, 1000:1) |
-|---|---|---|
-| 3.0 mm | 65 N | 82 N |
-| 2.5 mm | 78 N | 98 N |
-| 2.0 mm | 98 N | 123 N |
-
-With 10x and x1.5, a 3 mm N20 spool supports at most about 82/1.5/10 ≈ **5.5 N added per finger (~22 N total), right at the instantaneous limit with no margin**. Reaching 30 N total needs less tension per newton of grip (better routing, i.e., a larger tendon moment arm), a smaller spool or a bigger gearhead.
-
-**Speed.** 20 mm of travel at r = 3 mm is 1.06 output revolutions: an average of 127 rpm for 0.5 s or 64 rpm for 1 s. At r = 2.5 mm it is 1.27 rev (153 or 76 rpm). At r = 2 mm it is 1.59 rev (191 or 95 rpm).
-
-**Performance on 2S.** Assumes speed and stall torque scale linearly with voltage, r = 3 mm and 7.4 V nominal (8.4 V full charge is about 14% higher still).
-
-| Motor at 7.4 V | No-load | Stall torque (→ tension) | Stall current | Speed at gearbox limit | Current at limit | 20 mm, free | 20 mm, at limit | Tension at 25% stall current |
-|---|---|---|---|---|---|---|---|---|
-| HPCB 6V 210:1 | 197 rpm | 3.45 kg·cm (113 N) | 1.85 A | 83 rpm @65 N | 1.15 A | 0.32 s | 0.77 s | 28 N |
-| HPCB 6V 250:1 | 160 rpm | 3.95 kg·cm (129 N) | 1.85 A | 79 rpm @65 N | 1.03 A | 0.40 s | 0.80 s | 32 N |
-| HPCB 6V 298:1 | 136 rpm | 4.19 kg·cm (137 N) | 1.85 A | 71 rpm @65 N | 0.98 A | 0.47 s | 0.90 s | 34 N |
-| **HPCB 6V 380:1** | 105 rpm | 6.17 kg·cm (202 N) | 1.85 A | 62 rpm @82 N | 0.86 A | 0.61 s | 1.02 s | 50 N |
-| HPCB 6V 1000:1 | 41 rpm | 13.6 kg·cm (443 N) | 1.85 A | 33 rpm @82 N | 0.49 A | 1.56 s | 1.92 s | 111 N |
-| HPCB 12V 380:1 | 52 rpm | 3.08 kg·cm (101 N) | 0.46 A | 10 rpm @82 N | 0.38 A | 1.21 s | 6.4 s | 25 N |
-| HPCB 12V 1000:1 | 22 rpm | 6.17 kg·cm (202 N) | 0.46 A | 13 rpm @82 N | 0.22 A | 2.95 s | 5.0 s | 50 N |
-
-- **The 6 V HPCB motors stall well above the gearbox limit on 2S** (e.g., 380:1 stalls at about 6.2 kg·cm against a 2.5 kg·cm limit). Without a current limit they *will* strip gears at stall.
-- **Current limit:** set each driver near the "Current at limit" column (~0.85–1.0 A). It then also limits gearbox torque and battery current.
-- **12 V HPCB versions fit 2S poorly.** At 7.4 V they run at about 62% speed and torque, so 380:1 is too slow (≥1.2 s free closing).
-- **Recommended N20 configuration:** 6 V HPCB 380:1 (steel plates, higher 2.5 kg·cm limit) with r ≈ 2.5–3 mm, current-limited and PWM-capped near a 6 V equivalent to protect brushes. Free closing takes about 0.6–0.75 s, then a squeeze to 82–98 N.
-- **Faster option:** 298:1 or 250:1 at r = 3 mm (0.4–0.5 s free, 65 N cap).
-- **Two-phase control:** high-speed, low-current closing until contact (detected by encoder speed drop or current rise), then a force phase that needs only a few mm of travel.
-- **Power check:** 82 N over 20 mm in 0.5 s is 3.3 W per motor. N20 maximum output is about 1–1.3 W at 6 V (≈1.5–2 W at 7.4 V), so full force over full travel is impossible. Full force is only needed over the last few mm (tissue and object compliance plus tendon stretch), so two-phase control works.
-- **Holding:** at the ≤25%-of-stall continuous guidance (≈0.46 A at 7.4 V), 380:1 holds about 50 N and 298:1 about 34 N at r = 3 mm. Each motor turns about 3.4–4.4 W into winding heat (stalled, so no mechanical output). Dynamic grip should last seconds, not minutes, which supports the carry-lock design. Do not use the motors as a static brake.
-- **Encoder resolution:** 12 CPR x 380 ≈ 4,560 counts per spool revolution, about 0.004 mm of tendon per count at r = 3 mm. Ample for position control, but it measures spool position, not fingertip force.
-- **Spool radius tradeoff:** a smaller r raises available tension but sharpens the bend on the Dyneema. D/d at r = 2 mm with a 0.6 mm tendon is about 6.7, which lowers braid strength and life (see [Tendon Materials](#tendon-materials)). Do not go below r ≈ 2.5 mm without testing. Keep the 20 mm stroke in one layer (≈1–1.3 turns) so the effective radius does not grow as tendon stacks.
-
-**Alternatives, ranked for this pack:**
-
-1. **10 mm precision planetary (maxon GPX10 or Faulhaber 10/1):** 0.1–0.15 N·m *continuous* (33–50 N at 3 mm), 0.2 N·m intermittent for maxon. Not stronger than the N20's instantaneous rating, but rated for continuous duty with better efficiency and life, at far higher cost.
-2. **12–16 mm planetary class (e.g., Faulhaber 1024 SR + 12/4, up to 0.3 N·m ≈ 100 N at 3 mm, [MFR]):** the class that actually meets 75–113 N at r = 3 mm. Four will not fit a 4.6 x 5 x 1.5 cm pack; one or two plus a differential might.
-3. **One larger motor plus differential or whiffletree** (as in HERO, Gerez et al., Alicea et al.): fewer, stronger actuators, but no independent finger control.
-4. **Actuonix L12:** 80 N max at 210:1 but 6.5 mm/s no-load, so 20 mm takes ≥3 s. Too slow. The 100:1 version (42 N, ≥1.5 s) is also marginal.
-5. **Coreless or brushless micro drives** (Maxon DCX/EC, Faulhaber SR): better efficiency and life, but the gearhead torque rating stays the binding constraint at this size.
-
-### Open Questions
-
-- Mass: individual Pololu product pages (not fetched) are commonly quoted at about 9.5 g (10.5 g for 1000:1). Unverified.
-- Not found: Pololu *continuous* gearbox torque or lifetime-vs-load data. Only the instantaneous limit and the 25%-of-stall-current guidance are published.
-- Real stall current at 7.4–8.4 V includes brush and contact effects. The linear scaling above is first-order only.
-- Not found: DCX 10 motor mass and 1024 SR + 10/1 combined continuous torque.
-
 ## Tendon Materials
 
 Scope: Dyneema/UHMWPE, Spectra, Kevlar and steel at 0.5–0.8 mm.
 
 - **Strength:** 8-strand HMPE (Dyneema/Spectra) fishing braid at about 0.5 mm is rated at roughly 40–56 kg (≈390–550 N) [MFR].
 - **Margin:** knots cut HMPE to about 40–50% of rated strength, and catalog ratings vary by about 20%.
-- **Creep:** the real weakness for a zero-power carry lock. It depends on load and temperature, and is much worse in common grades (SK75 class) than in creep-optimized grades (SK78, DM20).
+- **Creep:** it depends on load and temperature, and is much worse in common grades (SK75 class) than in creep-optimized grades (SK78, DM20).
 - **Recommendation:** use 0.6–0.8 mm, terminate with splices, crimps or capstan wraps instead of knots, and design the lock to be re-tensioned.
 
 ### Braid Ratings
@@ -306,18 +184,6 @@ Sources disagree on SK99 creep:
 | DOGlove | 0.6 mm braided stainless wire | [arXiv 2502.07730](https://arxiv.org/pdf/2502.07730) |
 | Bowden robotic hand | 0.75 mm nylon-coated stainless in 1 mm ID PTFE | [arXiv 2512.24657](https://arxiv.org/pdf/2512.24657) |
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Safety factor:** a 0.5 mm braid (~400 N rated) holds ≈160–200 N when knotted, so the factor against a 113 N peak tendon load is only about 1.4–1.8.
-- **Thicker braid:** 0.6–0.8 mm (rated higher, but check the specific product) with spliced, crimped or capstan-wrap terminations gives more room. Bending over a 2–3 mm spool radius and fabric guides lowers strength further (not quantified).
-- **Capstan wraps:** 2–3 turns on the spool before the anchor cut the load at the anchor knot by e^(µθ) (friction value for PE on the spool material not sourced). A cheap way to keep knot strength loss from governing.
-- **DM20 creep rate:** the patent figure is about 0.0047 %/h, or ≈0.11 %/day, for the *creep-optimized* grade at high stress near skin temperature.
-- **Carry lock and creep:** at a stress near 900 MPa and 30–35 C, even DM20 creeps on the order of 0.1%/day. Generic fishing braid (often SK71/SK75 class, not verified per product) creeps faster.
-- **Effect on length:** over a ~300–400 mm tendon, a 0.1–1% change is 0.3–4 mm. Negligible within one carry, but it matters over days or weeks of stored tension. Tendons will lengthen permanently and need re-zeroing. Release tension when idle and auto-recalibrate spool zero from the encoder.
-- **Fiber stress:** 100 N on a 0.6 mm braid with about 0.15 mm² of fiber (assumed packing) is ≈670 MPa, the same order as the patent test stress. Carry-lock loads may sit in the regime where creep is noticeable.
-
 ### Material Comparison
 
 General knowledge, not sourced, so verify:
@@ -330,19 +196,12 @@ General knowledge, not sourced, so verify:
 
 HMPE remains the right default for this application, with creep managed by design.
 
-### Open Questions
-
-- Not found: primary data for HMPE **knot strength by specific knot** at fishing-line diameters, **abrasion of Dyneema against PTFE liners**, or **elastic stretch** of 0.5–0.8 mm braid under 50–100 N.
-- Not found: sourced creep rates for fishing braid (fiber grade unknown) at 20–40% of breaking strength and 30–35 C.
-- Not found: sourced Kevlar or steel data at 0.5–0.8 mm.
-- Fishing-line diameters and ratings are manufacturer claims and vary by retailer. Tensile-test the actual spool lot.
-
 ## Battery and Runtime
 
 - **Power draw:** published powered gloves draw about 1.7 W idle and up to about 4.7 W during active grasping.
 - **Runtime claims:** about 1 h to several hours on packs of 3–16 Wh.
 - **This pack:** a 2S 350 mAh LiPo holds only about 2.6 Wh (≈2.0–2.2 Wh usable), about 25–35 minutes of continuous "active" use at published draw levels.
-- **All-day use** needs motors running in short bursts, holding through the zero-power carry lock and electronics sleeping at milliwatt level.
+- **All-day use** needs motors running in short bursts, holding without motor power and electronics sleeping at milliwatt level.
 - **Peak current must be limited:** four 6 V HPCB motors stalled on 2S would draw about 7.4 A (≈21C).
 
 | Device | Reported power and runtime | Source |
@@ -355,24 +214,6 @@ HMPE remains the right default for this application, with creep managed by desig
 
 - **Motor current data [MFR]:** 6 V HPCB stall current 1.5 A at 6 V; 12 V HPCB 0.75 A at 12 V. Continuous operation recommended at ≤25% of stall current. ([Pololu](https://www.pololu.com/category/60/micro-metal-gearmotors))
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Pack energy:** 2S 350 mAh is 7.4 V x 0.35 Ah ≈ 2.6 Wh, about 2.0–2.2 Wh usable at 80–85% depth.
-  - At Xu et al.'s 4.7 W active level: ≈26–28 min of continuous active use.
-  - At their 1.7 W idle level: ≈1.2–1.3 h. Their 11.7 Wh pack is about 4.5x larger.
-- **Per-grasp energy:** assumes 4 motors at ~0.9 A each and 7.4 V for ~0.6 s of closing and squeeze, then ~2 s of dynamic hold at ~0.5 A each.
-  - Closing ≈16 J and hold ≈30 J, so ≈45 J per grasp: **≈160–180 grasps per charge** with motors alone.
-  - Without the hold (lock engages immediately), closing cost alone allows ≈450–500 grasps.
-- **Standby budget dominates a full day.** Electronics at an assumed 0.1–0.3 W (MCU, encoders, drivers, radio) would use 0.8–2.4 Wh over 8 h, most or all of the pack.
-  - A full day needs deep sleep (motor drivers disabled, encoders unpowered) at ≤10–20 mW between grasps, or a larger pack (2S 600–1000 mAh gives 4.4–7.4 Wh).
-  - Encoders must be powered whenever the motor might move. If position must survive sleep, re-home on wake.
-- **Peak current:** four HPCB 6 V motors stalled at 7.4 V draw ≈4 x 1.85 = 7.4 A (≈21C for 350 mAh; ≈24C at 8.4 V).
-  - Limiting each motor to ≈0.9–1.0 A (which also protects the gearbox, see [Micro Gearmotors](#micro-gearmotors)) caps the total at ≈3.6–4 A (≈10–11C).
-  - That stays within a typical small pack's continuous rating and reduces voltage sag and MCU brown-outs.
-  - Staggering motor start-up further cuts inrush.
-
 ### LiPo Safety
 
 For a forearm-worn pack. General engineering practice, not sourced.
@@ -384,13 +225,6 @@ For a forearm-worn pack. General engineering practice, not sourced.
 - Do not charge while worn.
 - Add an undervoltage cutoff (≈3.3–3.5 V per cell under load).
 - Consider a 2S Li-ion pouch or 18350/14500 cells if puffing or crush risk is a concern.
-
-### Open Questions
-
-- Not found: a primary source for **LiPo safety standards or guidance specific to wearables** (e.g., IEC 62133 or UL 2054 requirements for body-worn packs). Needs a dedicated search.
-- Not found: published **per-grasp energy or daily-use duty cycle** for tendon gloves in daily-living use, or closing-time-vs-power data.
-- Bioservo Carbonhand and Ironhand battery capacity and runtime were not retrieved (manual returned 403).
-- The 2S 350 mAh C-rating is product-specific. Check the chosen pack's continuous and burst ratings.
 
 ## References
 

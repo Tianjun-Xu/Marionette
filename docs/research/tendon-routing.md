@@ -2,11 +2,8 @@
 
 How a tendon's path over the hand sets joint torque, grip force, comfort and friction in tendon-driven soft gloves: dorsal and lateral routing, twin tendons and capless anchoring. MCP is the knuckle, PIP the middle joint and DIP the end joint. Literature notes, collected on 21 December 2026.
 
-**Current design:** The glove leaves the knuckles undriven. Each tendon crosses the back of a band on the middle segment and returns to a ring near the base of the finger, so there is no anchor on the fingertip. See [Design Decisions](../design-decisions.md).
-
 ## Contents
 
-- [Evaluated Layout](#evaluated-layout)
 - [TL;DR](#tldr)
 - [Moment Arms](#moment-arms)
 - [Tension per Newton of Grip](#tension-per-newton-of-grip)
@@ -16,20 +13,6 @@ How a tendon's path over the hand sets joint torque, grip force, comfort and fri
 - [Friction at Guides](#friction-at-guides)
 - [Sharing Force Between Fingers](#sharing-force-between-fingers)
 - [References](#references)
-
-## Evaluated Layout
-
-These notes evaluate the following tendon path, per finger:
-
-1. Dorsal sheath stop.
-2. Floating yoke.
-3. Two branches through web-space eyelets on a knuckle band.
-4. Lateral eyelets on low rings at mid proximal and mid middle phalanx, about 4–5 mm below the joint axis.
-5. End on a distal-phalanx ring.
-
-The layout has no palm plate and no fingertip caps.
-
-The `Estimates` subsections are own reasoning or arithmetic from the cited numbers, not published results. Some sources were read only through search-engine summaries because the full text could not be opened. Each such case is flagged.
 
 ## TL;DR
 
@@ -81,53 +64,6 @@ The interossei-like exotendon flexes the MCP while slightly extending the IP joi
 - **Glove deformation shrinks moment arms:** unwanted deformation of the soft structure "induces inaccurate posture by reducing the tendon moment arm." [Kim et al., Exo-Glove Shell, Soft Robotics 2024/25](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_e899f776e8c045a0a8dbad16db53e5b3.pdf)
 - **Moment arms vary with posture:** tendon pull length versus joint angle is nonlinear because the flexor moment arm changes with finger posture. [In et al., IEEE/ASME TMech 2017 (slack-enabling tendon drive)](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_ed5f7e71c048437eae45216a8065c3c5.pdf)
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-**Lateral arms at full extension.** An eyelet h = 4–5 mm below the axis gives a moment arm of about h.
-
-| Comparison | MCP | PIP | DIP |
-|---|---|---|---|
-| Ratio to anatomical FDP (15.5 / 10.7 / 7.7 mm) | about 0.30 | 0.42 | 0.58 |
-| Ratio to palmar exotendon (21 / 14.3 / 6 mm) | about 0.21 | 0.31 | 0.75 |
-
-**Torque pattern across MCP:PIP:DIP.** Uniform arms change the distribution.
-
-| Routing | MCP:PIP:DIP |
-|---|---|
-| Lateral eyelets | roughly 1:1:1 |
-| Anatomy (Franko) | about 2:1.4:1 |
-| Anatomy (An) | 47:35:18 |
-| Palmar exotendon | about 3.5:2.4:1 |
-
-Joint torque distribution therefore differs strongly from the biological pattern.
-
-**Bowstringing increases the arm with flexion.** Geometric calculation for a tendon running freely between mid-segment eyelets with no guide at the joint. All eyelets sit 4.5 mm below the axis.
-
-- PIP, with the proximal eyelet 20 mm proximal and the distal eyelet 12 mm distal of the joint:
-
-  | PIP angle | 0° | 30° | 45° | 60° | 90° |
-  |---|---|---|---|---|---|
-  | Moment arm (mm) | 4.5 | 8.2 | 9.8 | 11.1 | 12.8 |
-
-- DIP, with eyelets 12 mm and 8 mm from the joint:
-
-  | DIP angle | 0° | 45° | 90° |
-  |---|---|---|---|
-  | Moment arm (mm) | 4.5 | 7.8 | 9.2 |
-
-- The low-eyelet design is weakest exactly where grasps start (near extension). It approaches anatomical arms only once the tendon bowstrings away from the finger side.
-
-**Lateral offset matters too.** Each branch sits laterally at roughly half the finger width plus eyelet standoff. That offset, not the 4–5 mm vertical offset, sets the abduction/adduction lever at the MCP (see [Twin and Lateral Tendons](#twin-and-lateral-tendons)).
-
-### Open Questions
-
-- No paper found reports measured mm moment arms for lateral (side-of-finger) glove routing at any joint. This includes Exo-Glove, Exo-Glove Poly II and Abdelhafiz et al. 2023.
-- The full An et al. 1983 and Brook et al. 1995 tables could not be opened.
-- A search snippet attributed FDP values of DIP 4.1, PIP 7.9 and MCP 11.1 mm to a Lee & Kamper model. The source could not be verified, so it is not cited.
-- Not found: RoboGlove (NASA/GM) and Bioservo (SEM/Carbonhand/Ironhand) moment arms or routing geometry.
-
 ## Tension per Newton of Grip
 
 Tendon tension needed per newton of fingertip or grasp force, with force-transmission measurements.
@@ -151,30 +87,6 @@ Tendon tension needed per newton of fingertip or grasp force, with force-transmi
 - **Comparison with other gloves:** by the Bagneschi authors' estimates, comparable tendon gloves (Exo-Glove, HERO grip glove, Popov et al.) achieve 16–35%.
 - **Why tension exceeds fingertip force:** the Bagneschi authors state that, because of finger geometry and tendon placement, "the tendon has to be pulled with a considerably higher loading force" than the fingertip force.
 - **Torque-amplified routing** (Lee & Park): one cable end anchored to the palmar structure and the other pulled. It halves the required tension and doubles the stroke.
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Static estimate per joint:** T ≈ F × d_j / r_j. d_j is the perpendicular distance from joint j to the fingertip force line, and r_j is the tendon moment arm. The joint with the largest d_j / r_j limits the force.
-- **Assumptions:** fingertip force normal to the distal pad, d_DIP ≈ 15 mm, d_PIP ≈ 35–40 mm with the finger near straight.
-
-| Case | Required tension |
-|---|---|
-| Lateral eyelets near extension (r = 4.5 mm), DIP equilibrium | T ≈ 3.3 F |
-| Lateral eyelets near extension (r = 4.5 mm), PIP equilibrium | T ≈ 8–9 F |
-| Palmar exotendon (r_PIP 14.3 mm), PIP | T ≈ 2.5–2.8 F |
-| Bowstringing at 45–90° flexion (r ≈ 10–13 mm), PIP | about 3 F |
-
-- **Agreement with data:** these order-of-magnitude numbers agree with the measured 16–37% transmission ratios.
-- **Lateral ADL mapping:** the Abdelhafiz 10–15 N fingertip target implies about 14–21 N of tendon tension, by arithmetic from their formula.
-- **Twin branches do not reduce total tension.** A yoke splits finger tension into two branches of about T/2 each, but joint torque depends on the sum. Twinning halves the load per eyelet and per branch, and centres the resultant.
-- **2:1 pulley option:** a torque-amplified loop with the far end anchored back on the hand frame halves tension at twice the stroke (per Lee & Park). An option if actuator force, rather than stroke, is the limit.
-
-### Open Questions
-
-- No head-to-head efficiency comparison of palmar, lateral and dorsal routing on the same glove was found. Bagneschi compared routings for stability (palm-plate displacement), not for force ratio.
-- Not found: Bioservo and RoboGlove force-per-tension data.
 
 ## Twin and Lateral Tendons
 
@@ -200,23 +112,6 @@ Twisting, ab/adduction torque, ring slip and inter-finger pinching in gloves wit
 - **Guides slip on soft fabric:** in the lateral bead-guide glove, the soft fabric made keeping guides in place under load "a challenge." [Abdelhafiz et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9960426)
 - **Collisions between fingers:** a hand-exoskeleton requirements review notes that "lateral-placed devices may collide between fingers when MCP abduction/adduction is allowed." Interface forces should be perpendicular to the phalanx because "tangential forces might cause finger connections to slip from the finger." [Design requirements of generic hand exoskeletons, arXiv 1911.06408](https://arxiv.org/pdf/1911.06408)
 - **Modeling assumption:** the Exo-Glove II model explicitly neglects ab/adduction ("assume that the fingers perform only flexion/extension motions"). [Kim et al. RA-L 2025](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_19714a1b38304107a4becc10de4e8356.pdf)
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **A yoke answers the torsional-balance concern:** a floating yoke (whiffletree) per finger equalizes T_radial = T_ulnar at the yoke, the failure mode SNU measures.
-- **Friction brings imbalance back:** web and ring eyelets sit downstream of the yoke. The branch with more wrap angle arrives at the distal ring with lower tension (capstan, see [Friction at Guides](#friction-at-guides)). An example is the branch turning around the web on the outer border of the index or little finger. Keep wrap angles symmetric between the two branches of each finger.
-- **Ab/adduction moment:** ΔT × w, with w ≈ 9–11 mm (lateral offset). A 10% imbalance on a 30 N finger (ΔT = 3 N) gives about 0.03 N·m at the MCP.
-- **Ring roll:** the MCP is the only finger joint with an ab/ad DoF. PIP and DIP rings feel the same imbalance as ring roll or tilt about the phalanx axis instead.
-- **Yoke travel:** finger abduction lengthens one branch and shortens the other. The yoke must slide or rotate freely by about half the branch-length difference. The dorsum has room for this, unlike movable pulleys at the fingers, which SNU says are impractical in wearables because they need travel length.
-- **Pinching between adjacent fingers:** inner branches of adjacent fingers share each web space. In flexion, bowstringing tendons leave the finger profile on the side facing the neighbor (see [Moment Arms](#moment-arms)). Expect rubbing or pinching of the neighbor's skin in adducted power grasps unless eyelets are low-profile and the tendon stays close to the finger at the PIP. Bagneschi's ring-tip contact at full closure is a related within-finger interference.
-
-### Open Questions
-
-- No quantitative measurement of finger twist angle, ring sideways slip (mm) or inter-finger skin pinching for twin lateral tendons was found. Bagneschi reports rings "stable" only qualitatively.
-- Exo-Glove Shell measured router tilt, but the values were not extracted.
-- Not confirmed: whether any glove uses a per-finger floating yoke between the radial and ulnar branches. Exo-Glove uses one continuous tendon passing both sides, which balances only if friction is low.
 
 ## Driving the Knuckle
 
@@ -251,28 +146,6 @@ Whether a dorsum-origin tendon through web-space eyelets can flex the MCP, and w
 - **Torque distribution sets posture** ([Lee, Landers & Park 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4096326)): loading BiomHED's FDP-like exotendon alone produced concurrent flexion of all three joints. DIP:PIP:MCP angle-per-force ratios were 33:40:26 in controls. Stroke survivors reached about 42° PIP and 35° MCP mid-range.
 - **The opposite failure is also documented:** when the MCP moment arm is large relative to the extension assist, "the MCP tends to flex before the PIP reaches 50°." The suggested fix is to increase the MCP extension moment arm. [Lee & Park 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10968285)
 - **Joint closing order by stiffness grading** (robot hand, not a glove; search summary only): a softer MCP return spring than the distal springs makes the MCP close first, then PIP and DIP. [Aero Hand Open, arXiv 2608.28578](https://arxiv.org/pdf/2608.28578)
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **MCP sign rule:** the MCP moment comes from the tendon segment between the last guide fixed to the hand and the first guide fixed to the proximal phalanx.
-  - Web eyelets effectively fixed to the proximal phalanx (soft web skin, band riding on the finger bases): the crossing segment is the one coming down from the dorsal yoke. It lies dorsal to the MCP axis and produces MCP extension torque.
-  - Web eyelets held on the hand frame palmar to the axis: the crossing segment runs from web eyelet to proximal ring. Its flexion arm equals its perpendicular distance from the axis, a few mm at extension. It grows with MCP flexion like the bowstring calculation in [Moment Arms](#moment-arms).
-- **Web eyelets will drift under load:** the web lies distal to the MCP joints (distal palmar crease), and tension pulls the band dorsally and proximally toward the yoke. Unless restrained, the eyelets will migrate toward or above the MCP axis, shrinking or reversing the MCP moment.
-- **Design rule:** restrain the MCP guide palmar to the MCP axis on the metacarpal frame. Without a palm plate, a narrow palmar strap at or just proximal to the distal palmar crease, tied to the knuckle band at the sides, could do this. It would act like Bagneschi's folded routing or BiomHED's palmar MCP pathway.
-- **Predicted trajectory for the evaluated layout:** moment arms are roughly equal (4–5 mm) at all three joints, the MCP is the stiffest joint and the DIP the softest. Expect DIP and PIP to flex first and MCP last or least. This hooking/curling trajectory tends to close the fingertips against the face of a large object before the MCP wraps. It is the reverse of the biological 47:35:18 (MCP:PIP:DIP) torque pattern.
-- **Mitigations:**
-  - Larger standoff at the MCP and PIP guides.
-  - Deliberately lower standoff at the DIP.
-  - End the tendon at the middle phalanx and leave the DIP passive.
-
-### Open Questions
-
-- No published glove result explicitly tests dorsum-to-web-space-eyelet routing for MCP flexion.
-- No paper found directly reports "hooking" or claw trajectories with lateral routing.
-- Not found: the exact distance (mm) from the MCP axis to the palmar web commissure. Only crease alignment was located.
-- Support for MCP flexion being "the hardest joint" for soft gloves in general is only indirect (MCP pre-tension sensitivity in Exo-Glove, highest passive stiffness). No review statement with numbers was found.
 
 ## Anchoring Without Fingertip Caps
 
@@ -316,26 +189,6 @@ Anchor methods, ring migration and slip, and limits on skin shear and pressure.
 - **Clinical marks:** an SCI patient using a palmar-routed tendon glove had "mild and localized pressure marks on his hand due to the fit of the glove." [Alicea et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC10936321/)
 - **Slip mechanism:** tangential interface forces cause finger attachments to slip, so forces should be applied perpendicular to the phalanx. [arXiv 1911.06408](https://arxiv.org/pdf/1911.06408)
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Distal ring load path:** a distal ring with no cap must resist the full axial pull of both branches (about T_finger) by skin friction alone. Required radial grip: N ≥ T_finger / μ_skin.
-  - Assuming μ_skin ≈ 0.5–1 (assumption, not sourced), a 20–30 N finger tension needs 20–60 N of normal squeeze on a short, tapered distal phalanx.
-  - That is likely to exceed the 10–42 kPa circumferential pain ranges and make the ring migrate proximally toward the DIP crease.
-- **Mid-segment rings:** they see only the friction and bend reactions at each eyelet, about 2T·sin(φ/2) for a bend angle φ, plus an axial friction share.
-- **Options for capless anchoring** (design reasoning, not tested here):
-  - Shape the distal ring to bear on the nail fold or nail edge dorsally and the distal pad edge palmarly. This uses geometry rather than squeeze.
-  - Terminate the active tendon on the middle-phalanx ring and leave the DIP passive. This also reduces DIP-first hooking.
-  - Use open rings that clench only under load (the Exo-Glove Poly II principle), so resting pressure is near zero.
-- **Pressure budget:** Bagneschi's 0.15 MPa peak, although "below pain threshold," is about 4–7× the circumferential-compression pain range. The 0.4 MPa Brennum threshold is an acute probe threshold, not an all-day comfort limit. For all-day grip augmentation, the 15–40 kPa band is a better design target for distributed ring pressure than 0.4 MPa. It overlaps the pain range of healthy people and lies above most of the range for patients, so aim for its low end.
-
-### Open Questions
-
-- No published glove using a distal-phalanx ring (no cap) or a nail-mounted anchor as the flexor termination was found. Migration distances, slip forces and failure rates for capless anchoring are unknown.
-- Not verified from a primary source: the Landis capillary closing pressure (about 32 mmHg or 4.3 kPa, commonly cited) and long-duration finger-specific limits.
-- No skin–TPU or skin–fabric friction coefficient was sourced.
-
 ## Friction at Guides
 
 Friction at eyelets and guides (PTFE liners, capstan effect) and bowstringing trade-offs.
@@ -369,31 +222,6 @@ Friction at eyelets and guides (PTFE liners, capstan effect) and bowstringing tr
 
 - **Pre-tension increases friction:** pre-tension "induces a friction force along the tendon route that increases the level of resistance to movement." [In et al. TMech 2017](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_ed5f7e71c048437eae45216a8065c3c5.pdf)
 - **Wrist rotation:** wrist motion can disturb finger actuation when the Bowden insertion point is near the wrist. A dorsal sheath stop or actuator avoids this. [Bagneschi et al. 2023](https://www.iris.sssup.it/retrieve/b8aaef66-bb94-4ce0-8a1d-034d79ff3335/a_Soft_Hand_Exoskeleton_With_a_Novel_Tendon_Layout_to_Improve_Stable_Wearing_in_Grasping_Assistance_lr.pdf)
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Capstan budget for the evaluated path (illustrative):** T_distal / T_yoke = e^(−μΣθ).
-- **Assumed total wrap per branch:** about 90° turning down into the web plus roughly the sum of joint flexions shared across the eyelets (MCP 90° + PIP 100° + DIP 70°), about 6 rad.
-
-| μ (assumed) | Tension reaching the distal ring |
-|---|---|
-| 0.05 | 74% |
-| 0.1 | 55% |
-| 0.2 | 30% |
-
-- These μ values are assumptions. They lie at the low end of the sourced 0.04–0.65 range.
-- **Where friction lands:** the lost force is applied to the rings as axial shear, a ring-migration driver. Asymmetric wrap also drives side-to-side imbalance (see [Twin and Lateral Tendons](#twin-and-lateral-tendons)).
-- **Bowstringing trade-off:** mid-segment eyelets with nothing at the joints let the tendon bowstring.
-  - Gain: moment arms grow (PIP 4.5 → 12.8 mm by 90°, see [Moment Arms](#moment-arms)). Wrap angle at each eyelet is smaller, so friction is lower.
-  - Cost: the tendon leaves the finger side, can contact objects or the neighboring finger, and changes the excursion–angle relation.
-  - Eyelets with rounded, PTFE-lined exits sized for the bowstrung chord angle avoid sharp-edge wear.
-
-### Open Questions
-
-- No measured friction coefficient was found for Dyneema or UHMWPE through short PTFE-lined eyelets of the size used on finger rings. Coefficients are system-specific (Bowden 0.651 in Exo-Glove II vs. μ = 0.04 assumed elsewhere).
-- No quantitative study of bowstringing vs. constrained lateral routing on gloves was found.
 
 ## Sharing Force Between Fingers
 
@@ -435,22 +263,6 @@ Grouping from the 2025 SNU paper ([Kim et al. RA-L 2025](https://www.biorobotics
   - The blocked finger produced 2.5 N at 50% voltage.
 - **Unequal force on purpose:** routing the tendon from one finger to another through a Bowden cable creates large deliberate tension differences and sequential motion, useful for lateral pinch (high thumb force). [Kim et al. RA-L 2025](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_19714a1b38304107a4becc10de4e8356.pdf)
 - **Three fixed pulleys:** this routing gives the highest force transmission ratio but the most friction. GRIPIT, a manually pulled glove, used it. [Kim et al. RA-L 2025](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_19714a1b38304107a4becc10de4e8356.pdf)
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **The evaluated layout has two levels of underactuation:**
-  - Per finger, the floating yoke between radial and ulnar branches. This is effectively a movable-pulley (UTR-M) element on the dorsum, where its travel requirement is easier to meet than on the finger. It directly targets SNU's torsional-balance metric.
-  - Between fingers, whatever drives the per-finger tendons, either separately or through an upstream whiffletree. An upstream whiffletree on the forearm or dorsum would also give the adaptability benefit (equalized finger forces).
-- **Watch for travel exhaustion:** if one finger is blocked early, its whiffletree arm runs to its travel limit, after which the remaining fingers see the full stroke. Bagneschi relied on about 23 mm of tendon stretch for compliance instead.
-- **Equal-force limits:** a whiffletree distributes force equally only while downstream friction is small relative to tension (see [Friction at Guides](#friction-at-guides)). Large eyelet friction turns it into an effectively position-coupled drive.
-
-### Open Questions
-
-- No published quantitative comparison of a per-finger radial/ulnar yoke and a continuous loop (Exo-Glove style) was found.
-- Not located: Bioservo SEM/Carbonhand and RoboGlove force-distribution mechanisms (patents).
-- Gerez/Liarokapis differential force-distribution numbers were not extracted, because the full text was not readable.
 
 ## References
 

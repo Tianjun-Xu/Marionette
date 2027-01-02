@@ -40,7 +40,6 @@ In the [grip simulation](../analysis/grip-sim/README.md) the glove's own firmwar
 - **Knuckles:** if the wearer's knuckles give way, 1 to 15 N is left.
 - **Reliability:** in 72 simulated grips every grip started, and every opened hand was noticed within 0.5 s. The glove kept hold in 30 of 36 tries in which the wearer eased off to half the squeeze.
 
-The older [calculation](../analysis/grip-force/README.md) dates from 22 December 2026, before the rings changed.
 
 ## CAD Fit
 

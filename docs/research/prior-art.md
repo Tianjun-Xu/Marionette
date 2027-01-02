@@ -1,8 +1,6 @@
 # Prior Art
 
-Existing grip-assist gloves and tendon-driven soft hand exoskeletons, gloves with locks, and what is new about a back-routed glove. Literature notes, collected on 21 December 2026.
-
-**Current design:** The glove now drives only the middle joint of each finger, with the tendon looped over a band on the middle segment, and it has no lock: the motors' gears hold the grip. The points about a zero-power lock apply to the earlier ratchet version. See [Design Decisions](../design-decisions.md).
+Existing grip-assist gloves and tendon-driven soft hand exoskeletons, and gloves with locks. Literature notes, collected on 21 December 2026.
 
 Source labels:
 
@@ -17,7 +15,6 @@ Unit conversions in square brackets are added here and are not from the sources.
 - [TL;DR](#tldr)
 - [Device Comparison](#device-comparison)
 - [Gloves With Locks](#gloves-with-locks)
-- [Novelty Check](#novelty-check)
 - [Gaps Named by Review Papers](#gaps-named-by-review-papers)
 - [References](#references)
 
@@ -26,9 +23,8 @@ Unit conversions in square brackets are added here and are not from the sources.
 - **Commercial grip gloves add the most force.** Bioservo Ironhand/Carbonhand (derived from the SEM Glove and NASA/GM RoboGlove) add roughly 15–20 N per finger, or 80 N total. System mass is 0.7–2.1 kg. Tendons run on the **palmar** side.
 - **Research tendon gloves are light but weak.** The Exo-Glove family, Tenoexo, Graspy, SSSA and Aalborg gloves put about 100–150 g on the hand and give about 5–25 N. Several already use **twin tendons per finger along both sides, through phalanx rings**.
 - **Field evidence is weak.** Independent studies of Ironhand show small or inconsistent reductions in muscle activity.
-- **Zero-power hold exists only in passive or body-powered ratchet gloves.** No source found claims a zero-power hold rated near 10 kg in a motorized soft glove.
+- **Zero-power hold exists only in passive or body-powered ratchet gloves.**
 - **Twin lateral tendons are not novel.** SNU Exo-Glove (2015), Exo-Glove Poly II (2019) and SSSA (2023) already use them.
-- **Three things were not found:** a floating yoke, a dorsal knuckle band with web-space eyelets, and this routing combined with a per-spool zero-power carry lock.
 - **Reviews repeat the same limits:** mass on the hand (~200–450 g tolerated), endurance (≥6 h wanted), tendon friction and backlash, slippage and donning time.
 
 ## Device Comparison
@@ -135,27 +131,6 @@ Bagneschi, Chiaradia, Righi, Del Popolo, Frisoli, Leonardis; *IEEE Trans. Haptic
 - **Harvard hydraulic glove** (Polygerinos et al.): glove about 285 g, waist pack about 3.3 kg, jointless elastomeric chambers. ([*Robotics* 10(1):40](https://www.mdpi.com/2218-6581/10/1/40))
 - **Myomo MyoPro 2+/2x:** powered elbow plus powered 3-jaw-chuck grasp, grasp motor approx. **1.1 N·m** [MFR, snippet]. Senses but does not stimulate sEMG. No list price: provided through O&P clinics and billed to insurers. Myomo says the 2+ is lighter than the MyoPro 2; no number found. ([MyoPro 2 FAQ, 2026](https://myomo.com/wp-content/uploads/2026/07/28671-Rev-003-MyoPro-2-General-FAQs.pdf), [MyoPro 2x manual](https://myomo.com/wp-content/uploads/2026/03/30159-Rev-003-User-Manual-All-MyoPro-2x-Models.pdf), [ODT Magazine 2022](https://www.odtmag.com/contents/view_breaking-news/2022-01-07/myomo-releases-myopro-2-powered-brace/))
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Force needed:** a 10 kg hook-grip carry needs about 98 N of total finger flexion force, roughly 25 N per finger if shared evenly across 4 fingers (ignoring friction and load distribution).
-- **Compared with published gloves:** this is **above** Carbonhand's 20 N per finger rating and Ironhand's 80 N total, comparable to RoboGlove's 67–89 N continuous, and 4–15x above the research gloves (6–25 N).
-- **Position:** a glove that *holds* 10 kg would sit at the top of the published force range. Holding that at zero power is not documented for any of them.
-- **Transmission:** the 37% grasp/motor force ratio (Bagneschi 2023) and torque saturation above 15 N (Alicea 2021) suggest N20-class motors need a large spool reduction. A lock that bypasses the motor would help with heavy static loads.
-- **Evaluation niche:** industrial adoption evidence for powered grip gloves is weak. Muscle-activity benefits are small and depend on grip and sex, and task speed drops. Evaluate **holding endurance and fatigue in a carry task**, which existing evaluations do not cover.
-
-### Open Questions
-
-- Ironhand: number of actuated fingers, per-finger force and tendon routing are not in the 2024 manual text. 16 N/finger × 5 = 80 N would fit five actuated digits (unverified). No official price page.
-- Carbonhand battery runtime in hours: not found.
-- Exo-Glove Poly II mass: sources conflict (104 g/1.14 kg vs. 250 g/340 g). Full paper not accessible (Liebert/Wiley 403).
-- Graspy Glove mass and control method: not found (abstract only).
-- Harvard glove force output and MyoPro mass: not found.
-- Not covered, for lack of budget: Neofect NeoMano (reportedly derived from SNU work); KAIST, Imperial, Bristol and NUS tendon gloves; Festo/Panasonic/Daiya pneumatic power-assist gloves.
-- Tenoexo battery capacity: not found.
-- A search summary said a related source cites about 10 N fingertip force to lift 1 kg. The figure could not be attributed to a specific page.
-
 ## Gloves With Locks
 
 Existing gloves with a lock, clutch or brake that holds grip without motor power.
@@ -163,7 +138,6 @@ Existing gloves with a lock, clutch or brake that holds grip without motor power
 - **Zero-power hold** exists today **only in passive or body-powered ratchet gloves** (US9750290B2; New Dexterity's body-powered glove).
 - **Motorized research gloves** use **powered** clutches (NTU electromagnetic clutch; 2025 MR-clutch exoskeleton). These cut holding power but do not remove it.
 - **Flagship commercial and agency gloves** (Ironhand manual, RoboGlove) have **no lock**. RoboGlove is deliberately backdrivable when unpowered, for safety.
-- **Not found:** any claim of a zero-power hold rated near 10 kg in a motorized soft glove.
 
 | Device | Holding method | Holding force and power | Source |
 |---|---|---|---|
@@ -215,95 +189,6 @@ Existing gloves with a lock, clutch or brake that holds grip without motor power
 - **Synergy glove (Alicea et al., 2021):** states no clutch, brake or non-backdrivability for itself. Notes that tendon designs impose "very soft constraints" when unpowered, and describes the HERO glove as non-backdrivable. ([PMC10936321](https://pmc.ncbi.nlm.nih.gov/articles/PMC10936321/))
 - **Robot-hand analogue (not a glove):** US12017346, "Articulated actuated finger with self-locking joints", uses spring-engaged ratchet pawls, released by an actuator, to hold without consuming power. ([USPTO](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12017346))
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Combination:** a per-spool ratchet, brake or clutch that holds at **zero** motor power in a **motorized** glove joins two families that so far appear separate: passive/body-powered ratchet gloves (zero-power hold, no motor assist) and motorized gloves with powered clutches (low but non-zero holding power).
-- **Differentiator:** a **normally-locked** (power-to-release) ratchet or brake per spool would separate the design most clearly from the NTU power-on clutch and the MR clutch.
-- **Safety** is the main counter-argument in the prior art. RoboGlove is deliberately backdrivable and auto-opens on fault, and Ironhand has a mechanical quick-release. A zero-power lock therefore needs a fail-safe manual release (compare Ironhand's red handle) and a defined behavior on low battery.
-- **Data point:** no holding-force rating was found for any passive ratchet glove, so a measured "kg held at 0 W" figure would be new and citable.
-
-### Open Questions
-
-- Holding-force ratings for US9750290B2, GRIPIT and the New Dexterity ratchet: not found.
-- Any undocumented hold mode in Ironhand firmware, and Nuada's internal mechanism: not found.
-- Assignee and legal status of US9750290B2: not checked.
-- Bioservo's own SEM Glove / Ironhand patents: not reviewed for lock claims.
-
-## Novelty Check
-
-Subject: a dorsally routed glove with twin lateral tendons per finger through phalanx rings, a per-tendon carry lock, or both.
-
-- **Not novel:** twin parallel (lateral) tendons per finger through phalanx rings. SNU Exo-Glove (2015) and Exo-Glove Poly II (2019) introduced them. SSSA's 2023 glove reused them, with branches folded laterally around the hand to a dorsal actuator. Aalborg (2023) routes a flexion tendon along both radial and ulnar sides.
-- **Not novel:** anchoring on a distal phalanx ring (GM/NASA patent US8255079B2, 2009).
-- **Not found** in any source reviewed:
-  1. A **floating yoke** that splits one dorsal tendon into equal-tension twin branches.
-  2. A **dorsal knuckle band with web-space eyelets** that brings tendons below the MCP axis.
-  3. This routing combined with a **per-spool zero-power carry lock** in a motorized grip-augmentation glove.
-- **Defensible claim:** that combination plus its quantitative carry-hold evaluation, not the lateral routing itself.
-
-### Closest Matches
-
-| Match | What it has | Differences from this design | Source |
-|---|---|---|---|
-| SSSA Pisa glove (Bagneschi et al. 2023), closest overall | Two flexion + two extension tendons per finger, TPU open rings, dorsal actuator | Thimble fingertip anchor vs. distal ring; palm plate vs. none; tendons wrap the palm edges vs. web-space eyelets on a knuckle band; no yoke; single motor; no carry lock | [Paper](https://www.iris.sssup.it/retrieve/b8aaef66-bb94-4ce0-8a1d-034d79ff3335/a_Soft_Hand_Exoskeleton_With_a_Novel_Tendon_Layout_to_Improve_Stable_Wearing_in_Grasping_Assistance_lr.pdf) |
-| SNU Exo-Glove (2015) / Poly II (2019) | Dorsal straps or open rings with tendons on both sides of the phalanges | Fingertip thimble anchors; remote actuator; Bowden entry between MCP and wrist; assistive (SCI) target; no lock; yoke/differential not documented in the sources read | [Wevolver](https://www.wevolver.com/specs/exo.glove), [Poly II](https://dx.doi.org/10.1089/soro.2018.0006) |
-| GM/NASA US8255079B2 (filed 2009) | Three phalange rings per finger, anchor on the distal ring | Single palmar tendon per finger; no web-space routing; no lock | [Patent](https://patents.google.com/patent/US8255079B2/en) |
-| Aalborg biomimetic glove (2023) | Flexion exotendon on radial and ulnar sides | Single looped tendon, not yoke-split branches; no rings as such; no lock | [Paper](https://www.mdpi.com/1424-8220/23/4/2272) |
-
-#### Details
-
-- **SSSA Pisa:** tendon branches are "folded laterally on both sides of the hand" to an actuator on the **hand dorsum**. A **thimble** with screw terminals anchors them; palm plate and dorsum plate. Each finger's cable pair winds in one pulley groove (displacement-coupled, no floating yoke). One motor drives 3 digits. Target users are SCI patients (assistive, not augmentation).
-- **SNU:** tendons pass through Teflon/PTFE tubes at the strap or ring ends and anchor at **fingertip thimbles**. Poly II leaves the palm free; its actuator is on a wheelchair or desk. Bagneschi et al. also describe these two gloves (their refs 19 and 22).
-- **US8255079B2:** tendon "terminated at the distal phalange rings", attached to the **palm side** of the rings; forearm servo + ball-screw actuators. It is **prior art for "anchor on a distal-phalanx ring, no fingertip cap"**. A nominal 20-year term from the 2009 filing runs to about 2029, unless it lapsed earlier or got a term adjustment. Legal status not checked.
-- **Aalborg:** the tendon wraps the distal and middle phalanges (pulley-like), starting at the first metacarpal before the MCP joint. One motor.
-
-#### Other Related Work
-
-- **Dorsal routing in patents:** US8849453B2 / US20130219585A1 (GM, grasp assist with exoskeleton) say the tendons "may be routed on the back of the glove" to help release the grasp. These are dorsal tendons for extension, not dorsal-origin flexion tendons. WO2017062755A1 (wearable hand orthotic) routes tendons on the **dorsal side** of all digits except the thumb [snippet; tendon function not verified]. ([US8849453B2](https://patents.google.com/patent/US8849453B2/en), [US20130219585A1](https://patents.google.com/patent/US20130219585A1/en), [WO2017062755A1](https://patents.google.com/patent/WO2017062755A1/en))
-- **Dorsal actuator placement:** Graspy (Popov et al. 2017) puts actuators on the hand dorsum, with Velcro phalanx bands. Routing details not confirmed; no lock found. ([Bagneschi et al., ref 24](https://www.iris.sssup.it/retrieve/b8aaef66-bb94-4ce0-8a1d-034d79ff3335/a_Soft_Hand_Exoskeleton_With_a_Novel_Tendon_Layout_to_Improve_Stable_Wearing_in_Grasping_Assistance_lr.pdf), [Aalborg thesis](https://vbn.aau.dk/ws/portalfiles/portal/561786178/PHD_MMHMA.pdf))
-- **Lateral folding, ICNR 2018 (ETH/Pisa):** a search summary attributes a routing "folded laterally on both sides of the hand", adding clenching forces, to a soft tendon-driven glove (preliminary evaluation). This may be a mis-attribution of the Bagneschi abstract text; unverified. ([ResearchGate](https://www.researchgate.net/publication/327307386_A_Soft_Tendon-Driven_Robotic_Glove_Preliminary_Evaluation))
-- **Carry lock:** closest are US9750290B2 (passive ratchet at a dorsal location, no motor), the New Dexterity body-powered linear ratchet, the NTU power-on magnetic clutch on a motorized multi-spool glove, and the 2025 MR clutch (381 N at 1.38 W). None combines motor assist, a **per-tendon/per-spool** lock and **zero holding power** in a soft glove. See [Gloves With Locks](#gloves-with-locks). ([US9750290B2](https://patents.google.com/patent/US9750290B2/en), [NTU PDF](https://dr.ntu.edu.sg/server/api/core/bitstreams/a41193a5-53f3-4b1f-8b87-35e4f9d63e63/content), [arXiv 2503.15915](https://arxiv.org/abs/2503.15915))
-
-### Search Terms
-
-Web search, plus Google Patents through web search:
-
-- "dorsal tendon routing glove"
-- "lateral tendons both sides phalanx rings grasp assist" (patent)
-- "tendon-driven glove locking mechanism … ratchet clutch"
-- "powered glove tendon spool brake ratchet lock … carrying load"
-- "electromagnetic clutch brake tendon spool hold grasp zero power"
-- "novel tendon layout … lateral tendons"
-
-No hits for "floating yoke"/whiffletree splitting in gloves. Web-space eyelet routing was not searched separately; its absence rests on the papers read.
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-| Element | Verdict | Basis |
-|---|---|---|
-| Twin lateral tendons through phalanx rings | **Prior art** | Exo-Glove 2015, Poly II 2019, Bagneschi 2023 |
-| Rings with eyelets below the joint axis | **Prior art in effect** | Implied by all ring/strap designs that produce flexion |
-| Distal-ring anchor, no fingertip cap | **Prior art** | US8255079B2. RoboGlove also used a dorsal eye-splice loop with no cap, at the middle phalanx |
-| No palm plate | **Weak novelty** | Exo-Glove Poly II already leaves the palm free |
-| Dorsal-origin tendons through web-space eyelets on a knuckle band, passing below the MCP axis | **Not found**; possibly novel detail | Gloves reviewed |
-| Floating yoke splitting one spool tendon into tension-equalized twin branches | **Not found**; possibly novel detail | Gloves reviewed. Bagneschi winds both cables on one groove |
-| Four N20 motors in a forearm pack, 2S LiPo, fingertip-force proportional control | **Standard** | RoboGlove used FSR-based force control and forearm actuators |
-| Per-spool zero-power carry lock in a motorized augmentation glove sized for a ~10 kg hook carry | **Not found**; strongest novelty candidate | Gloves reviewed |
-
-Recommended framing: "a lightweight dorsal-routed, yoke-equalized twin-lateral-tendon glove with per-finger zero-power carry lock, evaluated on hook-grip holding endurance". Cite Exo-Glove, Bagneschi and US8255079B2 explicitly as the routing prior art.
-
-### Open Questions
-
-- Not an exhaustive freedom-to-operate review.
-- Google Patents was reached only through web-search snippets plus one full patent page. CPC classes (for example A61H1/0288, B25J9/0006, A61F5/01) were not browsed systematically.
-- Bioservo, Nuada and Neofect patent families: not read.
-- Full text of Exo-Glove (RAM 2015) and Exo-Glove Poly II: not read. Unconfirmed whether the twin tendons join at a yoke/differential or run separately to the actuator.
-- Chinese and Korean utility models (often relevant for glove mechanisms): not searched.
-
 ## Gaps Named by Review Papers
 
 Review papers and recent device papers (2018–2026) keep returning to these problems:
@@ -316,7 +201,7 @@ Review papers and recent device papers (2018–2026) keep returning to these pro
 - Sensing drift and intention detection
 - Little clinical or field evidence
 
-**Holding endurance** at high static loads is flagged indirectly (motor overheating; MR-clutch work motivated by the high power draw of sustained gripping). This supports the case for a carry lock.
+**Holding endurance** at high static loads is flagged indirectly (motor overheating; MR-clutch work motivated by the high power draw of sustained gripping).
 
 #### Reviews
 
@@ -340,41 +225,6 @@ Review papers and recent device papers (2018–2026) keep returning to these pro
 - **Holding endurance and power:** the 2025 MR-clutch paper cites the limited output force and high power draw of motor-driven hand exoskeletons, and targets grip endurance and carrying tasks. ([arXiv 2503.15915](https://arxiv.org/abs/2503.15915)) RoboGlove lowered holding current to avoid overheating. ([NTRS 20150010420](https://ntrs.nasa.gov/api/citations/20150010420/downloads/20150010420.pdf))
 - **Field evidence:** Ironhand showed minor or no EMG reductions in welding and grip- and sex-dependent effects in assembly. The earlier ADL evaluation found slower functional task performance. ([PubMed 41674148](https://pubmed.ncbi.nlm.nih.gov/41674148/), [PubMed 35694945](https://pubmed.ncbi.nlm.nih.gov/35694945/), [ResearchGate](https://www.researchgate.net/publication/309092788_Preliminary_Evaluation_of_a_Wearable_Soft-Robotic_Glove_Supporting_Grip_Strength_in_ADL))
 - **Stroke:** for severely paralyzed patients, soft robotic gloves mainly give passive assistance and struggle to promote active muscle engagement. FES pairing is being explored (2026 review). ([*Biomimetics* 11(2):104](https://www.mdpi.com/2313-7673/11/2/104))
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-Problems the design addresses directly:
-
-- **Mass on the hand:** no palm plate or caps; motors on the forearm.
-- **Palm coverage and sensory feedback:** palm left bare.
-- **Holding endurance and motor heating:** zero-power lock.
-- **Tendon bow-stringing:** lateral twin tendons, as Exo-Glove and Bagneschi showed.
-
-Unaddressed risks to plan for:
-
-- Bowden friction and efficiency with N20 motors
-- Fail-safe release of a locked grip
-- Ring migration under 25 N per finger
-- An honest measurement of donning time
-
-Suggested evaluation metrics, aligned with the review frameworks:
-
-| Metric | Target or comparison |
-|---|---|
-| Added force per finger (N) | |
-| Load held at 0 W (kg), and for how long | |
-| Mass on hand (g) | 200–450 g tolerated |
-| Runtime (h) | 6 h |
-| Donning time (min) | |
-| EMG reduction in a carry task | |
-
-### Open Questions
-
-- Not found: a 2023–2026 review dedicated to **industrial grip-augmentation** gloves (as opposed to rehabilitation/SCI). Most reviews focus on rehab.
-- The 2022 SCI narrative review (PMC9245887) and newer 2024–2026 soft-glove reviews were not read in full.
-- No source quantified sensory loss from palm coverage in powered gloves. The claim that palm coverage reduces sensation rests on design rationale (Exo-Glove Poly II "palm free"), not measurement.
 
 ## References
 

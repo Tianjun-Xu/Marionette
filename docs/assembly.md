@@ -298,7 +298,7 @@ The sizes below are what the CAD uses. None are confirmed, so measure every part
 
 ### Step 13: Print the test pieces
 
-The files are in [`cad/print/`](../cad/print/README.md). Do not use the ones in `archive/`, which are out of date.
+The files are in [`cad/print/`](../cad/print/README.md).
 
 Print the release test piece (`pack_catch_test`), one sled in PETG, and one spool and one release lever in polycarbonate (PC): 0.4 mm nozzle, 0.12 mm layers, 6 walls, 100% infill. Do not rotate the files.
 
@@ -408,7 +408,7 @@ If a try fails, fix the cause and repeat all twenty before going on.
 
 ### Step 23: Test what one motor holds
 
-Between grips only the gears in the motors hold the tendons. There is no ratchet. This test decides whether to go on, so do it before printing the pack.
+Between grips only the gears in the motors hold the tendons. This test decides whether to go on, so do it before printing the pack.
 
 1. Build one motor into the printed sled. Follow steps [39](#step-39-tie-the-tendon-to-the-spool) to [43](#step-43-press-in-the-cross-pin-and-lead-the-tendon).
 2. Clamp the sled upright in a padded vise with its front end down, so the tendon hangs straight out of the tunnel. Keep the motor's two wires apart.
@@ -420,7 +420,7 @@ Between grips only the gears in the motors hold the tendons. There is no ratchet
 | Slips between 3.8 and 5 kg | The glove can lose its grip when the power fails |
 | Slips under 3.8 kg | It holds only while the firmware keeps pulling |
 
-If it slips at any load, build the version with a ratchet instead. It is in [`archive/ratchet-version-2026-12-30`](../archive/ratchet-version-2026-12-30/).
+If it slips at any load, use the version with a ratchet instead. Its CAD source is in the [history of this repository](https://github.com/Tianjun-Xu/Marionette/tree/609ac7a3d4c29abd106bd4637fd1a3c89f6586b8/archive/ratchet-version-2026-12-30), and the firmware runs it with `RATCHET = True`.
 
 ## Measure and Print
 

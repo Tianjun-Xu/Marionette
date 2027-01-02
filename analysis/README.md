@@ -12,7 +12,6 @@ The simulations behind the numbers and pictures in this repository. They read th
 | [`board-current/`](board-current/README.md) | Motor current in the circuit board's copper | [scikit-fem](https://github.com/kinnala/scikit-fem) | About three minutes |
 | [`print-bed/`](print-bed/README.md) | Whether every print file stands on the bed the way it is printed | [MuJoCo](https://mujoco.org/) | About a minute |
 | [`power-cut/`](power-cut/README.md) | Red lever switching the power off | [ngspice](https://ngspice.sourceforge.io/) | Seconds |
-| [`grip-force/`](grip-force/README.md) | Older grip-force calculation, design as of 22 December 2026 | Python | Seconds |
 
 Two files are shared: `cad_parts.py` turns the CAD model into meshes, and `studio.py` gives all figures the same font, colors, light and layout.
 

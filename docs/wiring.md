@@ -21,7 +21,7 @@
 | GP6, GP7 | Motor 3, ring | |
 | GP8, GP9 | Motor 4, little | |
 | GP10 | Motor driver sleep | High is awake |
-| GP11 | Not used | Servo signal in the ratchet version |
+| GP11 | Not used | |
 | GP12 to GP15 | Multiplexer select, S0 to S3 | |
 | GP16, GP17 | Free | |
 | GP18 | Buzzer | Driven through a transistor |

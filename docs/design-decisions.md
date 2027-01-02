@@ -1,6 +1,6 @@
 # Design Decisions
 
-The main design choices, why they were made and what they cost.
+The main design choices, what else was considered, and what each one costs.
 
 | Decision | Why | Trade-off |
 |---|---|---|
@@ -21,7 +21,7 @@ The main design choices, why they were made and what they cost.
 
 ## Tendons Over the Back of the Hand
 
-An early concept used a palm plate and fingertip caps, which sit between the hand and the object. Routing the tendons over the back keeps the palm clear.
+**Alternative:** a palm plate and fingertip caps, which sit between the hand and the object. Routing the tendons over the back keeps the palm clear.
 
 **Trade-off:** The path is longer and has more bends, and every bend adds friction. Friction is the largest unknown in the design, so the tendons are greased and each housing gets a friction check. See [Tendon Routing](research/tendon-routing.md) for the literature.
 
@@ -33,11 +33,11 @@ The housing pushes on the ring as hard as the tendon pulls. The two forces cance
 
 ## The Gears Hold the Grip
 
-Holding with a stalled motor drains the battery and overheats the motor. Earlier versions used a ratchet on each spool, lifted by a servo. A loaded ratchet does not lift, so the motor had to take the weight first, and a load could be too heavy to release.
+Holding with a stalled motor drains the battery and overheats the motor. Here the gearboxes hold the tendons, and the motors unwind them to release.
 
-The current version has no ratchet and no servo. The gearboxes hold the tendons, and the motors unwind them to release. This removes the servo and four printed ratchets, and a heavy load can no longer lock the hand.
+**Alternative:** a ratchet on each spool, lifted by a servo. It holds more, but a loaded ratchet does not lift, so the motor has to take the weight first and a load can be too heavy to release. Without it there is no servo, there are four parts less to print, and a heavy load cannot lock the hand.
 
-**Trade-off:** The holding force is a rough estimate, 3 to 4 kg per tendon. A heavy load can pull the tendons slowly out, and with the power off nothing pulls them back. One motor has to be tested before the pack is printed. The ratchet version is kept in [`archive/ratchet-version-2026-12-30`](../archive/ratchet-version-2026-12-30/), and the firmware still supports it (`RATCHET = True`).
+**Trade-off:** The holding force is a rough estimate, 3 to 4 kg per tendon. A heavy load can pull the tendons slowly out, and with the power off nothing pulls them back. [Step 23](assembly.md#step-23-test-what-one-motor-holds) tests one motor before the pack is printed.
 
 ## 380:1 Motors
 
@@ -55,45 +55,51 @@ The factor for 380:1 uses the rating that Pololu gives its own version, which is
 
 ## One Red Lever
 
-The release began as a strap on the hand and then became a red loop on the pack. The loop needed sewing and a cord threaded through the lid. The current version is one printed lever and an M2 screw, and it flips up like a bike's quick release.
+The release is one printed lever and an M2 screw, and it flips up like a bike's quick release.
+
+**Alternative:** a pull loop or a strap. Both need sewing and a cord threaded through the lid.
 
 There is only one emergency release, so there is only one thing to remember.
 
 ## Reed Switch in the Lid
 
-A slide switch under the lid used to cut the motors' power. It was the tallest part on that side and needed a bulge in the lid. Now a small magnet in the lever holds a reed switch in the lid's wall closed. The reed switch carries only the main switch's small signal, so it can be thin, and the lid is one plain curve.
+A small magnet in the lever holds a reed switch in the lid's wall closed. The reed switch carries only the main switch's small signal, so it can be thin, and the lid is one plain curve.
 
-**Trade-off:** The power is now cut by the same transistor as the main switch, not by a separate switch in the motor supply. If that transistor fails closed, the lever still loosens the tendons, but the motors keep their power.
+**Alternative:** a slide switch in the motor supply. It is tall and needs a bulge in the lid.
+
+**Trade-off:** The power is cut by the same transistor as the main switch, not by a separate switch in the motor supply. If that transistor fails closed, the lever still loosens the tendons, but the motors keep their power.
 
 ## Beads and Knots
 
-Each tendon used to end on a small steel pin bent into a hook. A 3 mm metal bead and a knot replace it, so no wire bending is needed.
+Each tendon ends in a 3 mm metal bead and a knot, so no wire bending is needed.
 
-**Trade-off:** The pins could be pulled out by hand to free a finger. Now the white cord has to be cut.
+**Alternative:** a small steel pin bent into a hook, which can be pulled out by hand to free a finger.
+
+**Trade-off:** To free a finger by hand, the white cord has to be cut.
 
 ## Rubber-Coated Glove
 
-The first versions used an uncoated knit glove. A study measured a friction of 0.32 for a polyester glove on an aluminum handle, 0.50 for a bare hand and 0.74 for a latex glove ([Hur et al. 2012](https://stacks.cdc.gov/view/cdc/114984)). In the grip simulation, a full steady pull then adds 40, 57 and 64 N on a 40 mm handle. With the real firmware and free knuckles the whole grip is 11 to 34% higher with the latex glove than with the polyester one, but on a 50 mm handle the motors add no more than before. See [Glove Surface](../analysis/grip-sim/README.md#glove-surface).
+A study measured a friction of 0.32 for a polyester glove on an aluminum handle, 0.50 for a bare hand and 0.74 for a latex glove ([Hur et al. 2012](https://stacks.cdc.gov/view/cdc/114984)). In the grip simulation, a full steady pull then adds 40, 57 and 64 N on a 40 mm handle. With the real firmware and free knuckles the whole grip is 11 to 34% higher with the latex glove than with the polyester one, but on a 50 mm handle the motors add no more. See [Glove Surface](../analysis/grip-sim/README.md#glove-surface).
 
 **Trade-off:** A coated glove is warmer and a little harder to put on. Use nitrile instead of latex if you are allergic to latex. The study did not measure nitrile, so its friction is not known here.
 
 ## No Buttons
 
-Earlier versions had Start and Release keys. The sensors already detect when you press and when you open your hand, so the keys only added parts.
+The sensors already detect when you press and when you open your hand, so Start and Release keys would only add parts.
 
-**Trade-off:** The fingertip sensors are now essential.
+**Trade-off:** The fingertip sensors are essential.
 
 ## Help That Follows the Squeeze
 
-The first firmware aimed for the full 12 N per finger as soon as the squeeze was more than light. In the simulation it added about the same 46 N to every grip, so a 36 N squeeze became 77 N. That can crush something delicate.
+The glove adds half of your own squeeze and eases off when you do. In the simulation a 36 N squeeze becomes 52 N, and firm squeezes get the full help. The share is one setting, `HELP_SHARE`.
 
-The glove now adds half of your own squeeze and eases off when you do. The same 36 N squeeze becomes 52 N, and firm squeezes still get the full help. The share is one setting, `HELP_SHARE`.
+**Alternative:** the full 12 N per finger for every squeeze. The same 36 N then become 77 N, which can crush something delicate.
 
 **Trade-off:** Light squeezes get less help than the 50 N target. The target applies to firm squeezes on handles of about 40 mm. Easing off is also the hardest thing for the sensors to read, so the glove sometimes releases for a moment and grips again. When in doubt it lets go: a dropped object was judged a smaller harm than a hand that stays held.
 
 ## One Custom Board
 
-The first version used separate modules joined by loose wires in a box that had to close. A single board with a row of plugs is easier to build and check. It has four layers, and board quality is deliberately not a place to cut cost.
+A single board with a row of plugs is easier to build and check than separate modules joined by loose wires. It has four layers, and board quality is deliberately not a place to cut cost.
 
 ## No Motor Current Sensing
 
@@ -109,7 +115,7 @@ Building one finger first would be the more cautious approach. This project buil
 
 ## Safety Factor of 2
 
-This target is for the printed parts. It was 1.5 for a while, to keep them small. It is 2 again since 1 January 2027. According to the CAD program, about 1 printed bar in 7 in published tests would have broken at a factor of 1.5, and 1 in 50 at 2.
+This target is for the printed parts. According to the CAD program, about 1 printed bar in 7 in published tests would have broken at a factor of 1.5, and 1 in 50 at 2.
 
 Most parts only needed a little more plastic in the right place. The spool is the exception. The tendon presses on it over a very small spot, and even in its stronger shape it only reaches about 1.7 in PETG, so the spools are polycarbonate. The release levers are printed with them, because they are thin where their elastic loop passes.
 

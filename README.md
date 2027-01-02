@@ -160,7 +160,6 @@ python -m unittest discover -s tests -p "test_[abfgpw]*.py"
 | [`media/`](media/) | Pictures, all drawn by the scripts in `analysis/` |
 | [`tools/`](tools/README.md) | Script that exports the BOM and checks the assembly guide |
 | [`third-party/`](third-party/README.md) | Hand model by others |
-| [`archive/`](archive/README.md) | Earlier versions |
 
 ## FAQ
 
@@ -175,9 +174,6 @@ They fit, but the gearbox has less margin. Tune them to 3.3 kg instead of 3.8 kg
 
 **Why is there no thumb?**
 The four fingers press the object into the palm, and the thumb stays free for fine control.
-
-**What happened to the ratchet version?**
-The motors' gears replaced it. It is kept in [`archive/ratchet-version-2026-12-30`](archive/ratchet-version-2026-12-30/), and [Design Decisions](docs/design-decisions.md#the-gears-hold-the-grip) explains why.
 
 ## License
 

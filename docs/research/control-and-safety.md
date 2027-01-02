@@ -2,8 +2,6 @@
 
 Intent detection and assist control in grip-assist gloves, user studies for human-robot interaction (HRI), and safety limits, standards and ethics review in the US. Literature notes, collected on 21 December 2026.
 
-**Current design:** The glove now uses eight force sensors, two per finger, and has no EMG, no buttons and no lock. No user study is planned until the glove has passed its bench tests and a qualified review. See [Design Decisions](../design-decisions.md) and [Safety](../../SAFETY.md).
-
 - `[secondary]` marks standards details taken from publisher or catalog pages, standards-body project pages or secondary summaries, not from the full standard text.
 - Conversions from pounds to newtons (1 lb ≈ 4.448 N) are own arithmetic, not stated in the sources.
 
@@ -109,31 +107,6 @@ A force myography (FMG) alternative, from [Islam & Bai 2020](https://www.frontie
 - **EGPO:** a "slack-enabling actuator" keeps tendons from derailing off the spool when not under tension. Silicone-covered feeders replaced an earlier spring-type jamming mechanism, making it compact enough for the forearm ([Cheon et al. 2021](https://www.biorobotics.snu.ac.kr/_files/ugd/f10924_02e03020b2484924a56409152442b90f.pdf)).
 - **RoboGlove:** at power-up, the actuators run slowly to fully open and set encoder-based soft limits and zones. Near the physical limits the motor command is magnitude-limited. At a soft limit it is zeroed ([Diftler et al. 2014](https://ntrs.nasa.gov/citations/20140005956)).
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Proportional-law gain.** Fingertip FSRs sit between finger and object, so they measure roughly total contact force (user plus glove), not the user's own force. Islam & Bai state the SEM Glove sensors measure the assistance provided, and RoboGlove's force mode controls the "combined user/RoboGlove grasp force."
-  - If F_assist = k × F_measured and F_measured ≈ F_user + F_assist, then F_total ≈ F_user / (1 − k). The loop grows without bound as k → 1 and latches closed for k ≥ 1.
-  - For an F_assist = k × F_user law, define the gain against total measured force, or cap k well below 1 relative to measured force.
-  - Alternative: estimate user force another way (e.g., EMG, or subtracting the commanded assist via a tendon-tension model).
-  - This is an analytical inference, not a reported result.
-- **Carry lock pattern.** RoboGlove shows a proven pattern for the planned carry lock: engage by a threshold or dedicated sensor; cut motor current once actuator velocity reaches about 0; hold by drivetrain friction; release by a distinct, low-effort input (easing off the index fingertip, or a thumb-tip sensor).
-  - The planned zero-power lock goes further and is likely non-backdrivable.
-  - RoboGlove instead relies on backdrivability without power as a mechanical safety feature. The planned lock therefore needs an independent, power-free mechanical release (see [Hazards and Limits](#hazards-and-limits)).
-- **EMG phase.** EGPO's dual thresholds, with deactivation far below activation, are a direct template. They prevent fatigue-driven drop-outs during long holds. A Morse-code-style gesture (e.g., a double squeeze) is a candidate lock engage or release command, distinct from ordinary grasping.
-- **Latency.** EMG triggering adds about 130–170 ms, dominated by the 250 ms MAV window and 200 ms step. An FSR path can be much faster, but no published FSR-glove latency figure was found.
-
-### Open Questions
-
-- No published numeric gain (k) for Bioservo's proportional law.
-- Ironhand's "Sensitivity 3.8" is an app setting with undefined units. No source found shows Bioservo publicly documenting the mechanism of "Locking Tendency" or "Quick Grasp".
-- Original SEM Glove papers (Nilsson et al. 2012; Ingvast et al. 2012 IEEE EMBS) not retrieved. Their control law, deadband and response times are unverified.
-- No source gave a measured FSR-to-tendon response latency (ms) or deadband value for commercial gloves.
-- No source gave a specific transparency strategy (not resisting finger extension) beyond RoboGlove's backdrivability and opening below threshold.
-- Not found: quantitative extension-resistance figures for tendon gloves.
-- Not found: a specific pretension value (N) for tendon gloves.
-
 ## Force Sensors and EMG
 
 FSRs drift substantially under sustained load: 15–30% after 270 s for Interlink 402 in one bench test. They also show hysteresis, part-to-part variation, and errors on curved surfaces and under shear. Per-sensor, in-situ calibration and careful choice of readout circuit are essential. Drift directly threatens a proportional law during long carries.
@@ -201,24 +174,6 @@ Spacesuit RoboGlove EMG study ([Madden 2016](https://tdl-ir.tdl.org/handle/2152/
 - Surface EMG on FDS, flexor carpi radialis (FCR), FCU, extensor digitorum (ED), extensor carpi radialis longus (ECRL), extensor carpi ulnaris (ECU) and extensor indicis (EI).
 - Analyzed by integrated EMG, RMS and median frequency.
 - Expected fatigue signatures (falling median frequency, rising RMS) did not appear in most conditions. The author concluded the protocol needed modification.
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Long holds.** A 15–30% FSR drift over about 4.5 min would make a pure proportional law F_assist = k × F_FSR creep in either direction. This argues for:
-  - Switching to a position or friction hold (the carry lock) instead of force-proportional assist
-  - Re-zeroing (tare) the FSR baseline each time the hand opens
-  - Logging raw FSR data alongside load-cell ground truth during studies
-- **Fingertip mounting.** Curved fingertips and shear loading bias readings low (≈13–23% curvature error in one bench test). Calibrate on a finger-shaped fixture, or in situ against a load cell.
-- **EMG channels.** Record FDS and an extensor (ECR or ED). Extensor co-contraction rose with the spacesuit RoboGlove, and ECR showed the largest change in the Ironhand study. Flexor-only EMG could miss effort shifts.
-
-### Open Questions
-
-- No manufacturer datasheet numbers retrieved (e.g., Interlink FSR 400-series part-to-part repeatability, hysteresis %, temperature drift).
-- No source quantified FSR performance inside a tendon glove at the fingertip over hours of use.
-- No source reported total EMG-to-motor latency below the window-dominated 130–170 ms.
-- Not found: glove-specific window or step trade-offs.
 
 ## User Study Methods
 
@@ -315,43 +270,6 @@ Reviews:
 
 Exoskeleton trials used SUS as a primary outcome. An upper-limb exoskeleton trial registered NASA-TLX and a Flow State Scale as outcomes. From a search summary; the trial-to-instrument mapping is not verified ([NCT07000279](https://clinicaltrials.gov/study/NCT07000279); [NCT05280431](https://clinicaltrials.gov/study/NCT05280431)).
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-**Gain study design**
-
-- Within-subject, about 3–4 gain levels including k = 0 (glove worn, unpowered), plus a bare-hand baseline.
-- Counterbalanced order (Latin square).
-- n ≈ 12–20 healthy adults. This matches or exceeds the n = 10–20 typical of the pilots above.
-- The unpowered-glove condition separates device mass and stiffness effects from assist effects.
-- Include the Suulker "relaxed hand, device active" condition, so that EMG from tendon loading or skin motion is not mistaken for user effort.
-
-**Outcomes**
-
-| Type | Measures |
-|---|---|
-| Primary physical | %MVC RMS of FDS plus an extensor (ECR or ED) during fixed-load holds (e.g., load-cell-paced holds like the 70 N, 3 s on / 3 s off cycle); time to fatigue or endurance at a fixed %MVC |
-| Secondary (dexterity not harmed) | Dynamometer grip, BBT, JTHFT |
-| Workload and usability | NASA-TLX, SUS |
-| Agency | Intentional binding (action-tone interval estimation) plus a short agency questionnaire |
-| Trust | Jian et al. scale plus wearable-specific items on safety, timing and dependability (Stirling et al.), with a behavioral proxy (co-contraction or grip overshoot) |
-| Device satisfaction (optional) | QUEST 2.0 |
-
-**Carry-lock trust and statistics**
-
-- Measure trust before and after an induced or scripted release failure. Stirling et al. imply post-error measurement is informative but give no protocol.
-- Expect small-to-moderate EMG reductions in real tasks (Ironhand: not significant in controlled drilling).
-- Power the study on within-subject effects. Report effect sizes, not only p-values.
-
-### Open Questions
-
-- No published grip-assist glove study used intentional binding, an embodiment questionnaire or the Jian trust scale. These HRI measures would be novel in this device class: an opportunity, but no benchmarks.
-- No glove study found used SHAP, ARAT or QUEST 2.0, so typical results with grip gloves are unknown.
-- No peer-reviewed EMG-reduction percentages retrieved for Bioservo Carbonhand or SEM Glove.
-- Not found: RoboGlove EMG percentage reductions (the thesis abstract gives none).
-- Not found: dedicated time-to-fatigue or endurance results for powered grip gloves. Madden 2016 reports that fatigue indices did not behave as expected.
-
 ## Hazards and Limits
 
 Documented glove mitigations:
@@ -413,30 +331,6 @@ Reference points from the wearable and exoskeleton literature:
 - Design criteria for exoskeleton interfaces are still lacking.
 - These values and both points come from a search summary of the following three papers. Which value comes from which paper was not verified individually: [Tamez-Duque et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4367424); [Sposito et al. 2018](https://re.public.polimi.it/bitstream/11311/1071136/1/WeRob2018_sposito_rev_3_final.pdf); [arXiv 2601.17249](https://arxiv.org/pdf/2601.17249).
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- **Carry lock.** The planned zero-power carry lock is the highest-consequence hazard. It is effectively an entrapment mode: a non-backdrivable hold is the opposite of RoboGlove's backdrivable fail-safe. Minimum mitigations implied by the sources:
-  1. A power-independent manual release reachable by the other hand, like RoboGlove's "unzip" escape. Test it under maximum rated load.
-  2. Firmware that releases the lock on faults (over-current, over-temperature, low battery, sensor loss), mirroring RoboGlove's fail-open behavior. Release actuation must work at low battery, e.g., with a reserved energy budget.
-  3. A release command that cannot be confused with ordinary grasping, such as a thumb-tip sensor or distinct gesture, as in RoboGlove's door-glass mode and EGPO's Morse-code control.
-  4. A release-time specification measured in testing (e.g., time from command to fingers free).
-- **Force limits.** Up to 16 N per finger in commercial practice (Ironhand) and 15–35 N total grasp assist in research gloves (Suulker, Cheon) give a sensible order of magnitude for first studies. Limit motor current in firmware and add a mechanical torque limit or slip clutch (a "mechanical fuse") on the spool, so a firmware fault cannot exceed the cap.
-- **ISO/TS 15066 fit.** It targets industrial cobots, not worn devices, so it is at best an analogy for pinch points between tendon guides and skin. The pain-onset logic and the quasi-static vs transient distinction still help set finger test acceptance criteria.
-- **Interface pressure.** Fingertip and dorsal tendon anchors concentrate load. Given capillary occlusion about 4–6 kPa, cuff pain onset about 20–27 kPa and the 37 kPa strap example, a reasonable conservative target is sustained-hold pressure in the low tens of kPa with limited hold duration. This target is an inference, not a cited standard.
-- **Participant safeguards.** Unlike the SCI example, healthy participants with normal sensation can report discomfort. Include a verbal stop word, an experimenter-held kill switch and pre-session skin checks.
-
-### Open Questions
-
-- ISO/TS 15066 Annex A values for hand regions (index-finger pad, end joint, thenar eminence, palm, back of hand) could not be retrieved from an accessible primary or secondary source.
-- Commonly reproduced figures, such as about 140 N quasi-static force for the hand and finger region, are unverified. Check against Annex A or the DGUV FP430 report before use.
-- No source gave finger hyperextension or range-of-motion safety limits specific to hand exoskeletons.
-- No source gave touch-temperature limits for glove surfaces. IEC 60601-1 applied-part temperature clauses not retrieved.
-- ISO 13482, IEC 60601-1 and ISO 14971 clause contents not retrieved.
-- Not found: a documented release-time requirement for exoskeleton locks.
-- Not found: published incident or adverse-event data specific to powered grip gloves. Radder et al. 2019 reported no adverse events in n = 91.
-
 ## Standards
 
 Formal standards apply by intended use. All entries are `[secondary]`.
@@ -475,13 +369,6 @@ Formal standards apply by intended use. All entries are `[secondary]`.
 - ISO 10993-1:2025 has been published. Check whether the endpoint matrix changed.
 - Sources: [FDA, endpoints by device category](https://www.fda.gov/medical-devices/biocompatibility-assessment-resource-center/biocompatibility-evaluation-endpoints-device-category); [FDA, endpoints by contact duration](https://www.fda.gov/medical-devices/biocompatibility-assessment-resource-center/biocompatibility-evaluation-endpoints-contact-duration-periods); [ISO 10993-1:2025 preview](https://webstore.ansi.org/preview-pages/ISO/preview_ISO+10993-1-2025.pdf).
 
-### Estimates
-
-*Own calculations, not measurements.*
-
-- An undergraduate research prototype for healthy users is not a medical device under IEC 80601-2-78 unless it is claimed for rehabilitation or compensation.
-- Using its risk-management approach (ISO 14971) and IEC 62133-2-certified cells is still good practice and strengthens an IRB application.
-
 ## Ethics Review
 
 Scope: US undergraduate studies with human participants.
@@ -513,37 +400,6 @@ Scope: US undergraduate studies with human participants.
 - Sources: [FDA guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/significant-risk-and-nonsignificant-risk-medical-device-studies); [Duke IRB guidance (2024)](https://irb.duhs.duke.edu/sites/default/files/2024-12/Significant%20Risk%20Non%20Signif%20Risk%20Device%20Determinations%2012-3-2024.pdf); NIH IRBO (2025, file no longer online).
 
 Healthy-participant example: Suulker et al. chose healthy participants for an assistive-glove EMG study to avoid the safety and ethical complexities of testing with vulnerable groups ([Suulker et al. 2024](https://arxiv.org/html/2408.00048v1)).
-
-### Estimates
-
-*Own calculations, not measurements.*
-
-Practical steps:
-
-1. Recruit a faculty PI.
-2. Complete human-subjects training (e.g., CITI), as most institutions require.
-3. Submit a protocol with:
-   - Device description and risk analysis (hazards, limits and the carry-lock release mitigations in [Hazards and Limits](#hazards-and-limits))
-   - Surface-EMG and dynamometer procedures
-   - Exclusion criteria (hand injury, skin conditions, implanted electronic devices)
-   - Stopping rules and adverse-event reporting
-4. Wait for written approval before piloting with anyone other than the investigators. Many IRBs also treat self-experimentation as needing review, so check local policy.
-
-Review level:
-
-- A powered, force-applying prototype with a locking mode is not an everyday-life risk. Expect expedited (or possibly full-board) review rather than exempt.
-- The IRB may also ask for a documented NSR rationale even though the device makes no medical claims. This expectation is an inference; local IRB policy governs.
-- If the device or its claims drift toward rehabilitation or "compensation" for impairment, FDA device rules and IEC 80601-2-78 become more relevant.
-- Framing studies as HRI and human-factors research with healthy adults simplifies oversight.
-
-### Open Questions
-
-- The HHS OHRP page listing expedited review categories returned HTTP 403 and could not be quoted.
-- Recalled from background knowledge, unverified: expedited category 4 covers noninvasive procedures routinely used in clinical practice, including physical sensors on the body surface and moderate exercise or muscular strength testing.
-- Also recalled, unverified: the applicability section notes that studies evaluating the safety and effectiveness of medical devices are generally not eligible for expedited review.
-- Verify both points against the OHRP page or 45 CFR 46 before relying on them.
-- No source specifically addressed how FDA treats a non-medical, research-only grip-assist prototype on healthy volunteers.
-- Unresolved: whether IDE regulations (21 CFR 812) apply at all to a device with no medical intended use.
 
 ## References
 

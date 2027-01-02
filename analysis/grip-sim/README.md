@@ -148,8 +148,6 @@ The firmware adds about half of the wearer's own squeeze instead of a fixed forc
 | 40% | 136 → 181 N (1.33) | 124 → 150 N (1.21) | 85 → 102 N (1.20) |
 | 60% | 200 → 223 N (1.12) | 173 → 181 N (1.05) | 133 → 144 N (1.08) |
 
-The firmware before this one added about 46 N to every grip on the 40 mm handle, so 36 N became 77 N (2.1 times).
-
 A larger share gives more help on thick handles, but light squeezes then grow more too. Help added with `HELP_SHARE` at 0.5, the default, and at 0.75:
 
 | Effort | 40 mm: 0.5, 0.75 | 50 mm | 70 mm |
@@ -208,8 +206,6 @@ Grip added with the default settings, median of four positions:
 
 With steady knuckles some of the gain comes from the wearer's own palm muscles. By the glove alone it is 21, 45 and 40 N on the 40 mm handle, 21, 10 and 19 N on 50 mm, and 1, 2 and 9 N on 70 mm.
 
-An earlier version of the firmware started only 22 of 36 grips. This simulation is how that was found.
-
 ## Model
 
 | Part | How it is modeled |
@@ -223,5 +219,4 @@ An earlier version of the firmware started only 22 of 36 grips. This simulation 
 ## Checks
 
 - With the knuckles held and almost no skin friction, the push on the handle matches joint torque divided by distance within about 5%.
-- The two lever arms of each tendon add up to within about 15% of those in [`grip-force`](../grip-force/README.md), although the rings changed since.
 - After 1.3 s of pull the grip was still changing by 2.6 N in a typical case. A few cases kept shifting by far more, so medians are used.

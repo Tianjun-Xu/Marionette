@@ -245,7 +245,7 @@ All settings are in `config.py`. Set the values marked `MEASURE` for your own bu
 | `BATTERY_DIVIDER`, `MOTOR_SUPPLY_DIVIDER` | Compare `status` with a multimeter |
 | `PALM_GAIN`, `TIP_GAIN` | Put a known weight on each sensor (100 g is 0.98 N). New gain = old gain × true force / force shown by `sensors` |
 | `WIND_CREDIT` | One number for each motor, from the command `cycle`. See [bench test 2](#2-one-motor-no-tendon) |
-| `RATCHET` | `False` for the current glove. `True` runs the older one with ratchets and a servo |
+| `RATCHET` | `False` for this glove. `True` is for the version with ratchets and a servo |
 | `SLIP_N`, `SLIP_MS`, `SLIP_TRIES` | When a tendon counts as slipping, and how often it is pulled back. Set `SLIP_N` to clearly more than the normal variation in a band's reading |
 | `LINE_SHOWS_N` | How much more a band must rise than the fingertip explains before the tendon counts as tight |
 | `LET_GO_SHARE`, `LET_GO_BELOW_N`, `LET_GO_TWO_MS` | See [bench test 4](#4-dummy-hand) |
@@ -447,7 +447,7 @@ python tests/break_it.py 1                                 # mutation tests, par
 
 `break_it.py` breaks a copy of the code and expects a test to fail. `test_findings.py` covers the ways in which a hand could stay clamped, `test_gearbox.py` covers slipping tendons, swapped motor leads and the red lever, `test_adaptive.py` covers the help that follows your squeeze, `test_bench.py` covers the commands `measure`, `cycle`, `trim` and `stream`, `test_openings.py` covers open hands that were once missed, tendons that stay tight and the strong squeezes, and `test_whole_push.py` covers fingers that press with only the band or only the fingertip.
 
-The tests run as `config.py` says, without a ratchet. A few that are only about the older glove switch the ratchet on themselves. Set `GLOVE_RATCHET=1` to run all of them that way.
+The tests run as `config.py` says. Set `GLOVE_RATCHET=1` to run them with `RATCHET = True`.
 
 The simulated hardware cannot show real forces, friction, heat, electrical noise, timing on the Pico, brown-outs, or how a wearer behaves. Some numbers in it are estimates: the gears of a stopped motor hold 36 N and then let the tendon creep out, and a motor pulls 37 N at most.
 
@@ -459,7 +459,6 @@ What the current version does by design, or does not do yet. All figures are fro
 - **Most of the gain needs steady knuckles.** The tendons bend only the middle joints. On a 40 mm handle, 8 to 15 N is then left instead of 20 to 46 N.
 - **Easing off can release the grip.** In the simulation the glove kept hold in 30 of 36 tries when the wearer eased off to half the squeeze. In 14 of the 36 it released for a moment and gripped again.
 - **An open hand can go unnoticed while an object pulls on two fingers.** This happened in 1 of 8,603 random sessions. The glove then holds on until its time limit, until the object is gone, or until you squeeze strongly three times.
-- **The older glove can miss an open hand in more cases.** With `RATCHET = True` the firmware does not release to feel your squeeze again, because a ratchet may not come free at once.
 - **A hand that moves during a release can hide a stuck tendon.** Then the alarm stays quiet, and only the one long tone asks you to check.
 - **After easing, the help can stay too high.** Friction in the housings holds on to some of the pull, up to twice your own squeeze in the worst simulated case.
 - **Fingers are not equal.** Some tendons end up with much less pull than others, because the fingers shift while the tendons tighten. The force sensors do not show it, because the object then presses harder on that finger. A longer final pull (`EVEN_OUT_MS` 2200) was simulated and not adopted: it took a second longer and made the glove let go more often. [Tendon position sensing](#supporting-parts) would help.
