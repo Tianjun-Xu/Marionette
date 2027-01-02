@@ -1,0 +1,15 @@
+partdown 2
+part "Reed switch" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#9fd8c8"
+  bought
+  designation "Small glass reed switch, normally open, 10 mm long and 1.8 mm across (Littelfuse MDSR-10 type), its two leads cut to 3 mm"
+  // why: closed by the magnet in the red lever. It carries only the main switch's tiny signal, never the motors' current: lever down, the glove can be on; lever up, everything is off
+  // Axes as the pack: it lies in the channel in the lid's thumb-side wall, under the red lever
+  glass = tube(along: [[31.80, 18.20, 43.48], [31.80, 28.20, 43.48]], d: 1.8)
+  lead_front = tube(along: [[31.80, 15.40, 43.48], [31.80, 18.40, 43.48]], d: 0.6)
+  lead_rear = tube(along: [[31.80, 28.00, 43.48], [31.80, 31.00, 43.48]], d: 0.6)
+  color lead_front "#c9ced6"
+  color lead_rear "#c9ced6"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

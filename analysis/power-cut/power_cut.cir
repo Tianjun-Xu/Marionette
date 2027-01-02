@@ -1,0 +1,55 @@
+* Red lever cuts the power while all four motors pull (board rev 3.1)
+* Battery -> F1 -> Q1 (AO3401A) -> VSW -> CUT-OFF link -> VM -> motor drivers
+* The reed switch in the lid is in series with the main switch in the SW_ON lead.
+.param vbat=8.4 duty=0.55
+Vbat bat 0 {vbat}
+Rbat bat batf 0.12
+* --- the high-side switch: RG1 100k gate to battery, CG 100n, RG2 10k to the reed switch
+MQ1 vsw gate batf batf AO3401
+RG1 batf gate 100k
+CG  batf gate 100n
+RG2 gate swon 10k
+Sreed swon 0 ctl 0 REED
+* 1 = lever down (magnet holds the reed switch closed), 0 = lever up. Up at 50 ms, down again at 300 ms.
+Vctl ctl 0 PWL(0 1 50m 1 50.01m 0 300m 0 300.01m 1 400m 1)
+.model REED SW(Ron=0.15 Roff=1e9 Vt=0.5 Vh=0.1)
+.model AO3401 VDMOS(Pchan Vto=-0.95 Kp=22 Rd=22m Rs=8m Rg=6 Cgdmax=0.35n Cgdmin=0.08n Cgs=0.75n Cjo=0.15n Is=1e-12 Rb=10m ksubthres=0.05)
+* --- what hangs on VSW: the 5 V converter for the Pico (about 60 mA from the battery), D3
+D3 0 vsw SMBJ85
+.model SMBJ85 D(BV=9.9 IBV=1m RS=0.05 IS=1e-9 CJO=1n)
+Cin vsw 0 22u
+Bpico vsw 0 I = V(vsw) > 4.5 ? 0.3/V(vsw) : 0
+Rlink vsw vm 5m
+* --- on VM: ceramic capacitors, derated at 8 V, and the 2.2k bleeder
+Cbulk vm 0 45u
+Cvm vm 0 12u
+Rbleed vm 0 2.2k
+Rsense vm 0 133k
+* --- four stalled motors, lumped: 17 ohm and 6 mH each, driver on resistance 0.6 each, pulsed
+* at a fixed duty. The program is dead after the cut, so the motors stay off when power returns.
+Vduty du 0 PWL(0 {duty} 200m {duty} 200.01m 0 400m 0)
+Bdrv drv 0 V = V(du)*V(vm) - 0.15*I(Vm1)
+Bback vm 0 I = V(du)*I(Vm1)
+Vm1 drv m1 0
+Rm m1 m2 4.25
+Lm m2 0 1.5m
+.tran 20u 400m 0 20u
+.control
+run
+let loss = (v(batf)-v(vsw))*(-i(Vbat))
+let drop = v(batf)-v(vsw)
+let supply = -i(Vbat)
+meas tran i_before find i(Vm1) at=49m
+meas tran t_half when i(Vm1)=0.5 fall=1 td=50m
+meas tran t_off when i(Vm1)=0.05 fall=1 td=50m
+meas tran vm_after find v(vm) at=150m
+meas tran vm_max max v(vm) from=0 to=400m
+meas tran q1_drop find drop at=49m
+meas tran q1_joules integ loss from=50m to=100m
+meas tran q1_watts max loss from=50m to=100m
+meas tran inrush max supply from=300m to=320m
+meas tran q1_joules_on integ loss from=300m to=330m
+wrdata power_cut.txt v(vm) v(vsw) v(gate) i(Vm1)
+quit
+.endc
+.end

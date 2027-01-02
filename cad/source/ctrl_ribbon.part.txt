@@ -1,0 +1,15 @@
+partdown 2
+part "Battery pull ribbon" {
+  material "PETG"
+  color "#c02020"
+  mass 0.2 g
+  bought
+  designation "10 mm polyester ribbon, about 100 mm: under the battery, up behind its rear end"
+
+  // why: lifts the battery's rear end out by hand. Axes as the battery seat: X across, Y along, Z up from the battery's underside
+  param length: length = 56 in 50..57 "Battery length"
+  param rise: length = 11 in 8..12 "Height of the tail behind the battery"
+  sketch path_plan on yz(-5) { r = polygon([[-length / 2 + 8, -0.17], [length / 2 + 0.5, -0.17], [length / 2 + 0.5, rise], [length / 2 + 0.2, rise], [length / 2 + 0.2, -0.02], [-length / 2 + 8, -0.02]]) }
+  strip = extrude(path_plan, 10)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

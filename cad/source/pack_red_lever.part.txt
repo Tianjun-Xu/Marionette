@@ -1,0 +1,30 @@
+partdown 2
+part "Red release lever" {
+  material "PETG"
+  color "#e8442e"
+  made by print(walls: 4, infill: 100)
+  // why: the glove's one emergency release, printed in one piece. It lies flat on the lid; flipped up, its front end turns against the lid like a bicycle's quick release and pulls the lift plate's tongue out. Past the middle it stays up by itself, which leaves both hands free to set the glove again
+  // why: a whole fingertip fits under its rear end. A dot of hook-and-loop under that end keeps it down
+  param cam: length = 9.1 "Screw to the front end: how far it pulls when upright"
+  param reach: length = 35 "Screw to the rear end"
+  param low: length = 5.5 "Width below the screw's middle"
+  param high: length = 5.4 "Width above it"
+  param thick: length = 5 "Thickness"
+  // side view: the front end is the cam, and the rear end is hollowed underneath for a fingertip
+  sketch side_plan on xz(low) { side = polygon([[-cam, -2.2], [reach - 11, -2.2], [reach - 3, -0.6], [reach, -0.6], [reach, thick - 2.2], [-cam, thick - 2.2]], corner: [0.6, 6, 1.5, 0.8, 1.4, 1.2]) }
+  body = extrude(side_plan, low + high, down: true)
+  // fork round the tongue. why: 4.2 mm wide, because the tongue is 2.6 mm thick, tilts 5 degrees and drops 1.5 mm as it comes out. Its inner end is fully round, because the lever bends most there
+  sketch fork_plan on xy(5) { gap = rect(20, 4.2, center: [5.9 - 10, 0], corner: [0, 2.05, 2.05, 0]) + polygon([[-20, 0], [1 - cam, 0], [3.6 - cam, 2.1], [2.2 - cam, 2.7], [-20, 2.7]]) }
+  fork = cut(fork_plan, depth: 12)
+  frame head_side = place(origin: [0, -low, 0], z: [0, -1, 0], x: [1, 0, 0])
+  screw_hole = hole(head_side, at: [0, 0], d: 2.2, depth: 4.5)
+  screw_bite = hole(head_side, at: [0, 0], d: 1.7, depth: low + high + 1)
+  // Pocket for the magnet, in the face that lies on the lid
+  // why: it holds the reed switch in the lid's wall closed. Lifting the lever takes it away, which switches the whole glove off before the first line lets go
+  frame under = place(origin: [19.3, -2.6, -2.2], z: [0, 0, -1], x: [1, 0, 0])
+  magnet_pocket = hole(under, at: [0, 0], d: 3.15, depth: 1.1)
+  edges_soft = fillet(edges(body.start + body.end, body.sides), 0.5)
+  frame magnet_seat = place(origin: [19.3, -2.6, -1.15], z: [0, 0, -1], x: [1, 0, 0])
+  frame turn = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, thick - 2.2], z: [0, 0, 1], x: [1, 0, 0])
+}

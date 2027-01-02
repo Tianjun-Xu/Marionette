@@ -1,0 +1,5 @@
+partdown 2
+assembly "Hand parts: dorsal housing guide" {
+  // why: everything here is drawn in the main assembly's axes, so the file is used at the origin: X toward the thumb, Y toward the elbow, Z out of the back of the hand
+  use guide = part("hand_guide.part")
+}

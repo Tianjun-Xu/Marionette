@@ -1,0 +1,10 @@
+partdown 2
+part "Return cord, end on the sled" {
+  material "Silicone rubber" (density: 0.0012 g/mm3)
+  color "#d9e2ea"
+  bought
+  designation ""
+  // why: part of the return cord's loop, not an extra piece: here it goes through the lower hole in the sled's rear fin. Sled axes; it rides on the sled
+  cord = tube(along: [[-2.1, 69, 5.2], [-2.1, 62.8, 5.2], [2.1, 62.8, 5.2], [2.1, 69, 5.2]], d: 0.54, bend: 0.6)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

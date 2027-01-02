@@ -1,0 +1,13 @@
+partdown 2
+part "Middle finger, end segment (reference)" {
+  material "Skin" (density: 0.00105 g/mm3)
+  made by "reference only, not made"
+  color "#d9a98a"
+  // why: the wearer's own hand, cut at the joint into pieces with round ends that slide inside each other, so the hand bends without a gap. Axes as the arm, on the relaxed hand; it is here only to check fit and to show the movement
+  skin = import("skin_middle_3.stl")
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame end_joint = place(origin: [-0.9282, -105.6271, -18.2549], z: [0.9948, -0.0914, 0.0440], x: [-0.0317, -0.6921, -0.7211])
+  frame band_seat = place(origin: [-0.248, -95.327, -9.113], z: [-0.046, -0.723, -0.689], x: [0.994, -0.098, 0.037])
+  // the fingertip sensor's place, in the middle of the fingertip pad
+  frame sensor_seat = place(origin: [2.300, -105.935, -27.073], z: [0.513, 0.631, -0.582], x: [-0.858, 0.390, -0.334])
+}

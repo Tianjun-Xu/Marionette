@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this project, please credit it as below."
+title: "Tendon Glove"
+abstract: "Soft robotic glove that adds grip strength using forearm-mounted motors and braided tendons."
+authors:
+  - family-names: "Xu"
+    given-names: "Tianjun"
+license:
+  - CC-BY-NC-4.0
+  - PolyForm-Noncommercial-1.0.0

@@ -1,0 +1,18 @@
+partdown 2
+part "Chips on the board" {
+  material "Epoxy" (density: 0.0018 g/mm3)
+  color "#1c1c1c"
+  bought
+  designation ""
+  // why: the two motor drivers and the sensor switch chip, soldered on first; they are on the shopping list under their own names. Axes as the board
+  sketch chip_legs_plan on xy(1.6) { r = repeat(rect(0.24, 6.4), at: [[12.725, 41.2], [13.375, 41.2], [14.025, 41.2], [14.675, 41.2], [15.325, 41.2], [15.975, 41.2], [16.625, 41.2], [17.275, 41.2], [12.725, 57.9], [13.375, 57.9], [14.025, 57.9], [14.675, 57.9], [15.325, 57.9], [15.975, 57.9], [16.625, 57.9], [17.275, 57.9]]) + repeat(rect(0.28, 7.8), at: [[1.625, 22.6], [2.275, 22.6], [2.925, 22.6], [3.575, 22.6], [4.225, 22.6], [4.875, 22.6], [5.525, 22.6], [6.175, 22.6], [6.825, 22.6], [7.475, 22.6], [8.125, 22.6], [8.775, 22.6]]) }
+  chip_legs = extrude(chip_legs_plan, 0.3)
+  color chip_legs "#d5d8dd"
+  sketch driver_chips_plan on xy(1.7000000000000002) { r = repeat(rect(5, 4.4), at: [[15, 41.2], [15, 57.9]]) }
+  driver_chips = extrude(driver_chips_plan, 1.0)
+  color driver_chips "#1c1c1c"
+  sketch sensor_chip_plan on xy(1.7000000000000002) { r = rect(8.2, 5.3, center: [5.2, 22.6]) }
+  sensor_chip = extrude(sensor_chip_plan, 1.8)
+  color sensor_chip "#1c1c1c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

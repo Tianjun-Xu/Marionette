@@ -1,0 +1,72 @@
+partdown 2
+part "Pack lid" {
+  material "PETG"
+  color "#1240e0"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: PETG, as the person set the old cover; one smooth shell over the four sleds, lips that snap into the base's rebates
+  param shell: length = 1.2 "Shell thickness"
+  param cap: length = 1.4 "End cap thickness"
+
+  // Outer shape: one plain curve from end to end, the same on both sides, with nothing sticking out
+  sketch outer_plan on xz(12) { outline = path([-28.634, 33.573], line([-34.921, 45.6529]), arc([-34.1352, 48.8564], through: [-35.1313, 47.4027]), arc([34.1352, 48.8564], through: [0, 59.6]), arc([34.921, 45.6529], through: [35.1313, 47.4027]), line([28.634, 33.573])) }
+  shell_part = extrude(outer_plan, 132, down: true)
+  end_rounds = fillet(edges(shell_part.start + shell_part.end, shell_part.side(seg[0]) + shell_part.side(seg[1]) + shell_part.side(seg[2]) + shell_part.side(seg[3]) + shell_part.side(seg[4])), 2)
+
+  // Hollow inside, open underneath; the end caps stay above the base's end walls
+  sketch inner_front on xz(10.6) { outline = circle(r: 58.4) & polygon([[-46.605, 71.567], [-30.261, 40.166], [-30.794, 39.889], [-29.87, 38.115], [-31.29, 37.376], [-27.319, 29.747], [27.319, 29.747], [31.936, 38.618], [30.517, 39.357], [31.44, 41.131], [30.109, 41.823], [45.806, 71.983]]) }
+  hollow = cut(inner_front, depth: 129.2)
+  // Four shallow channels in the ceiling, one over the path of each release lever
+  // why: fully open, a lever's tab stands up to 0.3 mm higher under this round ceiling than closed. The shell stays 0.9 mm thick there
+  // why: they start behind the red lever's seat, because a thinner shell beside the seat would be too weak for a hard flip. Ahead of them 0.1 mm is left over an open lever, which gets there only after it has let go
+  sketch lever_room_plan on xz(-17) { room = (polygon([[0, 0], [29.509, 57.915], [37.653, 52.983]]) + polygon([[0, 0], [9.720, 64.269], [18.787, 62.226]]) + polygon([[0, 0], [-10.952, 64.071], [-1.702, 64.978]]) + polygon([[0, 0], [-30.616, 57.338], [-22.125, 61.119]])) & circle(r: 58.7) & polygon([[-30.109, 41.823], [0, 20], [30.109, 41.823], [45.806, 71.983], [-45.806, 71.983]]) - circle(r: 58) }
+  lever_room = cut(lever_room_plan, depth: 51.3)
+  // Rib across the inside, behind the release plate
+  // why: it stops the plate sliding rearward
+  sketch plate_stop_plan on xz(-79.6) { rib = circle(r: 58.7) & polygon([[0, 0], [23.5, 65], [-23.5, 65]]) - circle(r: 57.2) }
+  plate_stop = extrude(plate_stop_plan, 1.6, down: true)
+  // Room in the little-finger side wall for the little finger's motor wires
+  frame wire_room_face = place(origin: [-29.215, 12, 45.303], z: [0.887, 0, 0.462], x: [0, 1, 0])
+  sketch wire_room_plan on wire_room_face { room = rect(74.5, 6.4, center: [65.25, -0.775], corner: 1) }
+  wire_room = cut(wire_room_plan, depth: 4)
+  // Channel in the thumb-side wall, on the inside: the reed switch lies in its front end, under the red lever, and its two thin wires run back in it to the wire bay
+  // why: hidden inside, so nothing breaks the lid's outer surface; dots of flexible glue keep switch and wires in it, clear of the sleds
+  sketch wire_channel_plan on xz(-14) { channel = polygon([[30.351, 42.937], [32.081, 42.036], [33.628, 45.008], [31.899, 45.909]]) }
+  wire_channel = cut(wire_channel_plan, depth: 104)
+  sketch reed_room_plan on xz(-14) { room = polygon([[30.351, 42.937], [32.29, 41.927], [33.77, 44.77], [31.831, 45.78]]) }
+  reed_room = cut(reed_room_plan, depth: 19)
+  // The base's end walls fill the caps below 52 mm radius; at both sides the edge curves smoothly down into the side joint, with the same 0.05 mm gap all along
+  sketch end_walls_front on xz(12) { walls = path([-34.3936, 35.7596], line([-29.0713, 38.5296]), arc([-27.4801, 40.9202], through: [-27.9681, 39.5202]), arc([-23.9862, 46.1656], through: [-26.4085, 43.9927]), arc([25.0848, 45.5780], through: [0, 52.025]), arc([28.2246, 41.6116], through: [27.0547, 43.9115]), arc([29.7171, 39.7705], through: [28.7796, 40.5360]), line([35.0395, 37.0005]), line([32, 20]), line([-32, 20])) }
+  front_wall_room = cut(end_walls_front, depth: cap)
+  sketch end_walls_rear on xz(-118.6) { walls = path([-34.3936, 35.7596], line([-29.0713, 38.5296]), arc([-27.4801, 40.9202], through: [-27.9681, 39.5202]), arc([-23.9862, 46.1656], through: [-26.4085, 43.9927]), arc([25.0848, 45.5780], through: [0, 52.025]), arc([28.2246, 41.6116], through: [27.0547, 43.9115]), arc([29.7171, 39.7705], through: [28.7796, 40.5360]), line([35.0395, 37.0005]), line([32, 20]), line([-32, 20])) }
+  rear_wall_room = cut(end_walls_rear, depth: cap)
+
+  // Bosses inside the rear cap, so each screw head bears on 1.2 mm of straight plastic
+  sketch rear_boss_plan on xz(-117.6) { bosses = rect(5, 6.5, center: [16.904, 51.023], turn: -18.33 deg) + rect(5, 6.5, center: [-16.904, 51.023], turn: 18.33 deg) - circle(r: 52.05) }
+  rear_bosses = extrude(rear_boss_plan, 1.2, down: true)
+  // Seat for the red lever's front end: it makes the lid's rounded edge flat over the notch. It runs on under the lever, because ending it beside the notch would crack the thin shell there
+  sketch lever_seat_plan on xz(10.9) { seat = polygon([[32.207, 48.846], [34.711, 46.076], [35.048, 45.901], [37.219, 50.069], [35.551, 50.938], [30.517, 50.797]], corner: [0, 0, 0, 0.8, 0.8, 0]) }
+  lever_seat = extrude(lever_seat_plan, 21, down: true)
+  lever_seat_soft = fillet(edges(lever_seat.start + lever_seat.end, lever_seat.sides), 1)
+  // Notch for the lift plate's tongue, under the red lever
+  // why: open at the bottom, because the plate already lies on the sleds, with its tongue sticking out, when the lid is lowered. A tower on the base fills it up to just under the tongue, so the lever's front end always has plastic to turn on
+  frame tongue_notch_face = place(origin: [36.863, -2.55, 40.468], z: [0.886906, 0, -0.461951], x: [0, 1, 0])
+  sketch tongue_notch_plan on tongue_notch_face { notch = rect(12.6, 11.86, corner: 0.8) }
+  tongue_notch = cut(tongue_notch_plan, depth: 7)
+  // Two M2 x 4 pan head screws through the rear cap into the base's columns, heads sunk level
+  frame rear_face = place(origin: [0, 120, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  rear_screws = hole(rear_face, at: [[-17.297, 52.209], [17.297, 52.209]], d: 2.2, counterbore_d: 4.2, counterbore_depth: 1.4, depth: 2.6)
+  // Snap ribs on the lips, near the front, that click into the base's notches
+  // why: the thumb-side rib sits behind the red lever's notch
+  sketch snap_plan on xz(5.7) { rib = rect(0.4, 0.8, center: [-29.959, 38.61], turn: 27.495 deg) }
+  snap_ribs = extrude(snap_plan, 3.4, down: true)
+  sketch snap_plan_thumb on xz(-6.5) { rib = rect(0.4, 0.8, center: [30.605, 39.852], turn: -27.495 deg) }
+  snap_rib_thumb = extrude(snap_plan_thumb, 3.4, down: true)
+  frame pf = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seat_l = place(origin: [17.297, 118.6, 52.209], z: [0, 1, 0], x: [-1, 0, 0])
+  frame screw_seat_r = place(origin: [-17.297, 118.6, 52.209], z: [0, 1, 0], x: [-1, 0, 0])
+  // the red lever's screw moves out from here, a little downward, because the tongue swings on the plate's arc
+  frame lever_way = place(origin: [36.814, -1.3, 44.53], z: [0.770300, 0, -0.637682], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, -12, 55], z: [0, -1, 0], x: [1, 0, 0])
+}

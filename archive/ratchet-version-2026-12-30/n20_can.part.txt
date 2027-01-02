@@ -1,0 +1,24 @@
+partdown 2
+part "N20 motor can" {
+  material "Steel" (density: 0.00785 g/mm3)
+  color "#9aa1ad"
+  bought
+  designation ""
+  mass 3 g
+
+  // why: sizes from Pololu's drawing of this motor: 15 mm from the gearbox to the end cap's rear face
+  // Thin drawn-steel can: round sides with two flats, open at the rear for the end cap
+  sketch can_plan on xy(-22.6) {
+    d_shape = circle(d: 12) & rect(12, 10)
+    inner = circle(d: 11) & rect(11, 9)
+    outline = d_shape - inner
+  }
+  can = extrude(can_plan, 13.6)
+  sketch face_plan on xy(-9.5) { face = (circle(d: 12) & rect(12, 10)) - circle(d: 2.6) }
+  front_face = extrude(face_plan, 0.5)
+  // The two pressed ribs on the flat that faces up
+  sketch rib_plan on xz(4.9) { r = rect(0.6, 4.5, center: [-1.6, -15]) + rect(0.6, 4.5, center: [1.6, -15]) }
+  ribs = extrude(rib_plan, 0.25)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

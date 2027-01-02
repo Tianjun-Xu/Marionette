@@ -1,0 +1,11 @@
+partdown 2
+part "Motor and servo cable" {
+  material "Silicone wire in braided sleeve" (density: 0.0025 g/mm3)
+  color "#23262b"
+  bought
+  designation "The pack's six flat ribbons together in a 6 mm braided sleeve, which pulls down to about 5 mm over them: four 2-wire motor ribbons, the servo's 3-wire lead and the cut-off pair"
+  // why: the spare length and every solder joint lie folded inside the box, since the 4 mm gap between the pack and the box is too narrow for a loop outside; it pays out as the forearm twists
+  // rough: drawn only where it crosses the gap and enters each side's opening
+  sleeve = tube(along: spline([[-2.50, 213.96, 40.55], [-2.50, 214.58, 40.60], [-2.50, 215.28, 40.63], [-2.50, 218.44, 39.80], [-2.50, 221.50, 39.30]]), d: 5)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

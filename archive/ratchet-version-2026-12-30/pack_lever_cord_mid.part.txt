@@ -1,0 +1,21 @@
+partdown 2
+part "Lever's elastic loop, stretching part" {
+  material "Bead cord" (density: 0.0011 g/mm3)
+  color "#d9e2ea"
+  bought
+  designation ""
+  // why: part of the lever's elastic loop, not an extra piece. The free part of the loop is 2.8 mm long with the lever shut and 5.8 mm with it turned
+  // rough: a drawn part can't stretch, so two sleeves slide in one another. Piece 0 turns about the notch in the sled's wall, piece 1 about the lever's edge; both follow the lever
+  // Sled axes, drawn with the lever shut
+  param piece: count = 0 in 0..1 "Which piece"
+  let od = [0.35, 0.47][piece]
+  let wall_t = [0.12, 0.03][piece]
+  let from_x = [-5.300, -5.276][piece]
+  let from_y = [12.200, 12.156][piece]
+  let to_x = [-3.777, -3.968][piece]
+  let to_y = [9.399, 9.750][piece]
+  upper = tube(along: [[from_x, from_y, 11.28], [to_x, to_y, 11.28]], d: od, wall: wall_t)
+  lower = tube(along: [[from_x, from_y, 9.66], [to_x, to_y, 9.66]], d: od, wall: wall_t)
+  frame at_wall = place(origin: [-5.3, 12.2, 7.2], z: [0, 0, -1], x: [1, 0, 0])
+  frame at_lever = place(origin: [-3.944, 9.706, 7.2], z: [0, 0, -1], x: [1, 0, 0])
+}

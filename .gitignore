@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+# pictures and scratch files the board checks write
+pcb/source/*.png
+pcb/source/raster.npz
+# slicer output
+*.gcode
+.DS_Store
+Thumbs.db
+# meshes and results the simulations keep for the next run
+.cache/

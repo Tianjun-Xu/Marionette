@@ -1,0 +1,13 @@
+partdown 2
+part "Double-sided foam tape" {
+  material "EVA foam" (density: 0.00006 g/mm3)
+  color "#e8e4d8"
+  bought
+  designation "Double-sided foam tape, 8 mm wide, 1 mm thick, cut to {length} mm"
+  param length: length = 30 in 5..40 "Length"
+  param width: length = 6 in 3..8 "Width"
+  param thick: length = 1 in 0.5..1.5 "Thickness"
+  sketch plan on xy { o = rect(length, width) }
+  tape = extrude(plan, thick)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

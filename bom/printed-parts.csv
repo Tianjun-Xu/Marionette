@@ -1,0 +1,16 @@
+part,quantity,material,print file,CAD source file,grams each
+Pack base,1,PETG,pack_base.stl,pack_base.part.txt,43
+Pack lid,1,PETG,pack_lid.stl,pack_lid.part.txt,28
+Release plate (print version with foot),1,PETG,pack_plate_print.stl,pack_plate_print.part.txt,11
+Red lever,1,PETG (red),pack_red_lever.stl,pack_red_lever.part.txt,2.5
+Sled,4,PETG,pack_sled.stl,pack_sled.part.txt,5.5
+Spool,4,PC,pack_spool.stl,pack_spool.part.txt,0.9
+Release lever,4,PC,pack_catch.stl,pack_catch.part.txt,0.3
+Box body,1,PETG,ctrl_box.stl,ctrl_box.part.txt,33
+Box front lid,1,PETG,ctrl_lid.stl,ctrl_lid.part.txt,8
+Battery cover,1,PETG,ctrl_cover.stl,ctrl_cover.part.txt,12
+Finger ring (own size),4,TPU 95A,rings_and_bands.zip,hand_p1_ring.part.txt,3.2
+Finger band (own size),4,TPU 95A,rings_and_bands.zip,hand_p2_band.part.txt,2
+Back-of-hand guide (print version with foot),1,TPU 95A,hand_guide_print.stl,hand_guide_print.part.txt,11
+Release test piece (bench test),1,PETG,pack_catch_test.stl,pack_catch_test.part.txt,8
+Bore gauge (bench test),1,TPU 95A,hand_bore_gauge.stl,hand_bore_gauge.part.txt,5.4

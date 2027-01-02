@@ -1,0 +1,33 @@
+{
+ "title": "Battery cover's catch",
+ "body": "box.ctrl_body",
+ "target": 2,
+ "down": [
+  0,
+  0,
+  -1
+ ],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "Floor",
+   "faces": [
+    "blank concave [0,1,0] from [-15.36,1.5,-2.16] to [15.36,85.1,0] 0t7z-5uzq-101-nnh5-me6n"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Ridge",
+   "faces": [
+    "catch_r flat [0,0.54,-0.84] from [1.7,84.1,11.05] to [13.2,84.65,11.41] 0t7z-lpm3-119-@d2ik"
+   ],
+   "newtons": [
+    0,
+    -6.5,
+    22.2
+   ],
+   "supports": false
+  }
+ ]
+}

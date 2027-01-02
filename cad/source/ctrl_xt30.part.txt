@@ -1,0 +1,34 @@
+partdown 2
+part "XT30 plug pair" {
+  material "PA66" (density: 0.00114 g/mm3)
+  mass 2.6 g
+  color "#f0c419"
+  bought
+  designation "Amass XT30U pair: female (F) on the battery, male (M) on the box's wires"
+
+  param length: length = 20.1 in 19..21 "Length of the joined pair"
+  param width: length = 10.2 in 10..10.6 "Width"
+  param thick: length = 5.2 in 5..5.4 "Thickness"
+  // rough: Amass gives 20.1 x 10.2 mm for the joined pair; the 5.2 mm thickness is not confirmed
+  // The box's half and the battery's half; in the box the battery's half points to the wrist, where its leads come from
+  let d_shape = formula(g, is: polygon([[-thick / 2 + g, -width / 2 + g], [thick / 2 - g, -width / 2 + g], [thick / 2 - g, width / 2 - 1.4 - g], [thick / 2 - 1.4 - g, width / 2 - g], [-thick / 2 + 1.4 + g, width / 2 - g], [-thick / 2 + g, width / 2 - 1.4 - g]]))
+  sketch m_plan on xz { o = d_shape(0) }
+  male_half = extrude(m_plan, length / 2 - 0.2)
+  sketch f_plan on xz(-0.2) { o = d_shape(0) }
+  female_half = extrude(f_plan, length / 2 - 0.2, down: true)
+  color female_half "#e0b010"
+  sketch core_plan on xz(2) { o = d_shape(0.5) }
+  core = extrude(core_plan, 4, down: true)
+  // Solder cups inside each back end
+  cups_m = hole(male_half.front, at: [[0, -2.5], [0, 2.5]], d: 2.6, depth: 3)
+  cups_f = hole(female_half.back, at: [[0, -2.5], [0, 2.5]], d: 2.6, depth: 3)
+  // The gold-plated contacts, seen at the bottom of each solder cup
+  sketch pin_m_plan on xz(length / 2 - 0.9) { c = repeat(circle(d: 2.7) - circle(d: 1.8), at: [[0, -2.5], [0, 2.5]]) }
+  contacts_m = extrude(pin_m_plan, 2.2, down: true)
+  color contacts_m "#d4b45a"
+  // Grip ridges on both halves
+  sketch grip_plan on yz(-thick / 2 - 0.15) { g = repeat(rect(0.6, 5), at: [[-7.6, 0], [-6.2, 0], [-4.8, 0], [4.8, 0], [6.2, 0], [7.6, 0]]) }
+  grips = extrude(grip_plan, 0.3)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

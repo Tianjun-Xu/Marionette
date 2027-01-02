@@ -1,0 +1,28 @@
+partdown 2
+part "Finger line in the pack" {
+  material "Braided line" (density: 0.00098 g/mm3)
+  color "#f4f1e6"
+  bought
+  designation "Braided Dyneema fishing line, 0.6 mm, 100 lb (the same length as at the ring)"
+
+  // Sled axes, as in pack_sled: it rides on the sled
+  use sled = part("pack_sled.part")
+  use spool = part("pack_spool.part")
+  // the line's middle, 0.35 mm off the drum's core and off its collar: half the line and 0.05 to spare
+  let r1 = spool.core_r + 0.35
+  let r2 = 3.5 + 0.35
+  let x0 = -sled.line_x
+  // where the line leaves the drum for the post: the tangent from the post's side, seen along the drum
+  let away = sqrt(x0 * x0 + (2.85 - sled.axle_z) * (2.85 - sled.axle_z))
+  let a0 = atan2(2.85 - sled.axle_z, x0) / 1 deg - acos(r1 / away) / 1 deg + 360
+  // a point on or near the drum: angle round it, along the sled, radius
+  let on_drum = formula(a, y, r, is: [r * cos(a * 1 deg), y, sled.axle_z + r * sin(a * 1 deg)])
+
+  // From inside the housing and its ferrule, back along the tunnel, under the steel post and up to the drum
+  to_drum = tube(along: [[x0, 0.6, sled.line_z], [x0, 8, sled.line_z], [x0, 19.65, 1.45], on_drum(a0, 19.65, r1)], d: 0.6, bend: 1.35)
+  // On the drum: up over the core, onto the collar, two anchor turns and down into the knot hole, where the knot sits out of sight
+  on_spool = tube(along: spline([on_drum(a0, 19.65, r1), on_drum(160, 19.7, r1), on_drum(130, 19.8, r1), on_drum(100, 19.9, r1), on_drum(70, 20.05, r1), on_drum(45, 20.3, 3.75), on_drum(20, 20.6, 3.9), on_drum(-5, 20.95, r2), on_drum(-45, 21.02, r2), on_drum(-90, 21.11, r2), on_drum(-135, 21.19, r2), on_drum(-180, 21.28, r2), on_drum(-225, 21.36, r2), on_drum(-270, 21.44, r2), on_drum(-315, 21.53, r2), on_drum(-360, 21.61, r2), on_drum(-405, 21.69, r2), on_drum(-450, 21.78, r2), on_drum(-495, 21.86, r2), on_drum(-540, 21.95, r2), on_drum(-585, 22.03, r2), on_drum(-630, 22.11, r2), on_drum(-675, 22.20, r2), on_drum(-700, 22.24, r2), on_drum(-713, 22.3, 3.65), on_drum(-719, 22.3, 3.15), on_drum(-720, 22.3, 2.6)]), d: 0.6)
+
+  // on the sled's slide frame, so this file is in the sled's own axes
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

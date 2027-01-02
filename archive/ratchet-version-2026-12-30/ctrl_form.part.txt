@@ -1,0 +1,44 @@
+partdown 2
+part "Control box outline" {
+  material "PETG"
+  color "#1240e0"
+  made by print(walls: 4, infill: 40)
+
+  // why: the outside of the box, and with inset set to the wall also its hollow, so every wall is even and all three printed shells match. Axes: X across the forearm (thumb +), Y toward the elbow from the box's front face, Z up from the foam's outer face at the forearm's crest
+  param inset: length = 0 in -1.5..3 "Inset: 0 for the outside, the wall thickness for the hollow"
+  param box_len: length = 86.6 in 86..95 "Length along the forearm"
+  param top_w: length = 70.8 in 66..74 "Width between the leaning sides, 8 mm over the foam"
+  param crest_h: length = 18.8 in 18..22 "Height over the foam at the forearm's crest"
+  param lean: angle = 16 in 10..24 "Lean of the sides, square to the forearm there"
+  param roof_r: length = 66 in 60..75 "Curve of the top across the forearm"
+
+  // The round family: 6 along the top, 3 at the ends, 1.5 by the arm; small openings use 0.75
+  let r_top = 6 - inset
+  let r_end = 3 - inset
+  let r_foot = [1.5, 0.8][ceil(max(0, min(1, inset)))]
+
+  // The foam's outer face across the forearm: two tangent arcs through the measured forearm + 3 mm, the same along the whole box
+  // why: over the box's length the reference forearm changes by only 0.3 mm at the crest and 0.5 mm at the sides, which the foam takes up
+  let arm_r1 = 55.74 + inset
+  let arm_r2 = 46.49 + inset
+  let turn_a = 16 deg
+  let c2 = [(arm_r1 - arm_r2) * sin(turn_a), (arm_r1 - arm_r2) * cos(turn_a) - 55.74]
+  let t1 = [arm_r1 * sin(turn_a), arm_r1 * cos(turn_a) - 55.74]
+  // Where each leaning side meets the foam face
+  let side_c = (top_w / 2 - 8 * tan(lean) - c2[0]) * cos(lean) - inset + c2[1] * sin(lean)
+  let foot_t = asin(side_c / arm_r2) + lean
+  let foot = [c2[0] + arm_r2 * sin(foot_t), c2[1] + arm_r2 * cos(foot_t)]
+  // Where each leaning side meets the top
+  let roof_c = (top_w / 2 - 8 * tan(lean)) * cos(lean) - inset + (crest_h - roof_r) * sin(lean)
+  let roof_t = asin(roof_c / (roof_r - inset)) + lean
+  let shoulder = [(roof_r - inset) * sin(roof_t), crest_h - roof_r + (roof_r - inset) * cos(roof_t)]
+
+  sketch section on xz(-inset) {
+    raw = path([-foot[0], foot[1]], arc([-t1[0], t1[1]], center: [-c2[0], c2[1]], way: cw), arc([t1[0], t1[1]], center: [0, -55.74], way: cw), arc([foot[0], foot[1]], center: [c2[0], c2[1]], way: cw), line([shoulder[0], shoulder[1]]), arc([-shoulder[0], shoulder[1]], center: [0, crest_h - roof_r], way: ccw))
+  }
+  block = extrude(section, box_len - 2 * inset, down: true)
+  top_rounds = fillet(edges(block.side(seg[4]), block.side(seg[3])) + edges(block.side(seg[4]), block.side(seg[5])), r_top)
+  end_rounds = fillet(edges(block.start + block.end, block.side(seg[3]) + block.side(seg[4]) + block.side(seg[5]) + top_rounds), r_end)
+  foot_rounds = fillet(edges(block.side(seg[0]) + block.side(seg[1]) + block.side(seg[2]), convex), r_foot)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

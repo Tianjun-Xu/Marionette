@@ -1,0 +1,37 @@
+partdown 2
+part "Control box shell blank" {
+  material "PETG"
+  color "#1240e0"
+  made by print(walls: 4, infill: 40)
+
+  // why: one blank makes the body and both lids, so outside faces, edge rounds and seams match exactly. Axes as in ctrl_form
+  param piece: count = 0 in 0..2 "Body (0), front lid (1) or battery cover (2)"
+  param box_len: length = 86.6 in 86..95 "Length along the forearm"
+  param top_w: length = 70.8 in 66..74 "Width between the leaning sides, 8 mm over the foam"
+  param crest_h: length = 18.8 in 18..22 "Height over the foam at the forearm's crest"
+  param wall: length = 1.8 in 1.6..2.4 "Wall thickness"
+  param seam_z: length = 4.5 in 3.5..6 "Height of the flat seam between body and lids"
+  param split_y: length = 31 in 30..34 "Where the front lid ends and the battery cover begins"
+  param joint_gap: length = 0.2 in 0.1..0.4 "Gap between the two lids"
+
+  use core = part("ctrl_form.part", inset: wall, box_len: box_len, top_w: top_w, crest_h: crest_h)
+  use form = part("ctrl_form.part", inset: 0, box_len: box_len, top_w: top_w, crest_h: crest_h)
+  block = import(form)
+  // One of the three pieces, cut on a level seam and one straight line across the top
+  let y_from = [-5, -5, split_y + joint_gap / 2][piece]
+  let y_to = [box_len + 5, split_y - joint_gap / 2, box_len + 5][piece]
+  let z_from = [-30, seam_z, seam_z][piece]
+  let z_to = [seam_z, 40, 40][piece]
+  sketch keep_plan on yz { r = rect(y_to - y_from, z_to - z_from, center: [(y_from + y_to) / 2, (z_from + z_to) / 2]) }
+  kept = cut(keep_plan, outside: true)
+  let y_mid = [box_len / 2, split_y / 2, (split_y + box_len) / 2][piece]
+  // The hollow, the same outline one wall further in
+  hollow = cut(import: core)
+  // why: half the wall's thickness each, so the seam closes with no gap to look through and the lids can't shift sideways. Both halves are two print lines wide, thinner than 1.6 mm, because they only guide
+  lap = lip(kept.walls.near([34, y_mid, seam_z]), along: hollow, width: [0.8, 1, 1][piece], height: [1.2, -1.4, -1.4][piece])
+  // why: the same lap round the joint between the two lids, so no light or dirt goes straight through the 0.2 mm gap
+  let joint_y = [y_mid, split_y - joint_gap / 2, split_y + joint_gap / 2][piece]
+  let joint_z = [seam_z, crest_h - 0.9, crest_h - 0.9][piece]
+  joint_lap = lip(kept.walls.near([0, joint_y, joint_z]), along: hollow, width: [0.8, 0.8, 1][piece], height: [0, 1.2, -1.4][piece])
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

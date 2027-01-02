@@ -1,0 +1,13 @@
+partdown 2
+part "Ring finger, first segment (reference)" {
+  material "Skin" (density: 0.00105 g/mm3)
+  made by "reference only, not made"
+  color "#d9a98a"
+  // why: the wearer's own hand, cut at the joint into pieces with round ends that slide inside each other, so the hand bends without a gap. Axes as the arm, on the relaxed hand; it is here only to check fit and to show the movement
+  skin = import("skin_ring_1.stl")
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame knuckle = place(origin: [-17.2780, -34.6790, 7.7480], z: [0.9575, -0.2420, 0.1568], x: [-0.2162, -0.9623, -0.1648])
+  frame ring_seat = place(origin: [-24.729, -59.362, -3.968], z: [-0.292, -0.877, -0.381], x: [0.921, -0.365, 0.134])
+  // why: the band's place on the relaxed finger; the band turns from here about the middle joint
+  frame band_seat = place(origin: [-30.586, -79.698, -19.228], z: [-0.107, -0.576, -0.811], x: [0.889, -0.420, 0.181])
+}

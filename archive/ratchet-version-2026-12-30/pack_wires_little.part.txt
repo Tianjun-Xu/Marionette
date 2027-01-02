@@ -1,0 +1,14 @@
+partdown 2
+part "Motor wires in the pack, little" {
+  material "Silicone wire" (density: 0.0025 g/mm3)
+  color "#26282c"
+  bought
+  designation "Two-colour flat ribbon of two 30 AWG silicone wires, 0.8 mm over each: one piece from each motor to the cable, 10 to 13 cm of it inside the pack"
+  // why: axes as the pack. This is the part of the ribbon that never moves. It stands on edge on the floor of the gap on its sled's little-finger side, glued down with flexible glue from here (80 mm) to the rear wall, and lies in the tray behind the sleds. The part that moves is pack_wires_roll, pack_wires_mid and pack_wires_sled
+  // rough: drawn 0.64 mm thick, so that the sleeves of the rolling bend fit over it; the real wire is 0.8 mm
+  wire0 = tube(along: [[-28.20, 79.60, 37.74], [-28.20, 109.60, 37.74], [-28.20, 115.65, 37.54], [-25.20, 115.65, 39.61], [-22.00, 115.65, 41.48], [-18.80, 115.65, 43.02], [-15.60, 115.65, 44.28], [-12.40, 115.65, 45.36], [-9.20, 115.65, 46.57], [-6.00, 115.65, 47.64], [-1.35, 115.65, 48.25], [-1.35, 118.50, 48.25]], d: 0.64, bend: 1.3)
+  color wire0 "#6b8e23"
+  wire1 = tube(along: [[-27.80, 79.60, 37.05], [-27.80, 109.60, 37.05], [-27.80, 115.65, 36.84], [-24.80, 115.65, 38.92], [-21.60, 115.65, 40.79], [-18.40, 115.65, 42.33], [-15.20, 115.65, 43.58], [-12.00, 115.65, 44.68], [-8.80, 115.65, 45.91], [-5.60, 115.65, 46.94], [-1.35, 115.65, 47.45], [-1.35, 118.50, 47.45]], d: 0.64, bend: 1.3)
+  color wire1 "#b3cc6c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

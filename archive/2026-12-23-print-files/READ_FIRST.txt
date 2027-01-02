@@ -1,0 +1,16 @@
+Print files for the grip glove, 23 December 2026. All are in millimetres and already turned the way they print.
+
+Don't print these yet. In this order:
+1. Print the lock test kit (folder test-prints) and pass its tests.
+2. Print the pack base and hold it on your forearm. If it rocks or pinches, have it reshaped first.
+3. Measure the bought parts that Build it lists before you print the box.
+4. Measure your fingers. The ring and band files marked SAMPLE_SIZE fit one generic hand, not yours.
+
+x4 means print it four times. Settings, supports and times are in Build it, under the print steps.
+Lift plate: snap the foot off and sand that edge flush. Back-of-hand guide: cut the foot off with scissors.
+Lid and base are a pair, and so are the box body and battery cover: same printer, same filament.
+
+Changed last, on the evening of 23 December: pack base, pack lid, sled, release lever and the four finger rings.
+The older sled file was missing its locking claw, so a sled printed from it can't hold a line. Throw away any sled, base, lid, lever or ring printed or copied before this.
+
+Nothing here has been built or tested. Have someone qualified check the design before it is used.

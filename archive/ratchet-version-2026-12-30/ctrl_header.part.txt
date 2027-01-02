@@ -1,0 +1,23 @@
+partdown 2
+part "Low female header, 1 x 20" {
+  material "PBT" (density: 0.0013 g/mm3)
+  mass 1 g
+  color "#2b2b2b"
+  bought
+  designation "Low round-pin female header, 2.54 mm, 1 x 20, 3 mm tall"
+
+  param pins: count = 20 "Pins"
+  param height: length = 3 in 2.5..8.5 "Height above the board"
+  sketch body_plan on xy { outline = rect(2.5, pins * 2.54, corner: 0.3) }
+  body = extrude(body_plan, height)
+  // Socket openings for the Pico's pins
+  sockets = hole(body.top, at: row(from: [0, -(pins - 1) * 1.27], to: [0, (pins - 1) * 1.27], count: pins), d: 1, depth: 2.5)
+  // The turned gold contacts, and their tails cut to 0.8 mm under the board
+  sketch pin_plan on xy(height - 0.3) { c = repeat(circle(d: 1.5) - circle(d: 1), at: row(from: [0, -(pins - 1) * 1.27], to: [0, (pins - 1) * 1.27], count: pins)) }
+  contacts = extrude(pin_plan, 0.2)
+  color contacts "#d4b45a"
+  sketch tail_plan on xy { t = repeat(circle(d: 0.6), at: row(from: [0, -(pins - 1) * 1.27], to: [0, (pins - 1) * 1.27], count: pins)) }
+  tails = extrude(tail_plan, 2.4, down: true)
+  color tails "#d4b45a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

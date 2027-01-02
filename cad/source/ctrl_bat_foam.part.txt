@@ -1,0 +1,15 @@
+partdown 2
+part "Battery foam strip" {
+  material "EVA foam" (density: 0.00006 g/mm3)
+  color "#3a3f4d"
+  made by cut
+  or made by cut, material "Neoprene sponge" (density: 0.00017 g/mm3)
+
+  param width: length = 10 in 6..14 "Width"
+  param length: length = 36 in 20..46 "Length"
+  param thick: length = 2.5 in 2..3 "Thickness"
+  // why: cut from 3 mm adhesive EVA and stuck to the battery only, not to the cover, so the cover carries nothing. It takes up the gap to the cover and gives way as the pack swells
+  sketch strip_plan on xy { o = rect(width, length, corner: 2) }
+  strip = extrude(strip_plan, thick)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

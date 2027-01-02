@@ -1,0 +1,65 @@
+﻿item,quantity used,part,notes
+1,4,"N20 gearmotor, 380:1, 6 V, LP (low power), 36 rpm, by E-S Motor","RobotShop, price not confirmed; or Pololu 4790. Winding should measure about 17 ohm"
+2,1,"Raspberry Pi Pico 2, SC1631",DigiKey
+3,1,"Glass reed switch, normally open, 10 mm long, Littelfuse MDSR-10 type",DigiKey. Lies in the pack lid
+4,1,"Neodymium magnet, 3 x 1 mm, round",AliExpress. Glued into the red lever; not a bigger one
+5,1,"2S 450 mAh LiPo battery, 56 x 31 x 11 mm",AliExpress 1005012783396389
+6,8,"Force sensor, DF9-40","AliExpress 32963251918. Four 5 kg (bands), four 2 kg (fingertips); order ten"
+7,4,"Close-wound spring, 3 x 300 mm, 0.5 mm wire",AliExpress 1005012759172799. Cable housings
+8,4,"Hardened pin, 2.5 x 20 mm","Spool front pin. DIN 6325 or ISO 8734, not soft stainless"
+9,4,"Hardened pin, 2 x 14 mm",Cross pin
+10,4,"Soft stainless pin, 2.5 x 10 mm",AliExpress 1005013137229256. Filed into trip pins
+11,1,XT30 plug pair,Battery connection
+12,1,"PETG filament, 1.75 mm","About 160 g for the pack and box, plus supports and the test prints (not counted in the cost)"
+13,1,"Polycarbonate (PC) filament, 1.75 mm",About 5 g for the four spools and four release levers (not counted in the cost). Or order these eight printed in PC
+14,1,"TPU 95A filament, 1.75 mm","About 32 g for the rings, bands and guide (not counted in the cost)"
+15,1,"Braided line, 0.6 mm, 100 lb",About 6 m for the four drive lines and spares; it is sold as 100 m. 8.33
+16,1,"Plain silicone cord, 1 mm","1 m, for the sleds' return cords; not fabric-covered elastic"
+17,1,"Stretchy bead cord, 0.5 mm","30 cm, for the loops that hold the four release levers shut. Owned"
+18,1,"PTFE tube, 1.6 x 0.8 mm","At least 2 m: inside the four housings, the ring tunnels and the band crossings. 7.89"
+19,1,"Brass tube, 3.5 mm outside, 0.2 mm wall",For five 6 mm ferrules
+20,20,M1.6 steel washers,"50, zinc-plated or plain steel, not stainless; sort out ten that are 3.95 to 4.0 mm across, and one for the load plate. About 3 CAD, estimated"
+21,4,"Round metal beads, 3 mm","Craft beads with a smooth hole of 1.0 to 1.2 mm, one behind each finger line at its ring; metal, because glass can cut the line. About 2 CAD, estimated"
+22,1,DRV8833PWPR driver chips,"Driver line. Two bare chips, the PWP kind with a heat pad. 9.24 CAD, check"
+23,1,Driver capacitors,"Driver line. For each chip 10 µF (1206), 10 nF and 2.2 µF (0805); all 25 V or more, about 1 CAD, estimated"
+24,1,CD74HC4067SM96 multiplexer chip,"Board line. About 0.97 CAD, DigiKey listing"
+25,2,"Capacitors, 47 µF 16 V, 1210","Two, on the board, for the motor supply. 3.72 CAD, DigiKey.ca listing"
+26,1,P-MOSFET AO3401A (SOT-23),"Switches the battery, so the slide switch carries only a tiny signal. About 0.60 CAD"
+27,1,SMBJ8.5A diode,Across the switched supply; with the battery reversed it is meant to blow the 3 A fuse. About 0.80 CAD
+28,1,Slide switch SS12D00G3,"The main switch, on the lid board. About 1.00 CAD, estimated; measure it"
+29,1,Mini-360 step-down converter,"About 2.00 CAD, estimated; check its pad names and places"
+30,2,"Low round-pin sockets, 1 × 20","For the Pico. About 3.00 CAD for two, estimated. Also two 1 × 20 round male pin strips, 0.5 mm pins, about 2 (square pins don't fit)"
+31,1,Board extras,"Board line. One 47 µF (1206), four 100 nF 25 V (0805), one 2.2 kilohm (1206), one 0.75 A polyfuse (1206). About 3 CAD, estimated"
+32,1,"Circuit board, my own 4-layer design","Board line. Five from JLCPCB, 4 layers, 1.6 mm; the lid board snaps off one corner. About 10 to 25 CAD plus shipping, my guess: get a quote. The maker's files are in the board package I sent, rev 3: don't use an older one"
+33,2,"Force sensor spares, DF9-40","Ten sensors in all, five 2 kg and five 5 kg, so one spare of each. 40.50"
+34,1,Active 3 V buzzer,"A cheap one from AliExpress, about 2.20 CAD, estimated; measure its height before you print the box"
+35,2,"Schottky diodes, 1N5819HW (SOD-123)","Small flat ones, 2.7 × 1.6 mm. One feeds the Pico, one sits across the buzzer. About 0.80 CAD for two, estimated: search digikey.ca for 1N5819HW"
+36,32,"Resistors, 1206, 1/4 W","Driver line. Four each of 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 5.6 and 10 ohm, to set and tune the motors. About 4.32 CAD, estimated"
+37,19,Small resistors,"Ten of 220 kilohm (1206) for the sensors; for the board three of 100 and two of 33 kilohm (0805), three of 1 kilohm and one of 10 kilohm (1206). About 3.85 CAD, estimated"
+38,1,"2S protection board, Balance version, 4 to 5 A","About 38 × 8 × 2 mm, on my board under the Pico. A longer one won't fit. 1.99 CAD, size not confirmed; measure before you print the box: aliexpress.com/item/1005001645794453.html"
+39,1,"Adjustable balance charger, iMAX B6 type","Without adapter, 18.48 CAD; it must go down to 0.4 A and runs from my own 12 V, 1 A or larger adapter"
+40,1,Silicone wire,"About 20 m of 30 AWG, 0.8 mm thick, for the sensors, motors and lever switch (6.50); 1 m of 22 AWG with a thin jacket, about 1 mm, for the battery plug's leads (about 3.50). Estimated"
+41,1,Heat-shrink,For the sensor resistors and every bare joint. Owned
+42,1,"EVA foam sheet, 3 mm","Adhesive-backed, under the box and on the battery; with foam tape about 4.89, estimated"
+43,1,"Craft foam, 1 mm and 2 mm","For the pack pad (one 1 mm and one 2 mm layer) and 1 mm to line the rings and bands. About 2.50, estimated"
+44,2,"Double-sided hook-and-loop strap, 20 mm","Hooks on one side, loops on the other, no sewing. Two 1 m lengths: one for the two pack straps (790 mm used), one for the box strap. About 3.50 each, 7 CAD together, estimated"
+45,1,Grippy shelf liner,"A 60 × 18 mm piece for each pack strap. From home, or about 2 CAD, estimated; not in the plan total"
+46,1,1.95 mm drill bit,"To clear the bore for the sled's cross pin. About 2 CAD, estimated"
+47,1,"Thin knit glove, rubber-coated palm","Your size; palm and fingers coated with latex, or nitrile if you are allergic to latex. The other glove of the pair makes the sensor patches. Owned, or about 4 CAD, estimated; not in the plan total"
+48,1,Flexible glue (B7000 or E6000),"Foam liners, rings and bands, housing ends, sensors, the reed switch and magnet, the shelf liner on the straps, the motor wires and the cable's sleeve. 6.03 CAD: aliexpress.com/item/1005008619001902.html"
+49,1,Super glue and foam tape,Knots and ferrules; the protection board. Super glue owned; foam tape 8 mm wide and 1 mm thick
+50,1,PTFE grease,"For the lines, the spool journals and the release pins"
+51,1,Polyester thread,For the guide and straps. Owned
+52,1,AA cells in a two-cell holder with leads,Turn the motors before the controller exists
+53,1,Hard wood block and 15 mm dowel,"About 10 mm thick, for the load plate and the ferrule jig; 1.2 m of dowel for the dummy hand. Owned"
+54,1,"NPN transistor, MMBT3904 (SOT-23)","For the buzzer; the small flat version of the 2N3904. About 0.25 CAD, estimated: search digikey.ca for MMBT3904"
+55,8,"10 kilohm resistors, 0805","One from each sensor channel to ground, on the board. About 0.65 CAD for eight, estimated"
+56,1,"JST XH header, 3-way, B3B-XH-A",Balance socket on the board. 0.20 CAD: digikey.ca/en/products/detail/jst-sales-america-inc/B3B-XH-A/1651046
+57,3,"Chip fuses, 1206: 3 A and 0.5 A","Soldered on the board: one 3 A (F1) and two 0.5 A (F2, F3). About 2.10 CAD, estimated"
+58,2,ZH 1.5 mm plug assortment (2 to 5-way),"Wired plugs AND board sockets, 2 to 5 ways, 1.5 mm between pins, plus one upright 4-way socket. About 9.07 CAD, estimated"
+59,1,"M2 pan head Phillips screws, self-tapping","An assortment with 4 and 10 mm, about 5.92 CAD, estimated. Every screw in the glove is an M2 pan head with a Phillips cross: seven of 4 mm and three of 10 mm"
+60,1,10 mm polyester ribbon,"About 100 mm, to pull the battery out. About 1 CAD, estimated (price not read): lestissees.com/products/grosgrain-ribbon-10-mm-3-8-premium-quality. Owned"
+61,1,"Braided sleeve, 6 mm",For the cable between pack and box
+62,1,"Fifth spring, 3 x 300 mm","For the release test piece and as a spare. About 2 CAD, estimated; not in the plan total"
+63,1,Polyimide tape and cloth tape,"Holding wires in the box; hinges and padding on the dummy hand. About 5 CAD, estimated; not in the plan total"
+64,1,Thin sleeve,To wear under the pack. Owned

@@ -1,0 +1,10 @@
+partdown 2
+part "Lever's elastic loop, end in the lever" {
+  material "Bead cord" (density: 0.0011 g/mm3)
+  color "#d9e2ea"
+  bought
+  designation ""
+  // why: part of the lever's elastic loop, not an extra piece. It lies in the lever's two grooves and goes through its hole. Sled axes, drawn with the lever shut; it turns with the lever
+  eye_end = tube(along: [[-3.932, 9.688, 11.28], [-2.5, 7.7, 11.32], [-2.5, 7.7, 9.82], [-3.932, 9.688, 9.68]], d: 0.46, wall: 0.02, bend: 0.3)
+  frame seat = place(origin: [-4.63, 2.85, 7.2], z: [0, 0, -1], x: [1, 0, 0])
+}

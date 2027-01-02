@@ -1,0 +1,62 @@
+partdown 2
+part "Control box front lid" {
+  material "PETG"
+  color "#1240e0"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+
+  param screw_pilot: length = 1.6 in 1.4..1.8 "Pilot hole for the M2 self-tapping screws"
+
+  use rim = part("ctrl_form.part", inset: 0.9)
+  use shell = part("ctrl_shell.part", piece: 1)
+  // The circuit board's bed, the same numbers as in ctrl_box. The lid board lies level with it: its middle at [1, 15.1], its underside 6.9 mm up
+  frame main_bed = place(origin: [9, 0, 2.81], z: [sin(9 deg), 0, cos(9 deg)], x: [cos(9 deg), 0, -sin(9 deg)])
+
+  // ---------- under the roof; trimmed to the middle of the walls, then joined to the shell ----------
+  // Posts for the two lid screws, each with a web to the side wall
+  // why: they end 0.1 mm above the body, so the screws close the seam first. The thumb-side one passes through the round opening in the circuit board
+  sketch post_plan on xy(4.6) { p = circle(d: 4.2, center: [-25.6, 13.6]) }
+  post_l = extrude(post_plan, 20)
+  sketch post_r_plan on xy(-0.2) { p = circle(d: 4.2, center: [25, 28.6]) }
+  post_r = extrude(post_r_plan, 24)
+  // Webs from the posts to the side walls, starting above the body's seam tongue
+  sketch web_plan on xy(6) { w = rect(8, 1.6, center: [-30.2, 13.6]) + rect(8, 1.6, center: [30.2, 28.6]) }
+  webs = extrude(web_plan, 18)
+  // Main switch: a thicker roof for the finger dish
+  sketch pad_plan on main_bed { p = rect(12.6, 9, center: [1, 19.6], corner: 1.5) }
+  pad = extrude(pad_plan, 10, from: 12.6)
+  // Three posts for the lid board
+  sketch board_post_plan on main_bed { p = circle(d: 4, center: [0.7, 8.6]) + circle(d: 4, center: [-8.5, 20.1]) + circle(d: 4, center: [8.6, 21.4]) }
+  board_posts = extrude(board_post_plan, 12, from: 8.5)
+  trimmed = cut(import: rim, outside: true)
+  blank = import(shell)
+
+  // ---------- openings ----------
+  // Blind pilot holes, drawn at their inner ends and cut toward the body
+  sketch post_pilot_plan on xy(9.4) { h = circle(d: screw_pilot, center: [-25.6, 13.6]) + circle(d: screw_pilot, center: [25, 28.6]) }
+  post_pilots = cut(post_pilot_plan, depth: 11)
+  sketch board_pilot_plan on main_bed { h = circle(d: screw_pilot, center: [0.7, 8.6]) + circle(d: screw_pilot, center: [-8.5, 20.1]) + circle(d: screw_pilot, center: [8.6, 21.4]) }
+  board_pilots = cut(board_pilot_plan, depth: 4.3, from: -12.6)
+  // Main switch: a dish for the fingertip, and the slot for the knob in its floor
+  sketch dish_plan on main_bed { d = slot(from: [-1.2, 19.6], to: [3.2, 19.6], width: 7.6) }
+  dish = cut(dish_plan, depth: 6, from: -20)
+  sketch knob_plan on main_bed { k = rect(4.6, 2.4, center: [1, 19.6], corner: 0.75) }
+  knob_slot = cut(knob_plan, depth: 14, from: -20)
+  // The buzzer's sound hole
+  sketch sound_plan on main_bed { h = circle(d: 2.4, center: [16.3, 21.2]) }
+  sound_hole = cut(sound_plan, depth: 14, from: -20)
+  // The arch over the pack cable
+  sketch cable_plan on xz(1) { r = slot(from: [0, 4.6], to: [0, 5.2], width: 7) }
+  cable_arch = cut(cable_plan, depth: 3.1)
+  // Edges that a finger or a wire meets
+  let roof_pt = [0, 15, 18.8]
+  dish_rim = fillet(edges(dish.walls, blank.near(roof_pt)), 0.5)
+  sound_rim = fillet(edges(sound_hole.walls, blank.near(roof_pt)), 0.5)
+  arch_rim = fillet(edges(cable_arch.walls, blank.front), 0.75)
+
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame button_board_seat = place(origin: [9 + (1) * cos(9 deg) + (6.9) * sin(9 deg), 15.1, 2.81 - (1) * sin(9 deg) + (6.9) * cos(9 deg)], z: [sin(9 deg), 0, cos(9 deg)], x: [cos(9 deg), 0, -sin(9 deg)])
+  // why: prints standing on its front face, lap upward, so the roof has no layer steps
+  frame print_bed = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

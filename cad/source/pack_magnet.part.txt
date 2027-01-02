@@ -1,0 +1,11 @@
+partdown 2
+part "Red lever's magnet, 3 x 1 mm" {
+  material "Neodymium magnet" (density: 0.0075 g/mm3)
+  color "#c9ced6"
+  bought
+  designation "Round neodymium magnet, 3 mm across, 1 mm thick, magnetised through its thickness"
+  // why: it works through 1.8 mm of plastic and air. It sits over one END of the reed switch, because right over the middle such a switch stays open. A bigger magnet would keep it closed too long as the lever rises
+  sketch disc_plan on xy { d = circle(d: 3) }
+  disc = extrude(disc_plan, 1)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

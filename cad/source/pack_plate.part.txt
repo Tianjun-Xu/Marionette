@@ -1,0 +1,36 @@
+partdown 2
+part "Release plate" {
+  material "PETG"
+  color "#e3e7ee"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: one curved plate over all four sleds turns about the tracks' arc axis, so its slots meet each sled's tabs anywhere along the travel
+  // Turning +5.2 deg (the red lever) turns the four release levers
+  param thick: length = 1 "Plate thickness"
+  sketch plate_plan on xz(9.8) { plate = path([-31.644, 48.846], arc([28.202, 50.911], through: [-2.269, 58.156]), line([27.718, 50.036]), arc([-31.101, 48.006], through: [-2.23, 57.157])) }
+  plate = extrude(plate_plan, 88.8, down: true)
+  // Lever slots: their little-finger-side wall pushes each release lever's tab toward the thumb side on the emergency pull; the index one is open at the plate's edge
+  sketch catch_slot_plan on xz(1) { slots = path([8.681, 57.953], arc([13.123, 57.112], through: [10.710, 57.613]), line([12.721, 55.358]), arc([8.415, 56.173], through: [10.381, 55.843])) + path([-9.985, 57.743], arc([-5.504, 58.341], through: [-7.953, 58.058]), line([-5.334, 56.549]), arc([-9.678, 55.969], through: [-7.708, 56.275])) + path([-27.638, 51.673], arc([-23.572, 53.650], through: [-25.808, 52.611]), line([-22.848, 52.002]), arc([-26.789, 50.086], through: [-25.015, 50.995])) }
+  catch_slots = cut(catch_slot_plan, depth: 69.2)
+  // The index one starts behind the red lever's tongue, whose root fills the plate there
+  sketch index_slot_plan on xz(-2.4) { slot = path([26.467, 52.283], arc([30.181, 50.230], through: [28.343, 51.290]), line([29.254, 48.687]), arc([25.654, 50.677], through: [27.472, 49.715])) }
+  index_slot = cut(index_slot_plan, depth: 65.8)
+  // Rounded corners where the plate has free ones
+  plate_corners = fillet(edges(plate.start + plate.end, plate.side(seg[3])) + edges(plate.start, plate.side(seg[1])), 2)
+  // Tongue for the red lever: it leaves the plate's thumb-side front corner, passes through a slot in the lid and ends in a slotted eye round the lever's screw
+  // why: the lever's end rests on the lid beside it and pries the tongue out, so the pull stays between lid and plate and hardly tugs at the arm. The eye is 1.7 mm longer than the screw, so the plate lies loose, with no strain on it, while the lever is shut
+  // why: 2.6 mm thick round the eye and 1.7 mm where it leaves the plate, so a hard 13 N flip, which pulls on it with 60 N, stays well below what the plastic holds
+  // why: printed standing on its rear edge the tongue hangs free, so it needs supports from the bed
+  // why: its rear corners are cut back beside the index slot, so that the index finger's release lever stays clear when its sled is right at the front
+  sketch tongue_side on xz(9.6) { side = polygon([[25.075, 52.471], [27.297, 51.325], [29.677, 50.051], [32.573, 48.250], [34.682, 47.105], [42.532, 43.018], [41.331, 40.710], [32.950, 45.077], [31.562, 46.308], [28.200, 48.950], [24.727, 50.938], [24.156, 51.574]], corner: [0, 0, 1, 1, 1, 0.5, 0.5, 1, 1, 2, 0.5, 0]) }
+  tongue_long = extrude(tongue_side, 13.1, down: true)
+  frame tongue_top = place(origin: [27.717, 0, 53.214], z: [0.461951, 0, 0.886906], x: [0, 1, 0])
+  sketch tongue_trim_plan on tongue_top { trims = polygon([[-20, 1], [-9.8, 1], [-8.4, -1.2], [-8.4, -20], [-20, -20]]) + polygon([[3.3, -7], [3.3, -20], [8, -20], [8, -7]]) + polygon([[2.8, 6], [2.8, -3.8], [3.3, -4.8], [8, -4.6], [8, 6]]) + path([1.3, -17.846], arc([3.3, -15.846], through: [2.714, -17.260]), line([3.5, -15.846]), line([3.5, -18.146]), line([1.3, -18.146])) }
+  tongue_trim = cut(tongue_trim_plan, depth: 7)
+  sketch eye_plan on tongue_top { eye = slot(from: [-1.3, -12.080], to: [-1.3, -13.780], width: 2.3) }
+  tongue_eye = cut(eye_plan, depth: 7)
+  frame axis = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  // why: printed standing on its rear edge, so the layers carry the slots' push. Its print file is pack_plate_print, which adds a foot under that edge; only the tongue near the top needs supports from the bed
+  frame print_bed = place(origin: [0, 82.3, 57.7], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,45 @@
+partdown 2
+part "Lift plate" {
+  material "PETG"
+  color "#e3e7ee"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: one curved plate over all four sleds turns about the tracks' arc axis, so its slots meet each sled's tabs anywhere along the travel
+  // Turning -1.7 deg (servo horn on its lug) pushes the pawl tails out; turning +5.2 deg (the red lever) turns the release levers
+  param thick: length = 1 "Plate thickness"
+  sketch plate_plan on xz(9.8) { plate = path([-31.644, 48.846], arc([28.202, 50.911], through: [-2.269, 58.156]), line([27.718, 50.036]), arc([-31.101, 48.006], through: [-2.23, 57.157])) }
+  plate = extrude(plate_plan, 88.8, down: true)
+  // Lever slots: their little-finger-side wall pushes each release lever's tab toward the thumb side on the emergency pull; the index one is open at the plate's edge
+  // why: 4.4 degrees wide, so the levers' tabs stay clear of the other wall when the plate turns -1.7 degrees to lift the pawls
+  sketch catch_slot_plan on xz(1.4) { slots = path([26.467, 52.283], arc([30.181, 50.230], through: [28.343, 51.290]), line([29.254, 48.687]), arc([25.654, 50.677], through: [27.472, 49.715])) + path([8.681, 57.953], arc([13.123, 57.112], through: [10.710, 57.613]), line([12.721, 55.358]), arc([8.415, 56.173], through: [10.381, 55.843])) + path([-9.985, 57.743], arc([-5.504, 58.341], through: [-7.953, 58.058]), line([-5.334, 56.549]), arc([-9.678, 55.969], through: [-7.708, 56.275])) + path([-27.638, 51.673], arc([-23.572, 53.650], through: [-25.808, 52.611]), line([-22.848, 52.002]), arc([-26.789, 50.086], through: [-25.015, 50.995])) }
+  catch_slots = cut(catch_slot_plan, depth: 69.6)
+  // Pawl slots: their thumb-side wall pushes a pawl tail outward (toward the little finger); the little sled's tail sits at the plate's edge
+  sketch pawl_slot_plan on xz(-12.6) { slots = path([15.026, 56.537], arc([21.965, 54.220], through: [18.282, 55.57]), line([21.364, 52.737]), arc([14.615, 54.991], through: [17.782, 54.05])) + path([-3.516, 58.394], arc([3.799, 58.376], through: [-0.122, 58.5]), line([3.695, 56.780]), arc([-3.42, 56.797], through: [-0.119, 56.9])) + path([-21.702, 54.326], arc([-14.752, 56.609], through: [-18.513, 55.493]), line([-14.349, 55.061]), arc([-21.109, 52.84], through: [-18.007, 53.976])) }
+  pawl_slots = cut(pawl_slot_plan, depth: 64.7)
+  // Lug the servo horn pushes: an arm past the thumb-side edge and a leg down beside the index sled; its thumb-side face is radial, and it stops 4 mm from the servo shaft, so that it can slide off the end of the horn if the horn bends
+  sketch lug_plan on xz(-75.6) { lug = path([27.286, 51.351], arc([42.446, 39.746], through: [35.345, 46.175]), line([39.855, 37.320]), arc([38.688, 38.529], through: [39.275, 37.928]), line([40.5655, 40.3977]), arc([26.864, 50.556], through: [34.0950, 45.9897])) }
+  lug = extrude(lug_plan, 3.4, down: true)
+  // Cut-off leg, behind the lug: from about 2.9 of the emergency pull's 5.2 degrees it pushes the cut-off switch's knob to OFF. The servo turns it the other way, off the knob
+  sketch cutoff_leg_plan on xz(-79) { leg = polygon([[42.287, 39.988], [40.283, 42.006], [35.299, 36.81], [37.055, 35.041]]) }
+  cutoff_leg = extrude(cutoff_leg_plan, 3.3, down: true)
+  // Rounded corners where the plate has free ones
+  plate_corners = fillet(edges(plate.start + plate.end, plate.side(seg[3])) + edges(plate.start, plate.side(seg[1])), 2)
+  // Tongue for the red lever: it leaves the plate's thumb-side front corner, passes through a slot in the lid and ends in a slotted eye round the lever's screw
+  // why: the lever's end rests on the lid beside it and pries the tongue out, so the pull stays between lid and plate and hardly tugs at the arm. The eye is 1.7 mm longer than the screw, so the servo can still turn the plate the other way with the lever shut
+  // why: printed standing on its rear edge the tongue hangs free, so it needs supports from the bed
+  sketch tongue_side on xz(9.6) { side = polygon([[25.075, 52.471], [27.297, 51.325], [29.677, 50.051], [32.462, 48.037], [34.521, 46.795], [41.616, 43.1], [40.739, 41.414], [33.111, 45.387], [31.746, 46.662], [28.626, 48.682], [28.227, 49.431], [24.866, 51.204], [24.295, 51.84]], corner: [0, 0, 1, 1, 1, 0.5, 0.5, 1, 1, 0.3, 0.6, 0.5, 0]) }
+  tongue_long = extrude(tongue_side, 12.6, down: true)
+  frame tongue_top = place(origin: [27.717, 0, 53.214], z: [0.461951, 0, 0.886906], x: [0, 1, 0])
+  sketch tongue_trim_plan on tongue_top { trims = polygon([[-20, 1], [-9.8, 1], [-8.4, -1.2], [-8.4, -20], [-20, -20]]) + polygon([[2.8, -7], [2.8, -20], [8, -20], [8, -7]]) }
+  tongue_trim = cut(tongue_trim_plan, depth: 7)
+  sketch eye_plan on tongue_top { eye = slot(from: [-1.3, -12.080], to: [-1.3, -13.780], width: 2.3) }
+  tongue_eye = cut(eye_plan, depth: 7)
+  // Release nub: reaches up into the lid's slot, just below its surface. After an emergency pull, a fingernail pushes it toward the little finger to lift the four pawls
+  // why: its rear face leans 45 degrees, so it needs no support when the plate prints standing on its rear edge
+  sketch nub_plan on yz(-3.5) { nub = polygon([[-3, 57.6], [-3, 59.1], [0.95, 59.1], [2.45, 57.6]]) }
+  release_nub = extrude(nub_plan, 3)
+  frame axis = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  // why: printed standing on its rear edge, so the layers carry the pawl slots' push. Its print file is pack_plate_print, which adds a foot under that edge and needs no supports
+  frame print_bed = place(origin: [0, 82.3, 57.7], z: [0, 1, 0], x: [1, 0, 0])
+}

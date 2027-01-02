@@ -1,0 +1,47 @@
+{
+ "title": "Red lever's tower",
+ "body": "pack.base",
+ "target": 2,
+ "down": [
+  0,
+  0,
+  0
+ ],
+ "seconds": 10,
+ "clamps": [
+  {
+   "name": "Underside on the foam",
+   "faces": [
+    "underside curved [-0.03,0,-1] from [-0.01,-11.03,41.92] to [3.94,119.3,43.73] 0t7z-72f1-89-k453-jl4d-@w2en",
+    "underside curved [-0.1,0,-0.99] from [2.86,-11.03,41.51] to [7.86,119.3,43.6] 0t7z-wnlx-70-kj51-z3zv-@w2en",
+    "underside curved [-0.18,0,-0.98] from [5.71,-11.03,40.56] to [12.9,119.3,43.22] 0t7z-9isw-64-k453-94og-@w2en",
+    "underside curved [-0.26,0,-0.96] from [9.39,-11.03,39.14] to [17.81,119.3,42.35] 0t7z-tbdj-52-z3zv-k453-@w2en"
+   ],
+   "between": {
+    "x": [
+     -0.01,
+     14.39
+    ]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Lever's front end",
+   "faces": [
+    "lever_tower flat [0.89,0,-0.46] from [31.38,-8.68,38.85] to [33.87,3.58,43.64] 0t7z-lpm3-113-@ir8s"
+   ],
+   "spot": [
+    33.2,
+    -1.3,
+    42.36
+   ],
+   "newtons": [
+    -20.8,
+    0,
+    10.9
+   ],
+   "supports": false
+  }
+ ]
+}

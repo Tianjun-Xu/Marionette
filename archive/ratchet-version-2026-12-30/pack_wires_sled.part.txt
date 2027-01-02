@@ -1,0 +1,14 @@
+partdown 2
+part "Motor wires, on the sled" {
+  material "Silicone wire" (density: 0.0025 g/mm3)
+  color "#26282c"
+  bought
+  designation ""
+  // why: part of the motor's ribbon, not an extra piece. Both wires leave the sled at its rear corner on the little-finger side, glued there with flexible glue, so the sled pulls on the glue and not on the solder. The far wire goes through the upper hole in the sled's rear fin
+  // Sled axes: this piece rides on the sled. Drawn thinner than the real 0.8 mm, so its ends slide in the next piece
+  near = tube(along: [[-3.92, 57.7, 6.75], [-3.92, 59.3, 6.75], [-3.45, 62.1, 6.9], [-7.962, 62.1, 9.4], [-7.962, 53.4, 9.4]], d: 0.57, bend: 1.05)
+  far = tube(along: [[3.92, 57.7, 6.75], [3.92, 59.3, 6.75], [3.2, 61.7, 7.2], [2.4, 62.85, 8.9], [-2.5, 62.85, 8.9], [-5.2, 62.1, 9.7], [-8, 62.1, 10.2], [-8, 53.4, 10.2]], d: 0.57, bend: 0.6)
+  color near "#b5651d"
+  color far "#dca06a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

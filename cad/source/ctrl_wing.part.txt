@@ -1,0 +1,35 @@
+partdown 2
+part "Strap loop blank" {
+  material "PETG"
+  color "#1240e0"
+  made by print(walls: 4, infill: 40)
+
+  // why: a hard 50 N tug on the strap has to leave a safety factor of 2, and the layers stand across the bar, so the bar is 5.5 mm deep
+  // why: the loops follow the forearm in one line with the box's underside, so the strap pulls straight along the arm and nothing hard stands off it. Trimmed to the middle of the box's wall, where the box joins it. Axes as in ctrl_form
+  param side: count = 1 in -1..1 "Thumb side (1) or little-finger side (-1)"
+  param strap_w: length = 20 in 15..25 "Strap width"
+  param slot_t: length = 2.6 in 2.2..3.2 "Slot for the strap's thickness"
+  param bar: length = 5.5 in 3..6 "Bar that the strap goes round"
+  param thick: length = 3 in 2.6..3.6 "Loop thickness"
+  param wing_y: length = 45 in 40..50 "Middle of the strap"
+  use rim = part("ctrl_form.part", inset: 0.9)
+
+  let r_in = 46.49
+  let c = [9.25 * sin(16 deg), 9.25 * cos(16 deg) - 55.74]
+  let deg_mm = 180 deg / pi / (r_in + thick / 2)
+  let t_slot = 38.4 deg + slot_t / 2 * deg_mm
+  let t_end = t_slot + (slot_t / 2 + bar) * deg_mm
+  let t_mid = (30 deg + t_end) / 2
+  let half = strap_w / 2 + 6.4
+  sketch side_view on xz(-(wing_y - half)) {
+    wing = path([side * (c[0] + r_in * sin(30 deg)), c[1] + r_in * cos(30 deg)], arc([side * (c[0] + r_in * sin(t_end)), c[1] + r_in * cos(t_end)], through: [side * (c[0] + r_in * sin(t_mid)), c[1] + r_in * cos(t_mid)]), line([side * (c[0] + (r_in + thick) * sin(t_end)), c[1] + (r_in + thick) * cos(t_end)]), arc([side * (c[0] + (r_in + thick) * sin(30 deg)), c[1] + (r_in + thick) * cos(30 deg)], through: [side * (c[0] + (r_in + thick) * sin(t_mid)), c[1] + (r_in + thick) * cos(t_mid)]))
+  }
+  wing = extrude(side_view, 2 * half, down: true)
+  tip_corners = fillet(edges(wing.side(seg[1]), wing.start + wing.end), 3)
+  frame slot_face = place(origin: [side * (c[0] + (r_in + thick) * sin(t_slot)), wing_y, c[1] + (r_in + thick) * cos(t_slot)], z: [side * sin(t_slot), 0, cos(t_slot)], x: [cos(t_slot), 0, -side * sin(t_slot)])
+  sketch slot_plan on slot_face { s = rect(slot_t, strap_w + 1, corner: 1.25) }
+  slot = cut(slot_plan, both: true, depth: 12)
+  rim_round = fillet(edges(wing.side(seg[0]) + wing.side(seg[2]), wing.side(seg[1]) + wing.start + wing.end + tip_corners), 1.2)
+  slot_round = fillet(edges(slot.walls, wing.side(seg[0]) + wing.side(seg[2])), 0.75)
+  joined = cut(import: rim)
+}

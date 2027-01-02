@@ -1,0 +1,24 @@
+partdown 2
+part "Small side plug, 1.5 mm" {
+  material "PA66" (density: 0.0014 g/mm3)
+  mass 0.4 g
+  color "#ece6d8"
+  bought
+  designation "JST ZH type plug, 1.5 mm between pins, {pins} way: right-angle socket on the board and a plug with ready-made 28 to 30 AWG leads"
+
+  param pins: count = 2 in 2..6 "Ways"
+  let width = 1.5 * pins + 1.5
+  // rough: 1.5 mm pitch and the widths are JST's figures; the socket is 6 mm deep and 3.7 mm high, and 7.1 mm deep with its plug in (JST's drawing)
+  // Axes: X along the board's edge, the plug goes in toward +Y, Z up from the board
+  sketch socket_plan on xz(0.2) { o = rect(width, 3.7, center: [0, 1.85], corner: 0.3) }
+  socket = extrude(socket_plan, 6, down: true)
+  sketch plug_plan on xz(1.3) { p = rect(width - 0.7, 2.7, center: [0, 1.9], corner: 0.3) }
+  plug = extrude(plug_plan, 1.1, down: true)
+  color plug "#f7f5ee"
+  // Where the wires go in
+  wire_ways = hole(plug.start, at: row(from: [-(pins - 1) * 0.75, 1.9], to: [(pins - 1) * 0.75, 1.9], count: pins), d: 0.9, depth: 1)
+  sketch pin_plan on xy(0) { p = repeat(rect(0.45, 0.45), at: row(from: [-(pins - 1) * 0.75, 4.4], to: [(pins - 1) * 0.75, 4.4], count: pins)) }
+  pin_tails = extrude(pin_plan, 2.3, down: true)
+  color pin_tails "#d4b45a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

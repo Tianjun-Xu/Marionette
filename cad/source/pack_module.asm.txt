@@ -1,0 +1,64 @@
+partdown 2
+assembly "Pack spool module" {
+  use sled = part("pack_sled.part")
+  use motor = assembly("n20.asm")
+  use spool = part("pack_spool.part")
+  use shaft = part("n20_shaft.part")
+  use axle = part("pack_pin.part", length: 20, d: 2.5)
+  use post = part("pack_pin.part", length: 14)
+  use ferrule = part("pack_ferrule.part")
+
+  // Gearmotor lies along the sled, gearbox face against the bearing wall, shaft forward into the spool's D bore
+  joint motor_fix = fixed(sled.motor_seat, motor.gearbox.seat, same_way: true)
+  // why: two anchor turns sit side by side on the collar, ahead of the knot hole; the 1.4 mm of core ahead of it takes 2.3 single-layer working turns of 19 mm, and closing the hand uses 1.8
+  // Spool turns on the 2.5 mm axle pin at the front and its journal at the rear; 0 is only where it is drawn
+  joint spool_turn = revolute(sled.spool_seat, spool.seat, same_way: true, limit: -180..900 deg, at: 0 deg)
+  joint shaft_fix = fixed(spool.drive, shaft.seat, same_way: true)
+  // The motor's armature and its five gears turn with the spool, each stage the other way from the one before.
+  // why: the real gears turn about 3.3 times faster at each stage, so the armature turns 380 times as fast as the spool. That would only be a blur, so the first two gears and the armature are drawn slower: 14 and 20 times
+  use rotor = part("n20_rotor.part")
+  joint rotor_spin = revolute(motor.gearbox.seat, rotor.seat, same_way: true, follows: spool_turn, ratio: -20)
+  use gear_1 = part("n20_gear.part", last: 0)
+  joint gear_1_spin = revolute(motor.gearbox.gear_1, gear_1.seat, same_way: true, follows: spool_turn, ratio: -20)
+  use gear_2 = part("n20_gear.part", last: 0)
+  joint gear_2_spin = revolute(motor.gearbox.gear_2, gear_2.seat, same_way: true, follows: spool_turn, ratio: 14)
+  use gear_3 = part("n20_gear.part", last: 0)
+  joint gear_3_spin = revolute(motor.gearbox.gear_3, gear_3.seat, same_way: true, follows: spool_turn, ratio: -9.4)
+  use gear_4 = part("n20_gear.part", last: 0)
+  joint gear_4_spin = revolute(motor.gearbox.gear_4, gear_4.seat, same_way: true, follows: spool_turn, ratio: -3.1)
+  use gear_5 = part("n20_gear.part", last: 1)
+  joint gear_5_spin = revolute(motor.gearbox.gear_5, gear_5.seat, same_way: true, follows: spool_turn, ratio: 1)
+  // Axle pin pressed into the sled's front wall; the line's turning post pressed across the sled
+  joint axle_fix = fixed(sled.axle_seat, axle.seat, same_way: true)
+  joint post_fix = fixed(sled.post_seat, post.seat, same_way: true)
+  fit axle_press = pressed(axle, sled)
+  fit post_press = pressed(post, sled)
+  // Release: a lever on a steel trip pin. Turning it brings the pin's flat round to the ferrule, which then slides back
+  use catch = part("pack_catch.part")
+  joint catch_release = revolute(sled.trip_axis, catch.pivot, same_way: true, limit: 0..30 deg, at: 0 deg)
+  use trip_pin = part("pack_trip_pin.part")
+  joint trip_pin_fix = fixed(catch.pin_seat, trip_pin.seat, same_way: true)
+  // Housing ferrule held by the trip pin at the sled's front; when the lever turns the pin, it slides 14.5 mm back in the tunnel (that is, the sled runs forward over it)
+  joint ferrule_slide = prismatic(sled.ferrule_seat, ferrule.seat, same_way: true, limit: -14.5..0, at: 0)
+  // The housing's end sits in the ferrule and moves with it
+  use housing = part("pack_housing_in.part", piece: 0)
+  joint housing_fix = fixed(ferrule.seat, housing.seat, same_way: true)
+  // ---------- the finger line: from the knot hole and drum, under the steel post and into the housing's ferrule ----------
+  use line = part("pack_line.part")
+  joint line_fix = fixed(sled.slide, line.seat, same_way: true)
+  // The loop of thin elastic that keeps the release lever shut
+  use lever_cord = part("pack_lever_cord.part")
+  joint lever_cord_fix = fixed(sled.slide, lever_cord.seat, same_way: true)
+  // why: drawn in four pieces, so that the loop stretches in the model when the lever turns: one stays on the wall, one turns with the lever, and two slide in one another between them. Their shares of the lever's turn keep both pointing at each other at 0 and at 28.6 degrees; half way they are up to 7 degrees off
+  use lever_cord_eye = part("pack_lever_cord_eye.part")
+  joint lever_cord_eye_fix = fixed(catch.pivot, lever_cord_eye.seat, same_way: true)
+  use lever_cord_a = part("pack_lever_cord_mid.part", piece: 0)
+  joint lever_cord_a_follow = revolute(sled.cord_notch_axis, lever_cord_a.at_wall, same_way: true, follows: catch_release, ratio: -0.793)
+  use lever_cord_b = part("pack_lever_cord_mid.part", piece: 1)
+  joint lever_cord_b_follow = revolute(catch.cord_edge, lever_cord_b.at_lever, same_way: true, follows: catch_release, ratio: -1.793)
+  // The motor's two wires and the return cord where they ride on the sled; pack.asm holds the parts of them that move less
+  use wires = part("pack_wires_sled.part")
+  joint wires_fix = fixed(sled.slide, wires.seat, same_way: true)
+  use cord = part("pack_cord_sled.part")
+  joint cord_fix = fixed(sled.slide, cord.seat, same_way: true)
+}

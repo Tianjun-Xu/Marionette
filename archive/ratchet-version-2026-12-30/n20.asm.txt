@@ -1,0 +1,11 @@
+partdown 2
+assembly "N20 gearmotor" {
+  // The armature and the gears are in pack_module.asm, where they turn with the spool
+  use gearbox = part("n20_gearbox.part")
+  use can = part("n20_can.part")
+  use magnets = part("n20_magnets.part")
+  use endcap = part("n20_endcap.part")
+  joint can_fix = fixed(gearbox.seat, can.seat, same_way: true)
+  joint magnet_fix = fixed(gearbox.seat, magnets.seat, same_way: true)
+  joint cap_fix = fixed(gearbox.seat, endcap.seat, same_way: true)
+}

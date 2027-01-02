@@ -1,0 +1,29 @@
+partdown 2
+part "N20 armature" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#c8742e"
+  bought
+  designation ""
+
+  // Three-pole armature with its windings, commutator and shaft
+  sketch core_plan on xy(-21) {
+    pole = rect(1.6, 3.2, center: [0, 1.8]) + rect(4, 0.9, center: [0, 3.45])
+    hub = circle(d: 2.2)
+    outline = hub + spin(pole, count: 3)
+  }
+  core = extrude(core_plan, 9)
+  sketch wind_plan on xy(-20.5) {
+    coil = rect(2.6, 2, center: [0, 1.95])
+    outline = spin(coil, count: 3) - circle(d: 1.6)
+  }
+  windings = extrude(wind_plan, 8)
+  sketch comm_plan on xy(-23.6) { comm = circle(d: 3) }
+  commutator = extrude(comm_plan, 2.2)
+  color core "#6d727a"
+  color commutator "#d4b45a"
+  sketch shaft_plan on xy(-24.7) { shaft = circle(d: 1.5) }
+  shaft = extrude(shaft_plan, 15.2)
+
+  color shaft "#d5d8dd"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,73 @@
+partdown 2
+part "Raspberry Pi Pico 2" {
+  material "FR4" (density: 0.00185 g/mm3)
+  mass 4 g
+  color "#2e7d4f"
+  bought
+  designation "Raspberry Pi Pico 2 (RP2350), with 2 x 20 round male pins soldered on; the dearer Pico 2 W is the same size and also fits"
+
+  param width: length = 21 "Board width"
+  param length: length = 51 "Board length"
+  param thick: length = 1 "Board thickness"
+  let usb_over = 1.3
+  let usb_h = 2.9
+
+  // why: every part sits where Raspberry Pi's own pinout drawing of the Pico 2 shows it, with the USB end toward the elbow
+  sketch board_plan on xy { outline = rect(width, length, corner: 0.6) }
+  board = extrude(board_plan, thick)
+  // The four 2.1 mm mounting holes, 11.4 x 47 mm apart
+  mount_holes = hole(board.top, at: grid(center: [0, 0], count: [2, 2], step: [11.4, 47]), d: 2.1)
+  // Pin holes, 2 x 20 at 2.54 mm, and the three debug pads at the far end
+  pin_holes = hole(board.top, at: row(from: [-8.89, -24.13], to: [-8.89, 24.13], count: 20) + row(from: [8.89, -24.13], to: [8.89, 24.13], count: 20) + row(from: [-2.54, -24.4], to: [2.54, -24.4], count: 3), d: 1)
+  // The half-round copper edge at every pin
+  sketch castle_plan on xy(-0.1) { c = repeat(circle(d: 1), at: row(from: [-10.5, -24.13], to: [-10.5, 24.13], count: 20) + row(from: [10.5, -24.13], to: [10.5, 24.13], count: 20)) }
+  castellations = cut(castle_plan, depth: 1.2, from: -1.2)
+  // RP2350 microcontroller
+  sketch mcu_plan on board.top { chip = rect(7, 7, center: [0, -0.5], corner: 0.2) }
+  mcu = extrude(mcu_plan, 0.85)
+  color mcu "#1c1c1c"
+  sketch chips_plan on board.top { r = rect(2, 3, center: [-4.2, 6.4]) + rect(2.5, 2.5, center: [2.9, 14.7]) + rect(2, 2.7, center: [6, 19]) + rect(1.8, 1, center: [6.4, 7.2]) }
+  chips = extrude(chips_plan, 0.8)
+  color chips "#1c1c1c"
+  sketch coils_plan on board.top { r = rect(2, 2.4, center: [6, 14.7]) + rect(1.9, 1.6, center: [2, 6.5]) }
+  coils = extrude(coils_plan, 1.0)
+  color coils "#3a3d42"
+  sketch caps_plan on board.top { r = rect(2, 1.2, center: [3, 17.2]) + rect(2, 1.2, center: [3, 12.1]) + rect(1, 0.5, center: [-4.6, 2.6]) + rect(1, 0.5, center: [4.6, 2.6]) + rect(1, 0.5, center: [4.6, -0.4]) + rect(0.5, 1, center: [1.6, -5.6]) + rect(1, 0.5, center: [-4.6, -0.6]) }
+  caps = extrude(caps_plan, 0.6)
+  color caps "#c8a46e"
+  sketch crystal_plan on board.top { r = rect(3.2, 2.5, center: [-2.8, -7.5]) }
+  crystal = extrude(crystal_plan, 0.7)
+  color crystal "#c3c7cc"
+  sketch led_plan on board.top { r = rect(1.6, 0.8, center: [-5.7, 20.5]) }
+  led = extrude(led_plan, 0.6)
+  color led "#bfe8b4"
+  // BOOTSEL button: metal cover with its white cap
+  sketch button_plan on board.top { b = rect(3.3, 4.2, center: [-3.5, 13.6], corner: 0.3) }
+  bootsel = extrude(button_plan, 1.2)
+  color bootsel "#c3c7cc"
+  sketch bootcap_plan on bootsel.end { c = rect(1.7, 2.6, center: [-3.5, 13.6], corner: 0.8) }
+  bootsel_cap = extrude(bootcap_plan, 0.5)
+  color bootsel_cap "#f4f4f0"
+  // Micro-USB socket at the end, overhanging the board edge
+  sketch usb_plan on xz(-(length / 2 + usb_over)) { shell = polygon([[-4, thick + usb_h - 0.35], [-3.4, thick + usb_h], [3.4, thick + usb_h], [4, thick + usb_h - 0.35], [4, thick + 1.1], [2.9, thick], [-2.9, thick], [-4, thick + 1.1]]) }
+  usb = extrude(usb_plan, 5.9)
+  color usb "#cfd3d8"
+  sketch usb_mouth on xz(-(length / 2 + usb_over - 4.5)) { m = polygon([[-3.35, thick + usb_h - 0.45], [-3.2, thick + usb_h - 0.3], [3.2, thick + usb_h - 0.3], [3.35, thick + usb_h - 0.45], [3.35, thick + 1.25], [2.7, thick + 0.35], [-2.7, thick + 0.35], [-3.35, thick + 1.25]]) - rect(4, 0.5, center: [0, thick + 1.75]) }
+  usb_socket = cut(usb_mouth, depth: 4.5)
+  // The board's printed name
+  sketch name_plan on board.top { t = text("Pico 2", height: 2.2, at: [0, -13.2], align: center) }
+  name = extrude(name_plan, 0.05)
+  color name "#f4f4f0"
+  // Male header strips under the board (their pins go into the low sockets), and the pins' soldered tops
+  sketch pins_plan on board.bottom { strips = rect(2.5, 50.8, center: [-8.89, 0]) + rect(2.5, 50.8, center: [8.89, 0]) }
+  header_strips = extrude(pins_plan, 2.5)
+  color header_strips "#1c1c1c"
+  sketch tips_plan on xy(-2.5) { tips = repeat(rect(0.5, 0.5), at: row(from: [-8.89, -24.13], to: [-8.89, 24.13], count: 20) + row(from: [8.89, -24.13], to: [8.89, 24.13], count: 20)) }
+  pin_tips = extrude(tips_plan, 2.4, down: true)
+  color pin_tips "#d4b45a"
+  sketch joint_plan on xy(0) { j = repeat(circle(d: 1), at: row(from: [-8.89, -24.13], to: [-8.89, 24.13], count: 20) + row(from: [8.89, -24.13], to: [8.89, 24.13], count: 20)) }
+  solder_joints = extrude(joint_plan, thick + 0.35)
+  color solder_joints "#c9ced6"
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

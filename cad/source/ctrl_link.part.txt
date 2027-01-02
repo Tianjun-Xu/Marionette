@@ -1,0 +1,10 @@
+partdown 2
+part "Wire link at CUT-OFF" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#c0793a"
+  bought
+  designation "10 mm of bare 22 AWG wire, soldered across the two CUT-OFF holes"
+  // why: it feeds the motor drivers. There is no switch in their supply any more; the red lever switches the whole glove off
+  link = tube(along: [[-1, 6.25, -1.6], [-1, 6.25, 1.2], [1, 6.25, 1.2], [1, 6.25, -1.6]], d: 0.64, bend: 0.7)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

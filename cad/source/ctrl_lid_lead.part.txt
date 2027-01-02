@@ -1,0 +1,12 @@
+partdown 2
+part "Lid lead" {
+  material "Silicone wire" (density: 0.0025 g/mm3)
+  color "#26282c"
+  bought
+  designation "30 AWG lead, 80 mm, from the lid board's SW hole to its plug on the main board. The G wire goes by way of the red lever's reed switch"
+  // why: the plug stays 4-way with only its outer two ways used, so a motor's 2-way plug can't go into the LID socket, nor this one into a motor's
+  // why: axes as the box. Drawn short; the real one has one flat fold under the lid, so the lid can be laid open beside the box
+  lid_switch = tube(along: [[22.54, 12.9, 9.68], [22.06, 12.9, 6.66], [24.14, 13.2, 6.34], [28.43, 15, 9.15], [30.11, 15, 8.3], [29.77, 15, 6.11]], d: 0.72, bend: 0.75)
+  color lid_switch "#c62828"
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

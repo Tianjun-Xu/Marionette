@@ -1,0 +1,15 @@
+partdown 2
+part "Battery plug leads on the board" {
+  material "Silicone wire" (density: 0.0025 g/mm3)
+  color "#26282c"
+  bought
+  designation "Two 20 mm pieces of 22 AWG silicone wire from the box half of the XT30 to the board, red plus and black minus"
+  // why: axes as the box. They are the only wires that are soldered to the main board
+  // XT30 plus to the board
+  xt_plus = tube(along: [[7.38, 68.95, 7.62], [7.38, 72.4, 7.62], [6.2, 74.9, 7.81], [5.75, 74.9, 5]], d: 1.66, bend: 1.0)
+  color xt_plus "#c62828"
+  // XT30 minus to the board
+  xt_minus = tube(along: [[8.17, 68.95, 12.56], [8.17, 72.2, 12.56], [9.49, 74.9, 11.34], [8.42, 74.9, 4.57]], d: 1.66, bend: 1.0)
+  color xt_minus "#26282c"
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

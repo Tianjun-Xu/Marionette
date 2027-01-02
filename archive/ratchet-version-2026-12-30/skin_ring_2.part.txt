@@ -1,0 +1,11 @@
+partdown 2
+part "Ring finger, middle segment (reference)" {
+  material "Skin" (density: 0.00105 g/mm3)
+  made by "reference only, not made"
+  color "#d9a98a"
+  // why: the wearer's own hand, cut at the joint into pieces with round ends that slide inside each other, so the hand bends without a gap. Axes as the arm, on the relaxed hand; it is here only to check fit and to show the movement
+  skin = import("skin_ring_2.stl")
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame band_seat = place(origin: [-30.586, -79.698, -19.228], z: [-0.107, -0.576, -0.811], x: [0.889, -0.420, 0.181])
+  frame end_joint = place(origin: [-32.2209, -87.6861, -29.7338], z: [0.8903, -0.3981, 0.2209], x: [-0.0043, -0.4924, -0.8704])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Return cord, stretching part" {
+  material "Silicone rubber" (density: 0.0012 g/mm3)
+  color "#d9e2ea"
+  bought
+  designation ""
+  // why: part of the return cord's loop, not an extra piece
+  // rough: a drawn part can't stretch, so nine short sleeves slide in one another between the cord's two ends. Each follows the sled by its own share, a tenth more than the one before, so the cord looks whole from 5 mm of the sled's travel on, and gets thinner as it stretches, as the real one does
+  // Sled axes, drawn with the sled at its front stop
+  param piece: count = 1 in 1..9 "Which piece, from the wall"
+  let back = 129 - 6 * piece
+  let od = 0.98 - 0.044 * piece
+  strand_a = tube(along: [[-2.1, back - 5.55, 5.2], [-2.1, back, 5.2]], d: od, wall: 0.016)
+  strand_b = tube(along: [[2.1, back - 5.55, 5.2], [2.1, back, 5.2]], d: od, wall: 0.016)
+  frame slide = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

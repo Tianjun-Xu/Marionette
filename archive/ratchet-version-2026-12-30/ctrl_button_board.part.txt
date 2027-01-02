@@ -1,0 +1,24 @@
+partdown 2
+part "Lid board" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1f6e43"
+  bought
+  designation "Small circuit board for the switch, 25 x 17 mm; it comes as a snap-off corner of the main board"
+
+  // why: it is screwed to the inside of the front lid, so the switch knob stays in the middle of its slot, however the lid sits on the body
+  // Axes: X and Y as the main board, middle of the board at 0, Z up toward the lid
+  sketch board_plan on xy { o = polygon([[-12.5, -8.5], [12.5, -8.5], [12.5, 1.6], [10.5, 3.2], [10.5, 8.5], [-12.5, 8.5]], corner: [1.5, 1.5, 0.3, 0.3, 1, 1.5]) }
+  board = extrude(board_plan, 1.6)
+  screw_holes = hole(board.top, at: [[-0.3, -6.5], [-9.5, 5], [7.6, 6.3]], d: 2.2)
+  switch_holes = hole(board.top, at: [[-2.5, 4.5], [0, 4.5], [2.5, 4.5]], d: 0.9)
+  // The two wires of the lid lead are soldered in here: GND, then SW_ON
+  lead_holes = hole(board.top, at: [[11.3, -3.7], [11.3, -2.2]], d: 0.75)
+  sketch name_plan on board.top { t = text("ON", height: 1.3, at: [4.9, 0.7], align: center) + text("OFF", height: 1.3, at: [-4.9, 0.7], align: center) }
+  names = extrude(name_plan, 0.03)
+  color names "#f4f4f0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame switch_seat = place(origin: [0, 4.5, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_0 = place(origin: [-0.3, -6.5, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_1 = place(origin: [-9.5, 5, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_2 = place(origin: [7.6, 6.3, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

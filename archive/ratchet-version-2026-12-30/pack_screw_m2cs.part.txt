@@ -1,0 +1,19 @@
+partdown 2
+part "M2 countersunk screw" {
+  material "304 stainless"
+  color "#c9ced6"
+  bought
+  // why: self-tapping into a printed hole; the countersunk head sits flush in the lid's rear cap, under the control box
+  designation "M2 x {length} countersunk self-tapping screw for plastic"
+  param length: length = 6 "Length"
+
+  sketch head_plan on xy { head = circle(d: 3.8) }
+  head = extrude(head_plan, 1.1, down: true, draft: 43 deg)
+  sketch recess_plan on head.start { cross = rect(2, 0.5) + rect(0.5, 2) }
+  recess = cut(recess_plan, depth: 0.6)
+  sketch shank_plan on head.end { shank = circle(d: 2) }
+  shank = extrude(shank_plan, length - 1.1)
+  tip = chamfer(edges(shank.end), 0.3)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

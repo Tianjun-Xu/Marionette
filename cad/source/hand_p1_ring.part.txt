@@ -1,0 +1,564 @@
+partdown 2
+part "P1 ring (line loop)" {
+  material "TPU 95A" (density: 0.00121 g/mm3)
+  color "#2f5cf0"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "TPU 88A" (density: 0.0012 g/mm3), color "#2f5cf0"
+
+  // why: takes the housing's push on the first finger segment and leads the line down one side to a mouth below the middle joint's axis, so nothing runs through the palm
+  // why: the line runs as a loop with no junction here: in from the housing, down the thumb-side tunnel, round the back of the middle segment's band, and back to a knot at the little-side anchor. A junction ring here would have to travel the whole stroke (about 15 mm for 80 degrees at the middle joint), which the segment has no room for
+  // why: sized by the wearer's own finger, not one hand: measure width and thickness with calipers at the middle of the first segment, then the taper toward the middle joint
+  param finger_w: length = 18 in 13..26 "Finger width at the ring"
+  param finger_h: length = 18 in 13..26 "Finger thickness at the ring"
+  param taper: length = 1 in 0..4 "Finger narrows across the ring by"
+  param ring_w: length = 13 in 10..16 "Ring width"
+  param liner: length = 1 in 0.5..2 "Foam liner"
+  param wall: length = 1 in 0.8..2 "Wall"
+  param tunnel_d: length = 3.35 in 3.3..4 "Plastic round the line, outside diameter"
+  param flare_d: length = 3.2 in 3..4 "Liner flare seat at the mouths"
+  param to_joint: length = 15 in 7..24 "Ring centre to the middle joint's crease"
+  param max_bend: angle = 90 in 60..95 "Middle joint must bend to (from straight)"
+  param mouth_up: angle = 54 in 40..70 "Line mouths, up from the palm side"
+  // why: the tunnel normally runs down the thumb side. The little finger's ring is mirrored, tunnel on the outside, because its neighbour's knot needs the room between them
+  param side: count = 1 in -1..1 "Tunnel side: 1 thumb, -1 little finger"
+  param socket_deep: length = 3.6 in 3.2..5 "Housing socket depth"
+  // why: the held end sits where the next finger leaves room, so its place can be set for each finger
+  param anchor_up: angle = 56 in 40..90 "Held end's mouth, up from the palm side"
+  param anchor_back: length = 3.2 in 1..8 "Held end's mouth, behind the front edge"
+  // why: a small metal bead spreads the knot's pull over the soft plastic, which a bare knot would creep through. It is an ordinary craft bead, so there is nothing to bend or file
+  param bead_d: length = 3 in 2.5..3.2 "Bead, across (measure it)"
+
+  // why: the line pulls low on the ring, toward the fingertip, so the ring tips and presses with its wrist-side edge on the back of the finger. A longer back on that side spreads the push. The palm side stays short, and the edge between them is one flat slant, which is also the face it prints on
+  param rear_back: length = 16 in 8..20 "Wrist-side edge, behind the ring's centre, on the back of the finger"
+  // why: the skin between the fingers starts at a different place on each side
+  param rear_side: length = 0 in -4..4 "The slant reaches this much further on the thumb side (minus: little-finger side)"
+  param rear_palm: length = 0 in 0..3 "Palm strap's wrist edge moves back by"
+  // why: beside the web of skin between two fingers the slant would reach too far back, so one side is hollowed there. The back, which carries the push, stays long
+  param web_side: count = 1 in -1..1 "Side with the hollow for the web: 1 thumb side, -1 little-finger side"
+  param web_high: length = 3 in 0.5..5 "Hollow's height above the slant"
+  param web_mid: length = 1.75 in -6..6 "Hollow's highest point, above the slant's middle"
+  param web_palm: length = 7 in 3..12 "It fades out this far toward the palm"
+  param web_back: length = 8 in 3..12 "It fades out this far toward the back"
+  // why: the tighter the line bends, the harder it presses on its PTFE liner. A socket this much further back lets the line leave it in a wide bend
+  param line_back: length = 4 in 0..5 "Housing's end sits this much further toward the wrist"
+
+  let hw = ring_w / 2
+  let size_w = formula(z, is: finger_w - taper * z / ring_w)
+  let size_h = formula(z, is: finger_h - taper * z / ring_w)
+  // a finger's section is fuller than an ellipse: this rounded-square curve (about a power-2.5 superellipse) follows it
+  let gs = formula(c, is: c * (1.3 - 0.3 * abs(c)))
+  // the same curve standing off the skin by o, measured square to it; k is the angle in degrees, 0 at the palm, 180 at the back
+  let ndx = formula(k, z, is: size_w(z) * (gs(sin((k + 2) * 1 deg)) - gs(sin((k - 2) * 1 deg))))
+  let ndy = formula(k, z, is: -size_h(z) * (gs(cos((k + 2) * 1 deg)) - gs(cos((k - 2) * 1 deg))))
+  let ndl = formula(k, z, is: sqrt(ndx(k, z) * ndx(k, z) + ndy(k, z) * ndy(k, z)))
+  let off_x = formula(k, z, o, is: size_w(z) / 2 * gs(sin(k * 1 deg)) + o * ndy(k, z) / ndl(k, z))
+  let off_y = formula(k, z, o, is: -size_h(z) / 2 * gs(cos(k * 1 deg)) - o * ndx(k, z) / ndl(k, z))
+  let sq = formula(a, is: a * a)
+  // rough: the joint turns about a line a little above the finger's middle
+  let joint_up = 0.09 * finger_h
+  let half = max_bend / 2
+  let sign_x = max(-1, min(1, side * 2 + 1))
+  let pad = liner - 1
+
+  // ---------- the line's way: one smooth curve from the housing's socket down to the mouth ----------
+  // why: friction grows with every degree the line turns, not with its length. This curve goes from the socket to the mouth with about 170 degrees of turning in all, 45 less than an S with two bends
+  let socket_y = size_h(-hw) / 2 + liner + 0.8 + 0.85 + 1.625
+  let zq = -hw + socket_deep
+  let za = zq - line_back
+  let mouth_k = mouth_up / 1 deg + 16.41
+  let mouth_o = liner + 2.433
+  let mouth_dep = joint_up - off_y(mouth_k, 0, mouth_o)
+  // the mouth stays on its own side of the middle joint at full bend
+  let zb = min(hw - 1, to_joint - (1.9 + mouth_dep * sin(half)) / cos(half))
+  let run = zb - zq
+  let ex = sign_x * off_x(mouth_k, zb, mouth_o)
+  let ey = off_y(mouth_k, zb, mouth_o)
+  let ez = zb
+  // the ring reaches 1.1 mm further toward the joint than its nominal width, so the mouth has plastic all round it and the edge presses more softly. Where the wedge below leaves room, it reaches 0.8 mm more: with the finger straight, the line turns over the mouth's front lip
+  let front = hw + 1.1 + max(0, min(0.8, to_joint - (joint_up - ey) * tan(half + 2.5 deg) - hw - 1.1))
+  // both edges flare away from the skin, so no hard edge presses into it
+  let flare = formula(z, is: 0.4 * min(0, z) * min(0, z) / rear_back / rear_back + 0.5 * max(0, z) * max(0, z) / front / front)
+  // the way the mouth faces: toward the palm and the fingertip, between the line's directions with the finger straight and fully bent
+  let fx = sign_x * sin(52.53 deg) * sin(-0.037 deg)
+  let fy = -sin(52.53 deg) * cos(-0.037 deg)
+  let fz = cos(52.53 deg)
+  let c0 = [0, socket_y, za]
+  let c1 = [0, socket_y, za + 9.106 + 0.4 * line_back]
+  let c2 = [sign_x * (1.346 * finger_w / 2 + 5.045 + pad), 1.21 * finger_h / 2 - 0.244 + pad, zq + 0.2 * run + 3.578]
+  let c3 = [sign_x * (1.05 * finger_w / 2 + 0.777 + pad), 0.11 * finger_h / 2 + 0.022 + pad, zq + 0.397 * run + 0.581]
+  let c4 = [sign_x * (0.906 * finger_w / 2 + 3.932 + pad), -0.043 * finger_h / 2 + 0.784 + pad, zq + 0.858 * run + 0.599]
+  let c5 = [ex - fx * 3.849, ey - fy * 3.849, ez - fz * 3.849]
+  let c6 = [ex, ey, ez]
+  // a point on the line: the shares of the seven points above. The shares don't depend on any size, so they are written out as plain numbers below
+  let on_way = formula(a, b, c, d, e, f, g, is: [c * c2[0] + d * c3[0] + e * c4[0] + f * c5[0] + g * c6[0], (a + b) * socket_y + c * c2[1] + d * c3[1] + e * c4[1] + f * c5[1] + g * c6[1], a * za + b * c1[2] + c * c2[2] + d * c3[2] + e * c4[2] + f * c5[2] + g * c6[2]])
+
+  // ---------- one body: the band swells up over the line, and the swelling is the band's own skin, not a tube laid on it ----------
+  // points along the line, each with the angle k of the skin under it (closest point, in 3 steps) and its height over the skin
+  let w0 = on_way(1, 0, 0, 0, 0, 0, 0)
+  let w1 = on_way(0.60332, 0.31807, 0.06987, 0.00819, 0.00054, 0.00002, 0)
+  let w2 = on_way(0.34746, 0.40165, 0.19345, 0.04969, 0.00718, 0.00055, 0.00002)
+  let w3 = on_way(0.18922, 0.36306, 0.29027, 0.12377, 0.02969, 0.0038, 0.0002)
+  let w4 = on_way(0.09621, 0.27552, 0.32875, 0.2092, 0.07488, 0.0143, 0.00114)
+  let w5 = on_way(0.04489, 0.18246, 0.309, 0.2791, 0.1418, 0.03842, 0.00434)
+  let w6 = on_way(0.01874, 0.10573, 0.24855, 0.31161, 0.21976, 0.08265, 0.01295)
+  let w7 = on_way(0.00674, 0.0526, 0.17108, 0.29674, 0.28952, 0.15065, 0.03266)
+  let w8 = on_way(0.00196, 0.02151, 0.09818, 0.23905, 0.32739, 0.23914, 0.07278)
+  let w9 = on_way(0.00041, 0.00662, 0.04408, 0.15644, 0.31233, 0.33257, 0.14755)
+  let w10 = on_way(0.00005, 0.00127, 0.01338, 0.07495, 0.23608, 0.39662, 0.27764)
+  let w11 = on_way(0, 0.00009, 0.00183, 0.01946, 0.11628, 0.37048, 0.49185)
+  let w12 = on_way(0, 0, 0.00001, 0.00053, 0.01253, 0.15791, 0.82902)
+  let w13 = on_way(0, 0, 0.0001, -0.00289, 0.04558, -0.38288, 1.3401)
+  // gs above has this slope
+  let ds = formula(c, is: 1.3 - 0.6 * abs(c))
+  let skin_at = formula(s, c, w, h, is: [w * gs(s), -h * gs(c), w * ds(s) * c, h * ds(c) * s])
+  let closer = formula(k, x, y, q, is: k + 42.44 * ((x - q[0]) * q[2] + (y - q[1]) * q[3]) / (q[2] * q[2] + q[3] * q[3]))
+  let near = formula(k, x, y, w, h, is: closer(k, x, y, skin_at(sin(k * 1 deg), cos(k * 1 deg), w, h)))
+  let foot = formula(k, x, y, w, h, is: skin_at(sin(k * 1 deg), cos(k * 1 deg), w, h))
+  let foot_of = formula(x, y, w, h, is: foot(near(near(near(atan2(x / w, -y / h) / 1 deg, x, y, w, h), x, y, w, h), x, y, w, h), x, y, w, h))
+  let ref = liner + 2.6
+  // each hump of the swelling: its middle, its height over the band, and one over its half-width squared
+  // plastic above the line's middle: 1 mm over the housing in its socket, tunnel_d / 2 along the way, and little more at the mouth, which is open on the outside: the sides facing the next finger stay thin
+  // a hump's half-width follows from its height and the tunnel's size, so the wall stays full on the shoulders too. Each is weighted by its share of the line's length, so the swelling is as even as the line itself
+  let away_by = formula(a, b, is: sqrt(a * a + b * b))
+  let bump_2 = formula(p, u, o, high, g, l, is: [p[0] + sign_x * u[0] * (ref - o), p[1] + u[1] * (ref - o), p[2], high * high * g / sqrt(l) / 0.8127, 1 / l])
+  let bump = formula(p, u, o, high, r, g, is: bump_2(p, u, o, high, g, max(25, 4 * high * r)))
+  let bump_1 = formula(p, q, o, r, g, is: bump(p, [(sign_x * p[0] - q[0]) / o, (p[1] - q[1]) / o], o, o + r - liner - wall - flare(p[2]), r, g))
+  let bump_0 = formula(p, q, r, g, is: bump_1(p, q, away_by(sign_x * p[0] - q[0], p[1] - q[1]), r, g))
+  let bump_at = formula(p, r, g, is: bump_0(p, foot_of(sign_x * p[0], p[1], size_w(p[2]) / 2, size_h(p[2]) / 2), r, g))
+  let far = formula(p, q, is: sqrt(sq(p[0] - q[0]) + sq(p[1] - q[1]) + sq(p[2] - q[2])))
+  let h0 = bump_at(w0, tunnel_d / 2 * 0 + 3.1, far(w1, w0))
+  let h1 = bump_at(w1, tunnel_d / 2 * 0.54178 + 1.47467, far(w2, w0) / 2)
+  let h2 = bump_at(w2, tunnel_d / 2 * 0.87479 + 0.47562, far(w3, w1) / 2)
+  let h3 = bump_at(w3, tunnel_d / 2 * 0.99905 + 0.10284, far(w4, w2) / 2)
+  let h4 = bump_at(w4, tunnel_d / 2 + 0.1, far(w5, w3) / 2)
+  let h5 = bump_at(w5, tunnel_d / 2 + 0.1, far(w6, w4) / 2)
+  let h6 = bump_at(w6, tunnel_d / 2 + 0.1, far(w7, w5) / 2)
+  let h7 = bump_at(w7, tunnel_d / 2 + 0.1, far(w8, w6) / 2)
+  let h8 = bump_at(w8, tunnel_d / 2 + 0.1, far(w9, w7) / 2)
+  let h9 = bump_at(w9, tunnel_d / 2 + 0.19456, far(w10, w8) / 2)
+  let h10 = bump_at(w10, tunnel_d / 2 + 0.34852, far(w11, w9) / 2)
+  let h11 = bump_at(w11, tunnel_d / 2 + 0.44904, far(w12, w10) / 2)
+  let h12 = bump_at(w12, tunnel_d / 2 + 0.49612, far(w13, w11) / 2)
+  let h13 = bump_at(w13, tunnel_d / 2 + 0.48976, far(w13, w12) * 1.25)
+  // the same hump carried on below the socket's floor, round the housing
+  let sock_h = socket_y + 3.1 - size_h(-hw) / 2 - liner - wall
+  let sock_w = sock_h * sock_h * 1.9 / 7 / 0.8127
+  let k1 = [0, size_h(-hw) / 2 + ref, za - 1.9, sock_w, 1 / 49]
+  let k2 = [0, size_h(-hw) / 2 + ref, za - 3.8, sock_w, 1 / 49]
+  let k3 = [0, size_h(-hw) / 2 + ref, za - 5.7, sock_w, 1 / 49]
+
+  // Held end: the line's far end only has to be held. It comes in at a flared mouth, crosses the side of the finger in a 1.6 mm way and comes out at the back through a bead, with a knot behind it
+  // why: the knot sits where scissors reach it. Cut the line there and it runs out through the mouth, so the finger can straighten with no motor
+  let line_way = 1.6
+  let knot_way = 2.6
+  let anchor_flare = 3.05
+  let anchor_z = hw - anchor_back
+  let up = (sign_x + 1) / 2
+  let soft = formula(a, is: max(0, min(1, a)) * max(0, min(1, a)) * (3 - 2 * max(0, min(1, a))))
+  // t runs from 0 at the mouth along the way toward the back; the bead's seat is near its end. Each gives the angle up from the palm, the height, and the distance from the skin
+  // why: the way turns straight across the finger before it meets the bead
+  // why: the little finger's way runs straight along the finger, because its neighbour leaves no room across
+  let climb = 94 * up
+  let akc = formula(t, s, is: anchor_up / 1 deg + climb * (3 * s * s * t * 0.2 + 3 * s * t * t * 0.7 + t * t * t))
+  let ak = formula(t, is: akc(t, 1 - t))
+  let level = 2.3 + 2 * up - hw
+  let azc = formula(t, s, is: level + (anchor_z - level) * (up * (s * s * s + 1.2 * s * s * t) + (1 - up) * (1 - t / 0.77)))
+  let az = formula(t, is: azc(t, 1 - t))
+  let ao = formula(t, is: liner + 2.05 + (1 - up) * 0.55 - 0.03 * up * soft(t / 0.3) + 0.6 * up * soft((t - 0.35) / 0.42) + flare(az(t)))
+  // the skin's own axes at an angle k: a point on it, and the way straight out of it
+  let out_1 = formula(p, a, b, z, o, l, is: [-sign_x * (p[0] + o * b / l), p[1] - o * a / l, z])
+  let out_2 = formula(p, a, b, z, o, is: out_1(p, a, b, z, o, sqrt(a * a + b * b)))
+  let out_3 = formula(k, z, o, is: out_2([size_w(z) / 2 * gs(sin(k * 1 deg)), -size_h(z) / 2 * gs(cos(k * 1 deg))], ndx(k, z), ndy(k, z), z, o))
+  let apt = formula(t, o, is: out_3(ak(t), az(t), o))
+  let on_held = formula(t, is: apt(t, ao(t)))
+  // plastic above the line's middle here: thin along the side, full round the bead
+  let ar = formula(t, is: knot_way / 2 + 0.75 + (1.35 + 0.33 - knot_way / 2) * soft((t - 0.45) / 0.3))
+  let hh = formula(t, is: ao(t) + ar(t) - liner - wall - flare(az(t)))
+  let held_1 = formula(p, h, l, g, is: [p[0], p[1], p[2], h * h * g / sqrt(l) / 0.8127, 1 / l])
+  let held_2 = formula(p, h, r, d, g, is: held_1(p, h, max(25, max(3.4 * d * d, 5 * h * r)), g * d))
+  let e0 = apt(-0.06, ref)
+  let e1 = apt(0.12, ref)
+  let e2 = apt(0.28, ref)
+  let e3 = apt(0.44, ref)
+  let e4 = apt(0.6, ref)
+  // three wide humps cover the bead and the knot
+  let e5 = out_3(ak(0.77) + 2 * up, level, ref)
+  let e6 = out_3(ak(0.77) + 2 * up - 4.132 * (1 - up), level + 4.1 * up, ref)
+  let e7 = out_3(ak(0.77) + 2 * up + 2.271 * (1 - up), level * (1 - up) + (1.15 - hw) * up, ref)
+  let over = hh(0.77)
+  // the little finger's line needs only one hump at its mouth, and two low ones behind it
+  let pick = formula(a, b, is: [a[0] * up + b[0] * (1 - up), a[1] * up + b[1] * (1 - up), a[2] * up + b[2] * (1 - up), a[3] * up + b[3] * (1 - up), a[4] * up + b[4] * (1 - up)])
+  let g0 = pick(held_2(e0, hh(-0.06), ar(-0.06), far(e1, e0), 1.25), held_1(out_3(ak(0), 0.3, ref), over, 24, 0.1924))
+  let g1 = pick(held_2(e1, hh(0.12), ar(0.12), far(e2, e0) / 2, 1), held_1(out_3(ak(0) + 46, level, ref), 1, 16, 3.079))
+  let g2 = pick(held_2(e2, hh(0.28), ar(0.28), far(e3, e1) / 2, 1), held_1(out_3(ak(0) + 65, level, ref), 1, 16, 2.035))
+  let g3 = held_2(e3, hh(0.44), ar(0.44), far(e4, e2) / 2, up)
+  let g4 = held_2(e4, hh(0.6), ar(0.6), far(e5, e3) / 2, up)
+  let wide = 50 + (60 - 50) * up
+  let g5 = held_1(e5, over, wide, 1.511 * (1 - up) + 1.35 * up)
+  let g6 = held_1(e6, over, wide, 10.51 * (1 - up) + 6.45 * up)
+  let g7 = held_1(e7, over, wide, 0.0003483 * (1 - up) + 6.2 * up)
+  let am = on_held(0)
+  let toward_1 = formula(p, q, l, is: [(p[0] - q[0]) / l, (p[1] - q[1]) / l, (p[2] - q[2]) / l])
+  let toward = formula(p, q, is: toward_1(p, q, far(p, q)))
+  let ag = toward(am, on_held(0.04))
+
+  // the humps melt into one: added as squares, so there is no crease between them
+  let up4 = formula(a, is: sq(a * a))
+  let at_h0 = formula(x, y, z, is: h0[3] * up4(max(0, 1 - (sq(x - h0[0]) + sq(y - h0[1]) + sq(z - h0[2])) * h0[4])))
+  let at_h1 = formula(x, y, z, is: h1[3] * up4(max(0, 1 - (sq(x - h1[0]) + sq(y - h1[1]) + sq(z - h1[2])) * h1[4])))
+  let at_h2 = formula(x, y, z, is: h2[3] * up4(max(0, 1 - (sq(x - h2[0]) + sq(y - h2[1]) + sq(z - h2[2])) * h2[4])))
+  let at_h3 = formula(x, y, z, is: h3[3] * up4(max(0, 1 - (sq(x - h3[0]) + sq(y - h3[1]) + sq(z - h3[2])) * h3[4])))
+  let at_h4 = formula(x, y, z, is: h4[3] * up4(max(0, 1 - (sq(x - h4[0]) + sq(y - h4[1]) + sq(z - h4[2])) * h4[4])))
+  let at_h5 = formula(x, y, z, is: h5[3] * up4(max(0, 1 - (sq(x - h5[0]) + sq(y - h5[1]) + sq(z - h5[2])) * h5[4])))
+  let at_h6 = formula(x, y, z, is: h6[3] * up4(max(0, 1 - (sq(x - h6[0]) + sq(y - h6[1]) + sq(z - h6[2])) * h6[4])))
+  let at_h7 = formula(x, y, z, is: h7[3] * up4(max(0, 1 - (sq(x - h7[0]) + sq(y - h7[1]) + sq(z - h7[2])) * h7[4])))
+  let at_h8 = formula(x, y, z, is: h8[3] * up4(max(0, 1 - (sq(x - h8[0]) + sq(y - h8[1]) + sq(z - h8[2])) * h8[4])))
+  let at_h9 = formula(x, y, z, is: h9[3] * up4(max(0, 1 - (sq(x - h9[0]) + sq(y - h9[1]) + sq(z - h9[2])) * h9[4])))
+  let at_h10 = formula(x, y, z, is: h10[3] * up4(max(0, 1 - (sq(x - h10[0]) + sq(y - h10[1]) + sq(z - h10[2])) * h10[4])))
+  let at_h11 = formula(x, y, z, is: h11[3] * up4(max(0, 1 - (sq(x - h11[0]) + sq(y - h11[1]) + sq(z - h11[2])) * h11[4])))
+  let at_h12 = formula(x, y, z, is: h12[3] * up4(max(0, 1 - (sq(x - h12[0]) + sq(y - h12[1]) + sq(z - h12[2])) * h12[4])))
+  let at_h13 = formula(x, y, z, is: h13[3] * up4(max(0, 1 - (sq(x - h13[0]) + sq(y - h13[1]) + sq(z - h13[2])) * h13[4])))
+  let at_k1 = formula(x, y, z, is: k1[3] * up4(max(0, 1 - (sq(x - k1[0]) + sq(y - k1[1]) + sq(z - k1[2])) * k1[4])))
+  let at_k2 = formula(x, y, z, is: k2[3] * up4(max(0, 1 - (sq(x - k2[0]) + sq(y - k2[1]) + sq(z - k2[2])) * k2[4])))
+  let at_k3 = formula(x, y, z, is: k3[3] * up4(max(0, 1 - (sq(x - k3[0]) + sq(y - k3[1]) + sq(z - k3[2])) * k3[4])))
+  let at_g0 = formula(x, y, z, is: g0[3] * up4(max(0, 1 - (sq(x - g0[0]) + sq(y - g0[1]) + sq(z - g0[2])) * g0[4])))
+  let at_g1 = formula(x, y, z, is: g1[3] * up4(max(0, 1 - (sq(x - g1[0]) + sq(y - g1[1]) + sq(z - g1[2])) * g1[4])))
+  let at_g2 = formula(x, y, z, is: g2[3] * up4(max(0, 1 - (sq(x - g2[0]) + sq(y - g2[1]) + sq(z - g2[2])) * g2[4])))
+  let at_g3 = formula(x, y, z, is: g3[3] * up4(max(0, 1 - (sq(x - g3[0]) + sq(y - g3[1]) + sq(z - g3[2])) * g3[4])))
+  let at_g4 = formula(x, y, z, is: g4[3] * up4(max(0, 1 - (sq(x - g4[0]) + sq(y - g4[1]) + sq(z - g4[2])) * g4[4])))
+  let at_g5 = formula(x, y, z, is: g5[3] * up4(max(0, 1 - (sq(x - g5[0]) + sq(y - g5[1]) + sq(z - g5[2])) * g5[4])))
+  let at_g6 = formula(x, y, z, is: g6[3] * up4(max(0, 1 - (sq(x - g6[0]) + sq(y - g6[1]) + sq(z - g6[2])) * g6[4])))
+  let at_g7 = formula(x, y, z, is: g7[3] * up4(max(0, 1 - (sq(x - g7[0]) + sq(y - g7[1]) + sq(z - g7[2])) * g7[4])))
+  // past a mouth the swelling sinks back into the band over a few millimetres
+  let ease = formula(a, is: 1 - a * a * (3 - 2 * a))
+  let past_0 = ex * fx + ey * fy + ez * fz
+  let near_past = formula(x, y, z, is: sq(ease(max(0, min(1, (x * fx + y * fy + z * fz - past_0) / 5)))))
+  let past_1 = am[0] * ag[0] + am[1] * ag[1] + am[2] * ag[2]
+  let held_past = formula(x, y, z, is: sq(ease(max(0, min(1, (x * ag[0] + y * ag[1] + z * ag[2] - past_1) / 5)))))
+  // the way straight out of the skin at each of the outline's 30 points, 12 degrees apart from the palm up the tunnel's side. The finger's taper hardly turns it, so it is worked out once for the whole ring
+  let unit = formula(a, b, l, is: [a / l, b / l])
+  let out_of = formula(a, b, is: unit(sign_x * finger_h * a, finger_w * b, sqrt(sq(finger_h * a) + sq(finger_w * b))))
+  let n0 = out_of(0, -0.09001)
+  let n1 = out_of(0.01035, -0.08024)
+  let n2 = out_of(0.02136, -0.06734)
+  let n3 = out_of(0.03343, -0.05351)
+  let n4 = out_of(0.04662, -0.0399)
+  let n5 = out_of(0.06046, -0.02725)
+  let n6 = out_of(0.074, -0.01574)
+  let n7 = out_of(0.08589, -0.00513)
+  let n8 = out_of(0.08589, 0.00513)
+  let n9 = out_of(0.074, 0.01574)
+  let n10 = out_of(0.06046, 0.02725)
+  let n11 = out_of(0.04662, 0.0399)
+  let n12 = out_of(0.03343, 0.05351)
+  let n13 = out_of(0.02136, 0.06734)
+  let n14 = out_of(0.01035, 0.08024)
+  let n15 = out_of(0, 0.09001)
+  let n16 = out_of(-0.01035, 0.08024)
+  let n17 = out_of(-0.02136, 0.06734)
+  let n18 = out_of(-0.03343, 0.05351)
+  let n19 = out_of(-0.04662, 0.0399)
+  let n20 = out_of(-0.06046, 0.02725)
+  let n21 = out_of(-0.074, 0.01574)
+  let n22 = out_of(-0.08589, 0.00513)
+  let n23 = out_of(-0.08589, -0.00513)
+  let n24 = out_of(-0.074, -0.01574)
+  let n25 = out_of(-0.06046, -0.02725)
+  let n26 = out_of(-0.04662, -0.0399)
+  let n27 = out_of(-0.03343, -0.05351)
+  let n28 = out_of(-0.02136, -0.06734)
+  let n29 = out_of(-0.01035, -0.08024)
+  // each point of an outline: w and h are the finger's width and thickness there, o how far the band stands off the skin, z the height. Each only looks at the humps that can reach it
+  let at = formula(x, y, a, b, o, is: [x + a * o, y + b * o])
+  let sw_0 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_k1(x, y, z) + at_k2(x, y, z) + at_k3(x, y, z)))
+  let sw_1 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_k1(x, y, z) + at_k2(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_2 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_3 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g4(x, y, z) + at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_4 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_5 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_6 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g7(x, y, z))))
+  let sw_7 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g3(x, y, z))))
+  let sw_8 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g5(x, y, z))))
+  let sw_9 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_10 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_11 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h12(x, y, z))))
+  let sw_12 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h11(x, y, z))))
+  let sw_13 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h10(x, y, z))))
+  let sw_14 = formula(x, y, z, is: sqrt(at_h0(x, y, z)))
+  let sw_15 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_k1(x, y, z) + at_k2(x, y, z)))
+  let sw_16 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_k1(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_17 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_18 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_19 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_20 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z))))
+  let sw_21 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_22 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_23 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_24 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h13(x, y, z))))
+  let sw_25 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h11(x, y, z) + at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_26 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z))))
+  let sw_27 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z))))
+  let sw_28 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z))))
+  let sw_29 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h7(x, y, z))))
+  let sw_30 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z)))
+  let sw_31 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_h2(x, y, z) + at_k1(x, y, z)))
+  let sw_32 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_h2(x, y, z) + at_k1(x, y, z) + at_k2(x, y, z)))
+  let sw_33 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_k1(x, y, z)))
+  let sw_34 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_k1(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_35 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_36 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_37 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_38 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_39 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_40 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_41 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_42 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z))))
+  let sw_43 = formula(x, y, z, is: sqrt(at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z))))
+  let sw_44 = formula(x, y, z, is: sqrt(at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z))))
+  let sw_45 = formula(x, y, z, is: sqrt(at_h5(x, y, z) + at_h6(x, y, z)))
+  let sw_46 = formula(x, y, z, is: sqrt(at_h4(x, y, z) + at_h5(x, y, z)))
+  let sw_47 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_h2(x, y, z) + at_h3(x, y, z)))
+  let sw_48 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_h2(x, y, z) + at_h3(x, y, z) + at_k1(x, y, z)))
+  let sw_49 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_50 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z))))
+  let sw_51 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z) + at_g2(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_52 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_53 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_54 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z))))
+  let sw_55 = formula(x, y, z, is: sqrt(at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z))))
+  let sw_56 = formula(x, y, z, is: sqrt(at_h5(x, y, z) + at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z))))
+  let sw_57 = formula(x, y, z, is: sqrt(at_h4(x, y, z) + at_h5(x, y, z) + at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z))))
+  let sw_58 = formula(x, y, z, is: sqrt(at_h3(x, y, z) + at_h4(x, y, z) + at_h5(x, y, z)))
+  let sw_59 = formula(x, y, z, is: sqrt(at_h1(x, y, z) + at_h2(x, y, z) + at_h3(x, y, z) + at_h4(x, y, z)))
+  let sw_60 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_h2(x, y, z)))
+  let sw_61 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_62 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z) + at_g7(x, y, z))))
+  let sw_63 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_64 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z) + at_g5(x, y, z))))
+  let sw_65 = formula(x, y, z, is: sqrt(near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_66 = formula(x, y, z, is: sqrt(at_h3(x, y, z) + at_h4(x, y, z) + at_h5(x, y, z) + at_h6(x, y, z)))
+  let sw_67 = formula(x, y, z, is: sqrt(at_h1(x, y, z) + at_h2(x, y, z) + at_h3(x, y, z) + at_h4(x, y, z) + at_h5(x, y, z)))
+  let sw_68 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + at_h2(x, y, z) + at_h3(x, y, z) + at_h4(x, y, z)))
+  let sw_69 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_h1(x, y, z) + held_past(x, y, z) * (at_g6(x, y, z))))
+  let sw_70 = formula(x, y, z, is: sqrt(at_h1(x, y, z) + held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_71 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g3(x, y, z) + at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_72 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g3(x, y, z) + at_g4(x, y, z) + at_g6(x, y, z))))
+  let sw_73 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z))))
+  let sw_74 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_75 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g6(x, y, z))))
+  let sw_76 = formula(x, y, z, is: sqrt(at_h5(x, y, z) + at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z))))
+  let sw_77 = formula(x, y, z, is: sqrt(at_h5(x, y, z) + at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z))))
+  let sw_78 = formula(x, y, z, is: sqrt(at_h4(x, y, z) + at_h5(x, y, z) + at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z))))
+  let sw_79 = formula(x, y, z, is: sqrt(at_h1(x, y, z) + at_h2(x, y, z)))
+  let sw_80 = formula(x, y, z, is: sqrt(at_h1(x, y, z)))
+  let sw_81 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g4(x, y, z) + at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_82 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z) + at_g2(x, y, z) + at_g5(x, y, z))))
+  let sw_83 = formula(x, y, z, is: sqrt(at_h5(x, y, z) + at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z))))
+  let sw_84 = formula(x, y, z, is: sqrt(at_h2(x, y, z) + at_h3(x, y, z) + at_h4(x, y, z) + at_h5(x, y, z)))
+  let sw_85 = formula(x, y, z, is: sqrt(at_h1(x, y, z) + at_h2(x, y, z) + at_h3(x, y, z)))
+  let sw_86 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g3(x, y, z) + at_g4(x, y, z) + at_g6(x, y, z))))
+  let sw_87 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g1(x, y, z) + at_g2(x, y, z) + at_g3(x, y, z))))
+  let sw_88 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z) + at_g2(x, y, z))))
+  let sw_89 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g1(x, y, z))))
+  let sw_90 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z) + at_g6(x, y, z))))
+  let sw_91 = formula(x, y, z, is: sqrt(at_h6(x, y, z) + near_past(x, y, z) * (at_h7(x, y, z) + at_h8(x, y, z) + at_h9(x, y, z) + at_h10(x, y, z) + at_h11(x, y, z) + at_h12(x, y, z) + at_h13(x, y, z))))
+  let sw_92 = formula(x, y, z, is: sqrt(at_h2(x, y, z) + at_h3(x, y, z) + at_h4(x, y, z)))
+  let sw_93 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g4(x, y, z) + at_g6(x, y, z))))
+  let sw_94 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g3(x, y, z))))
+  let sw_95 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g2(x, y, z) + at_g3(x, y, z))))
+  let sw_96 = formula(x, y, z, is: sqrt(held_past(x, y, z) * (at_g0(x, y, z))))
+  let sw_97 = formula(x, y, z, is: sqrt(at_h4(x, y, z) + at_h5(x, y, z) + at_h6(x, y, z)))
+  let sw_98 = formula(x, y, z, is: sqrt(at_h3(x, y, z) + at_h4(x, y, z)))
+  let sw_99 = formula(x, y, z, is: sqrt(at_h2(x, y, z) + at_h3(x, y, z)))
+  let sw_100 = formula(x, y, z, is: sqrt(at_h2(x, y, z)))
+  let sw_101 = formula(x, y, z, is: sqrt(at_h4(x, y, z)))
+  let sw_102 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_k1(x, y, z) + at_k2(x, y, z) + at_k3(x, y, z)))
+  let sw_103 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + at_k1(x, y, z) + at_k2(x, y, z) + at_k3(x, y, z) + 0.25 * held_past(x, y, z) * (at_g7(x, y, z))))
+  let sw_104 = formula(x, y, z, is: sqrt(at_h0(x, y, z) + 0.25 * held_past(x, y, z) * (at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_105 = formula(x, y, z, is: sqrt(0.25 * held_past(x, y, z) * (at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_106 = formula(x, y, z, is: sqrt(0.25 * held_past(x, y, z) * (at_g4(x, y, z) + at_g5(x, y, z) + at_g7(x, y, z))))
+  let sw_107 = formula(x, y, z, is: sqrt(0.25 * held_past(x, y, z) * (at_g4(x, y, z) + at_g7(x, y, z))))
+  let sw_108 = formula(x, y, z, is: sqrt(0.25 * held_past(x, y, z) * (at_g4(x, y, z))))
+  let sw_109 = formula(x, y, z, is: sqrt(0.25 * held_past(x, y, z) * (at_g5(x, y, z) + at_g6(x, y, z))))
+  let sw_110 = formula(x, y, z, is: sqrt(0.25 * held_past(x, y, z) * (at_g6(x, y, z))))
+  let outer_0 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_0(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_0(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_1(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_2(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_3(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_4(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_5(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_6(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_7(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_8(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_9(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_10(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_10(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_9(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_9(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_11(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_12(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_13(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_14(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_15(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_0(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_1 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_15(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_15(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_16(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_17(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_18(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_19(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_5(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_6(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_20(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_21(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_22(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_23(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_23(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_9(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_9(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_24(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_25(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_26(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_27(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_28(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_29(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_30(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_31(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_32(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_2 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_31(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_33(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_34(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_17(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_18(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_35(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_35(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_36(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_20(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_21(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_37(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_23(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_23(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_38(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_9(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_39(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_40(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_41(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_42(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_43(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_44(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_45(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_46(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_47(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_48(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_31(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_3 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_31(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_33(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_49(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_18(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_18(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_35(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_35(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_50(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_20(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_21(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_51(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_52(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_23(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_38(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_9(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o + sw_24(0.33024 * w + n3[0] * ref, -0.42768 * h + n3[1] * ref, z)), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_39(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_40(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_53(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_54(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_55(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_56(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_57(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_58(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_59(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_47(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_48(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_4 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_60(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_30(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_61(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_18(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_18(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_62(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_35(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_63(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_20(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_64(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_51(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_52(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_38(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_38(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_9(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o + sw_24(0.33024 * w + n3[0] * ref, -0.42768 * h + n3[1] * ref, z)), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_25(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_40(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_53(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_65(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_55(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_56(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_57(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_66(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_67(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_68(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_47(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_5 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_60(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_69(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_70(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_10(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_18(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_62(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_71(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_72(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_20(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_73(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_51(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_74(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_38(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_38(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_75(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o + sw_24(0.33024 * w + n3[0] * ref, -0.42768 * h + n3[1] * ref, z)), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_25(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_40(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_53(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_65(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_76(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_77(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_78(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_66(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_67(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_59(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_47(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_6 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_79(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_80(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_75(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_9(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_81(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_71(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_71(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_72(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_20(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_73(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_82(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_74(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_38(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_38(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o + sw_24(0.33024 * w + n3[0] * ref, -0.42768 * h + n3[1] * ref, z)), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_39(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_40(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_53(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_65(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_76(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_83(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_78(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_66(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_84(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_59(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_85(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_7 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_79(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_80(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_75(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_75(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_81(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_81(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_86(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_72(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_87(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_73(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_88(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_89(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_90(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o + sw_24(0.33024 * w + n3[0] * ref, -0.42768 * h + n3[1] * ref, z)), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_39(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_25(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_41(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_65(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_91(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_77(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_57(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_66(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_92(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_59(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_85(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_8 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_75(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_75(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_75(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_93(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_93(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_94(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o + sw_95(-0.49808 * w + n23[0] * ref, -0.0663 * h + n23[1] * ref, z)), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o + sw_88(-0.48251 * w + n24[0] * ref, -0.18654 * h + n24[1] * ref, z)), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_89(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_96(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_96(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o + sw_24(0.33024 * w + n3[0] * ref, -0.42768 * h + n3[1] * ref, z)), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_24(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_39(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_40(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_53(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_91(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o + sw_56(0.48251 * w + n9[0] * ref, 0.18654 * h + n9[1] * ref, z)), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o + sw_97(0.45042 * w + n10[0] * ref, 0.2875 * h + n10[1] * ref, z)), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_58(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_98(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_99(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_100(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_9 = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_75(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_75(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_75(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_75(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_96(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_96(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o + sw_24(0.4002 * w + n4[0] * ref, -0.36777 * h + n4[1] * ref, z)), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o + sw_24(0.45042 * w + n5[0] * ref, -0.2875 * h + n5[1] * ref, z)), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o + sw_39(0.48251 * w + n6[0] * ref, -0.18654 * h + n6[1] * ref, z)), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o + sw_25(0.49808 * w + n7[0] * ref, -0.0663 * h + n7[1] * ref, z)), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o + sw_11(0.49808 * w + n8[0] * ref, 0.0663 * h + n8[1] * ref, z)), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o + sw_101(0.4002 * w + n11[0] * ref, 0.36777 * h + n11[1] * ref, z)), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o)]))
+  let outer_p = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_0(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_102(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_103(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o + sw_104(-0.33024 * w + n18[0] * ref, 0.42768 * h + n18[1] * ref, z)), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o + sw_105(-0.4002 * w + n19[0] * ref, 0.36777 * h + n19[1] * ref, z)), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o + sw_106(-0.45042 * w + n20[0] * ref, 0.2875 * h + n20[1] * ref, z)), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o + sw_107(-0.48251 * w + n21[0] * ref, 0.18654 * h + n21[1] * ref, z)), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o + sw_108(-0.49808 * w + n22[0] * ref, 0.0663 * h + n22[1] * ref, z)), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o + sw_109(-0.45042 * w + n25[0] * ref, -0.2875 * h + n25[1] * ref, z)), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o + sw_109(-0.4002 * w + n26[0] * ref, -0.36777 * h + n26[1] * ref, z)), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o + sw_109(-0.33024 * w + n27[0] * ref, -0.42768 * h + n27[1] * ref, z)), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o + sw_109(-0.23956 * w + n28[0] * ref, -0.46862 * h + n28[1] * ref, z)), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o + sw_110(-0.12866 * w + n29[0] * ref, -0.49228 * h + n29[1] * ref, z)), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o + sw_14(0.33024 * w + n12[0] * ref, 0.42768 * h + n12[1] * ref, z)), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_102(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_0(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let outer_r = formula(w, h, o, z, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o + sw_102(0 * w + n15[0] * ref, 0.5 * h + n15[1] * ref, z)), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o + sw_102(-0.12866 * w + n16[0] * ref, 0.49228 * h + n16[1] * ref, z)), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o + sw_102(-0.23956 * w + n17[0] * ref, 0.46862 * h + n17[1] * ref, z)), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o + sw_102(0.23956 * w + n13[0] * ref, 0.46862 * h + n13[1] * ref, z)), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o + sw_102(0.12866 * w + n14[0] * ref, 0.49228 * h + n14[1] * ref, z))]))
+  let inner_of = formula(w, h, o, is: spline([at(0 * w, 0.5 * h, n15[0], n15[1], o), at(-0.12866 * w, 0.49228 * h, n16[0], n16[1], o), at(-0.23956 * w, 0.46862 * h, n17[0], n17[1], o), at(-0.33024 * w, 0.42768 * h, n18[0], n18[1], o), at(-0.4002 * w, 0.36777 * h, n19[0], n19[1], o), at(-0.45042 * w, 0.2875 * h, n20[0], n20[1], o), at(-0.48251 * w, 0.18654 * h, n21[0], n21[1], o), at(-0.49808 * w, 0.0663 * h, n22[0], n22[1], o), at(-0.49808 * w, -0.0663 * h, n23[0], n23[1], o), at(-0.48251 * w, -0.18654 * h, n24[0], n24[1], o), at(-0.45042 * w, -0.2875 * h, n25[0], n25[1], o), at(-0.4002 * w, -0.36777 * h, n26[0], n26[1], o), at(-0.33024 * w, -0.42768 * h, n27[0], n27[1], o), at(-0.23956 * w, -0.46862 * h, n28[0], n28[1], o), at(-0.12866 * w, -0.49228 * h, n29[0], n29[1], o), at(0 * w, -0.5 * h, n0[0], n0[1], o), at(0.12866 * w, -0.49228 * h, n1[0], n1[1], o), at(0.23956 * w, -0.46862 * h, n2[0], n2[1], o), at(0.33024 * w, -0.42768 * h, n3[0], n3[1], o), at(0.4002 * w, -0.36777 * h, n4[0], n4[1], o), at(0.45042 * w, -0.2875 * h, n5[0], n5[1], o), at(0.48251 * w, -0.18654 * h, n6[0], n6[1], o), at(0.49808 * w, -0.0663 * h, n7[0], n7[1], o), at(0.49808 * w, 0.0663 * h, n8[0], n8[1], o), at(0.48251 * w, 0.18654 * h, n9[0], n9[1], o), at(0.45042 * w, 0.2875 * h, n10[0], n10[1], o), at(0.4002 * w, 0.36777 * h, n11[0], n11[1], o), at(0.33024 * w, 0.42768 * h, n12[0], n12[1], o), at(0.23956 * w, 0.46862 * h, n13[0], n13[1], o), at(0.12866 * w, 0.49228 * h, n14[0], n14[1], o)]))
+  let inner = formula(z, is: inner_of(sign_x * size_w(z), size_h(z), liner + flare(z)))
+  let z0 = -hw + (front + 0.5 + hw) * 0 / 9
+  sketch s_0 on xy(z0) { o = outer_0(sign_x * size_w(z0), size_h(z0), liner + wall + 0.04 + flare(z0), z0) }
+  let z1 = -hw + (front + 0.5 + hw) * 1 / 9
+  sketch s_1 on xy(z1) { o = outer_1(sign_x * size_w(z1), size_h(z1), liner + wall + 0.04 + flare(z1), z1) }
+  let z2 = -hw + (front + 0.5 + hw) * 2 / 9
+  sketch s_2 on xy(z2) { o = outer_2(sign_x * size_w(z2), size_h(z2), liner + wall + 0.04 + flare(z2), z2) }
+  let z3 = -hw + (front + 0.5 + hw) * 3 / 9
+  sketch s_3 on xy(z3) { o = outer_3(sign_x * size_w(z3), size_h(z3), liner + wall + 0.04 + flare(z3), z3) }
+  let z4 = -hw + (front + 0.5 + hw) * 4 / 9
+  sketch s_4 on xy(z4) { o = outer_4(sign_x * size_w(z4), size_h(z4), liner + wall + 0.04 + flare(z4), z4) }
+  let z5 = -hw + (front + 0.5 + hw) * 5 / 9
+  sketch s_5 on xy(z5) { o = outer_5(sign_x * size_w(z5), size_h(z5), liner + wall + 0.04 + flare(z5), z5) }
+  let z6 = -hw + (front + 0.5 + hw) * 6 / 9
+  sketch s_6 on xy(z6) { o = outer_6(sign_x * size_w(z6), size_h(z6), liner + wall + 0.04 + flare(z6), z6) }
+  let z7 = -hw + (front + 0.5 + hw) * 7 / 9
+  sketch s_7 on xy(z7) { o = outer_7(sign_x * size_w(z7), size_h(z7), liner + wall + 0.04 + flare(z7), z7) }
+  let z8 = -hw + (front + 0.5 + hw) * 8 / 9
+  sketch s_8 on xy(z8) { o = outer_8(sign_x * size_w(z8), size_h(z8), liner + wall + 0.04 + flare(z8), z8) }
+  let z9 = -hw + (front + 0.5 + hw) * 9 / 9
+  sketch s_9 on xy(z9) { o = outer_9(sign_x * size_w(z9), size_h(z9), liner + wall + 0.04 + flare(z9), z9) }
+  // behind the ring's middle part only the housing's swelling goes on, straight back to the slanted edge; the bead's swelling ends there
+  let zr0 = -hw - 2.2
+  let zr1 = -hw - 4.4
+  let zr3 = -rear_back - abs(rear_side) - 3.6
+  let zr2 = zr1 + (zr3 - zr1) * 0.45
+  sketch r_0 on xy(zr0) { o = outer_p(sign_x * size_w(zr0), size_h(zr0), liner + wall + 0.04 + flare(zr0), zr0) }
+  sketch r_1 on xy(zr1) { o = outer_r(sign_x * size_w(zr1), size_h(zr1), liner + wall + 0.04 + flare(zr1), max(zr1, za - 3.6)) }
+  sketch r_2 on xy(zr2) { o = outer_r(sign_x * size_w(zr2), size_h(zr2), liner + wall + 0.04 + flare(zr2), za - 3.6) }
+  sketch r_3 on xy(zr3) { o = outer_r(sign_x * size_w(zr3), size_h(zr3), liner + wall + 0.04 + flare(zr3), za - 3.6) }
+  body = loft([r_3, r_2, r_1, r_0, s_0, s_1, s_2, s_3, s_4, s_5, s_6, s_7, s_8, s_9])
+  sketch inner_0 on xy(zr3 - 0.5) { bore = inner(zr3 - 0.5) }
+  sketch inner_1 on xy(-rear_back / 2) { bore = inner(-rear_back / 2) }
+  sketch inner_2 on xy(0) { bore = inner(0) }
+  sketch inner_3 on xy(front / 2) { bore = inner(front / 2) }
+  sketch inner_4 on xy(front + 1) { bore = inner(front + 1) }
+  finger_bore = cut(loft: [inner_0, inner_1, inner_2, inner_3, inner_4])
+
+  // why: as the middle joint closes, this ring and the middle segment's band swing together on the palm side. Each keeps to its own side of a wedge from the joint's axis, half the bend plus 2.5 degrees, so they can't meet before max_bend; what is left on the palm is a narrow strap that only keeps the ring on
+  let wedge = tan(half + 2.5 deg)
+  // the cut starts where that wedge meets the fingertip edge, then slopes down to a 4.4 mm strap at the middle of the palm side, which also leaves room for the band's hook sensor
+  let strap_y = -size_h(0) / 2 - liner - wall / 2
+  let strap_z = min(-hw + 4.4, to_joint - (joint_up - strap_y) * wedge)
+  // no steeper than 2 in 1, or it would run off the strap's flared edge
+  let start_y = max(joint_up - (to_joint - front) / wedge, strap_y + (front - strap_z) / 2)
+  let slope = (front - strap_z) / (start_y - strap_y)
+  // the whole front edge is one line, seen from the side: straight across the back, then one smooth curve down that slope and onto the palm strap, so there is no corner in it
+  let bend = atan(slope)
+  let turn_l = max(2.4, min(4, 5 - 1.35 * slope)) * tan(bend / 2)
+  sketch front_plan on yz { w = path([40, front], line([start_y + turn_l, front]), spline([[(start_y + strap_y) / 2, (front + strap_z) / 2], [strap_y - turn_l, strap_z]], smooth: both), line([strap_y - 12, strap_z]), line([strap_y - 12, front + 10]), line([40, front + 10])) }
+  front_edge = cut(front_plan, both: true)
+  // the wrist-side edge: one flat slant, from the palm strap to the long back
+  let tilt_y = (rear_back - hw - rear_palm) / (size_h(0) + 2 * liner + 2 * wall)
+  let tilt_x = rear_side / (size_w(0) / 2 + liner + wall)
+  let tilt_l = sqrt(1 + tilt_x * tilt_x + tilt_y * tilt_y)
+  let up_n = [tilt_x / tilt_l, tilt_y / tilt_l, 1 / tilt_l]
+  let up_x = [1 / sqrt(1 + tilt_x * tilt_x), 0, -tilt_x / sqrt(1 + tilt_x * tilt_x)]
+  // z of these two planes runs along the slant, sideways through the finger; x climbs the slant from palm to back
+  let up_t = [up_n[1] * up_x[2] - up_n[2] * up_x[1], up_n[2] * up_x[0] - up_n[0] * up_x[2], up_n[0] * up_x[1] - up_n[1] * up_x[0]]
+  frame web = place(origin: [0, 0, -(rear_back + hw + rear_palm) / 2], z: [-web_side * up_x[0], -web_side * up_x[1], -web_side * up_x[2]], x: up_t)
+  frame plain = place(origin: [0, 0, -(rear_back + hw + rear_palm) / 2], z: [web_side * up_x[0], web_side * up_x[1], web_side * up_x[2]], x: up_t)
+  // on the web's side the slant rises into the hollow and falls back in one smooth curve; the other side is flat
+  sketch web_plan on web { w = path([-40, 0], line([web_mid - web_palm, 0]), spline([[web_mid - web_palm / 2, -web_side * web_high / 2], [web_mid, -web_side * web_high], [web_mid + web_back / 2, -web_side * web_high / 2], [web_mid + web_back, 0]], smooth: both), line([40, 0]), line([40, web_side * 30]), line([-40, web_side * 30])) }
+  web_edge = cut(web_plan, depth: 40)
+  sketch plain_plan on plain { w = rect(80, 30, center: [0, -web_side * 15]) }
+  rear_edge = cut(plain_plan, depth: 40)
+  // every rim the skin, a sleeve or the next finger can touch is rounded
+  front_rim_in = fillet(edges(front_edge, finger_bore), 0.46)
+  front_rim_out = fillet(edges(front_edge, body.sides), 0.36)
+  wrist_rim_in = fillet(edges(rear_edge, finger_bore) + edges(web_edge, finger_bore), 0.4)
+  wrist_rim_out = fillet(edges(rear_edge, body.sides) + edges(web_edge, body.sides), 0.3)
+
+  frame socket = place(origin: [0, socket_y, zr3], z: [0, 0, -1], x: [1, 0, 0])
+  housing_socket = hole(socket, at: [0, 0], d: 3.25, depth: za - zr3)
+  // why: the housing is glued in. This groove, cut only on the side away from the finger where the plastic is thick, fills with glue and keys the housing in
+  sketch glue_1 on xy(za - 2.6) { c = circle(d: 3.15, center: [0, socket_y]) }
+  sketch glue_2 on xy(za - 1.95) { c = circle(d: 3.8, center: [0, socket_y + 0.275]) }
+  sketch glue_3 on xy(za - 1.3) { c = circle(d: 3.15, center: [0, socket_y]) }
+  glue_groove = cut(loft: [glue_1, glue_2, glue_3])
+  // the floor is a 45 degree cone: it centres the housing's end, and prints with nothing under it
+  sketch cone_1 on xy(za - 0.02) { c = circle(d: 3.25, center: [0, socket_y]) }
+  sketch cone_2 on xy(za + 0.655) { c = circle(d: 1.9, center: [0, socket_y]) }
+  socket_cone = cut(loft: [cone_1, cone_2])
+
+  // the line's way through, lined with 1.6 mm PTFE tube all the way: straight out of the socket floor into the tunnel
+  let low = formula(p, d, is: [p[0], p[1], p[2] + d])
+  let v0 = low(on_way(1, 0, 0, 0, 0, 0, 0), -0.4)
+  let v1 = on_way(0.60471, 0.31729, 0.06937, 0.00809, 0.00053, 0.00002, 0)
+  let v2 = on_way(0.34921, 0.40158, 0.19241, 0.04917, 0.00707, 0.00054, 0.00002)
+  let v3 = on_way(0.19081, 0.36401, 0.28935, 0.12267, 0.02925, 0.00372, 0.0002)
+  let v4 = on_way(0.09742, 0.27719, 0.32861, 0.20777, 0.07389, 0.01402, 0.00111)
+  let v5 = on_way(0.04569, 0.18436, 0.30995, 0.27791, 0.14016, 0.0377, 0.00423)
+  let v6 = on_way(0.01921, 0.10745, 0.25045, 0.31135, 0.21772, 0.0812, 0.01262)
+  let v7 = on_way(0.00697, 0.05388, 0.17347, 0.29789, 0.28774, 0.14823, 0.03182)
+  let v8 = on_way(0.00206, 0.02228, 0.10046, 0.24162, 0.32686, 0.23583, 0.0709)
+  let v9 = on_way(0.00044, 0.00699, 0.04576, 0.15985, 0.31409, 0.32915, 0.14372)
+  let v10 = on_way(0.00006, 0.00139, 0.01427, 0.07811, 0.24057, 0.39516, 0.27044)
+  let v11 = on_way(0, 0.00011, 0.00208, 0.02128, 0.12234, 0.37507, 0.47911)
+  let v12 = on_way(0, 0, 0.00002, 0.00077, 0.01593, 0.17573, 0.80754)
+  thumb_liner = cut(along: spline([v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12]), d: 1.9)
+  // a second, thinner bore along its upper side makes the roof a narrow arch, so it prints without support in the tunnel. It stops 2.5 mm short of the mouth, where the line presses, so the liner lies on a full round there
+  // the ring stands on its slanted edge to print, so "up" is square to that slant
+  let roof = formula(p, is: [p[0] + 0.575 * up_n[0], p[1] + 0.575 * up_n[1], p[2] + 0.575 * up_n[2]])
+  thumb_roof = cut(along: spline([roof(v0), roof(v1), roof(v2), roof(v3), roof(v4), roof(v5), roof(v6), roof(v7), roof(v8), roof(v9), roof(v10)]), d: 1.05)
+  let ank = sqrt(ndx(ak(0), az(0)) * ndx(ak(0), az(0)) + ndy(ak(0), az(0)) * ndy(ak(0), az(0)))
+  let anx = -sign_x * ndy(ak(0), az(0)) / ank
+  let any = -ndx(ak(0), az(0)) / ank
+  frame little_mouth = place(origin: am, z: ag, x: [anx, any, 0])
+
+  // why: the line swings toward the palm here as the middle joint bends, so it must never run over bare TPU: each mouth has a counterbore that seats the PTFE liner's end, flared in one bend of about 3.3 mm radius, so the line lies on it in a bend of about 3.9 mm and turns on PTFE only
+  // z of each mouth's frame looks out along the line, x away from the skin
+  let nl = sqrt(ndx(mouth_k, zb) * ndx(mouth_k, zb) + ndy(mouth_k, zb) * ndy(mouth_k, zb))
+  let nx = sign_x * ndy(mouth_k, zb) / nl
+  let ny = -ndx(mouth_k, zb) / nl
+  frame thumb_mouth = place(origin: [ex, ey, ez], z: [fx, fy, fz], x: [nx, ny, 0])
+  // the mouth opens like a trumpet, first round for the flared end of the liner, then along the way the line swings, and wide open on the outside, so the line turns on the liner only and never touches plastic
+  let tm_a = on_way(0, 0.00007, 0.00147, 0.01575, 0.09845, 0.34564, 0.53857)
+  frame thumb_in_1 = place(origin: tm_a, z: [fx, fy, fz], x: [nx, ny, 0])
+  sketch thumb_flare_1 on thumb_in_1 { o = circle(d: 1.75) }
+  let tm_b = on_way(0, 0, 0.0001, 0.00207, 0.02614, 0.21, 0.76269)
+  frame thumb_in_2 = place(origin: tm_b, z: [fx, fy, fz], x: [nx, ny, 0])
+  sketch thumb_flare_2 on thumb_in_2 { o = circle(d: 1.9 + (flare_d - 1.9) * 0.25) }
+  frame thumb_out_3 = place(origin: [ex + fx * 0, ey + fy * 0, ez + fz * 0], z: [fx, fy, fz], x: [nx, ny, 0])
+  sketch thumb_open_3 on thumb_out_3 { o = circle(d: flare_d, center: [0.25, 0]) }
+  frame thumb_out_4 = place(origin: [ex + fx * 0.8, ey + fy * 0.8, ez + fz * 0.8], z: [fx, fy, fz], x: [nx, ny, 0])
+  sketch thumb_open_4 on thumb_out_4 { o = ellipse(flare_d + 2.4, flare_d + 2, center: [1.5, 0]) }
+  frame thumb_out_5 = place(origin: [ex + fx * 3, ey + fy * 3, ez + fz * 3], z: [fx, fy, fz], x: [nx, ny, 0])
+  sketch thumb_open_5 on thumb_out_5 { o = ellipse(flare_d + 7.6, flare_d + 8, center: [4.6, 0]) }
+  frame thumb_out_6 = place(origin: [ex + fx * 7, ey + fy * 7, ez + fz * 7], z: [fx, fy, fz], x: [nx, ny, 0])
+  sketch thumb_open_6 on thumb_out_6 { o = ellipse(flare_d + 13, flare_d + 12, center: [6.9, 0]) }
+  thumb_open = cut(loft: [thumb_flare_1, thumb_flare_2, thumb_open_3, thumb_open_4, thumb_open_5, thumb_open_6])
+
+  // this mouth opens like a trumpet too, so the line never bends over an edge
+  frame held_out_1 = place(origin: [am[0] - ag[0] * 0.6, am[1] - ag[1] * 0.6, am[2] - ag[2] * 0.6], z: ag, x: [anx, any, 0])
+  sketch held_open_1 on held_out_1 { o = circle(d: line_way) }
+  frame held_out_2 = place(origin: [am[0] - ag[0] * 0.3, am[1] - ag[1] * 0.3, am[2] - ag[2] * 0.3], z: ag, x: [anx, any, 0])
+  sketch held_open_2 on held_out_2 { o = circle(d: line_way + (anchor_flare - line_way) * 0.42) }
+  frame held_out_3 = place(origin: [am[0] + ag[0] * 0, am[1] + ag[1] * 0, am[2] + ag[2] * 0], z: ag, x: [anx, any, 0])
+  sketch held_open_3 on held_out_3 { o = circle(d: anchor_flare, center: [0.3, 0]) }
+  frame held_out_4 = place(origin: [am[0] + ag[0] * 0.8, am[1] + ag[1] * 0.8, am[2] + ag[2] * 0.8], z: ag, x: [anx, any, 0])
+  sketch held_open_4 on held_out_4 { o = ellipse(anchor_flare + 2.4, anchor_flare + 1.4, center: [1.5, 0]) }
+  frame held_out_5 = place(origin: [am[0] + ag[0] * 3, am[1] + ag[1] * 3, am[2] + ag[2] * 3], z: ag, x: [anx, any, 0])
+  sketch held_open_5 on held_out_5 { o = ellipse(anchor_flare + 7.6, anchor_flare + 4.6, center: [4.1, 0]) }
+  frame held_mid_1 = place(origin: [am[0] + ag[0] * 0.38, am[1] + ag[1] * 0.38, am[2] + ag[2] * 0.38], z: ag, x: [anx, any, 0])
+  sketch held_flare_1 on held_mid_1 { o = ellipse(anchor_flare + 0.95, anchor_flare + 0.6, center: [0.8, 0]) }
+  frame held_mid_2 = place(origin: [am[0] + ag[0] * 1.8, am[1] + ag[1] * 1.8, am[2] + ag[2] * 1.8], z: ag, x: [anx, any, 0])
+  sketch held_flare_2 on held_mid_2 { o = ellipse(anchor_flare + 4.9, anchor_flare + 3, center: [2.75, 0]) }
+  held_open = cut(loft: [held_open_1, held_open_2, held_open_3, held_flare_1, held_open_4, held_flare_2, held_open_5])
+  // the line's way: one smooth bore from the mouth, then a wider one from the bead's seat straight on and out on the back
+  let across = formula(a, b, is: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
+  let after = toward(on_held(0.8), on_held(0.77))
+  let lift = toward(on_held(0.8), apt(0.8, 0))
+  let past = formula(d, h, is: [on_held(0.8)[0] + d * after[0] + h * lift[0], on_held(0.8)[1] + d * after[1] + h * lift[1], on_held(0.8)[2] + d * after[2]])
+  line_bore = cut(along: spline([on_held(0), on_held(0.1), on_held(0.2), on_held(0.3), on_held(0.4), on_held(0.5), on_held(0.6), on_held(0.68), on_held(0.72 + 0.08 * (1 - up))]), d: line_way)
+  let seat_t = 0.77 - 0.07 * up
+  let second = past(1.1 * (1 - up), 0)
+  bead_bore = cut(along: spline([on_held(seat_t), second, past(2.4, 0.25 * up), past(4.6, 1.1 * up), past(7, 2.4 * up)]), d: bead_d + 0.3)
+  let bead_way = toward(second, on_held(seat_t))
+  // z runs on along the line, away from the mouth
+  frame bead_seat = place(origin: on_held(seat_t), z: bead_way, x: toward(across(bead_way, lift), [0, 0, 0]))
+
+  // where the line leaves this ring, for the Try it tab
+  let ax = -am[0]
+  let ay = am[1]
+  let held_z = am[2]
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -(rear_back + hw + rear_palm) / 2], z: [-up_n[0], -up_n[1], -up_n[2]], x: up_x)
+}

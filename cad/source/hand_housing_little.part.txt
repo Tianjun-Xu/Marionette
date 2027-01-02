@@ -1,0 +1,14 @@
+partdown 2
+part "Line housing, little finger" {
+  material "PTFE-lined spring housing" (density: 0.0035 g/mm3)
+  color "#8f959e"
+  bought
+  designation "Close-wound steel spring, 0.5 mm wire, 3 mm outside, with a 1.6 x 0.8 mm PTFE tube inside; cut to length"
+  // why: it runs only over the back of the wrist and hand, with no bend tighter than about 28 mm, so the line drags little. It leaves the pack straight, then bends
+  // why: a housing slides through the pack's front hole and the guide in one piece, together with its sled. So its shape out here stays the same, and only its end inside the pack moves. That end is drawn as five pieces that slide into this one: pack_housing_in
+  // rough: drawn with the wrist straight. Its first 14 mm are drawn as a thin sleeve, only so that the five pieces inside the pack can slide into it
+  param od: length = 3 "Outside diameter"
+  housing = tube(along: spline([[-26.37, 86.42, 22.10], [-26.37, 80.44, 21.63], [-26.37, 77.45, 21.40], [-25.56, 71.09, 20.89], [-23.39, 64.72, 20.37], [-19.67, 58.35, 19.95], [-15.23, 51.93, 20.08], [-12.25, 45.51, 20.29], [-10.79, 39.09, 20.43], [-10.84, 29.99, 20.49], [-12.48, 20.92, 20.26], [-15.10, 13.24, 19.64], [-18.48, 5.83, 18.95], [-22.38, -1.42, 17.85], [-26.63, -8.58, 16.17], [-30.90, -15.62, 13.85], [-33.52, -20.07, 12.16], [-35.98, -24.49, 10.18], [-38.28, -28.90, 7.94], [-42.69, -37.59, 3.11], [-44.26, -41.82, 0.33], [-45.79, -45.93, -2.37]]), d: od, wall: (od - 1) / 2)
+  sleeve = cut(along: spline([[-26.37, 86.72, 22.13], [-26.32, 82.42, 21.79], [-26.39, 78.46, 21.48], [-26.25, 75.46, 21.24], [-25.85, 72.48, 21.00]]), d: od - 0.04)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

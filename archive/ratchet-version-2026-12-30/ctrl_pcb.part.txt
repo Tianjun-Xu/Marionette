@@ -1,0 +1,55 @@
+partdown 2
+part "Main circuit board" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1f6e43"
+  bought
+  designation "My own 4-layer circuit board, 54 x 72 mm, 1.6 mm thick, ordered from the board files; bare; its small parts are soldered on by hand"
+
+  // why: one board replaces the loose wires. Every plug, module and small part has its own place on it
+  // Axes: X across the box along the board, Y from the box's front face toward the elbow, Z up from the board's underside
+  sketch board_plan on xy { outline = polygon([[-32, 9], [21.7, 9], [21.7, 81.4], [-4.95, 81.4], [-4.95, 32.2], [0.4, 32.2], [0.4, 19], [-32, 19]], corner: 1.5) }
+  board = extrude(board_plan, 1.6)
+  holes_75 = hole(board.top, at: [[-30.2, 13.4], [-28.7, 13.4], [-27.2, 13.4], [-25.7, 13.4], [-24.2, 13.4], [-20.95, 13.4], [-19.45, 13.4], [-17.95, 13.4], [-16.45, 13.4], [-14.95, 13.4], [-11.7, 13.4], [-10.2, 13.4], [-6.95, 13.4], [-5.45, 13.4], [-2.2, 13.4], [-0.7, 13.4], [2.55, 13.4], [4.05, 13.4], [13.45, 13.4], [14.95, 13.4], [16.45, 13.4], [19.9, 10.5], [19.9, 12], [19.9, 13.5], [19.9, 15]], d: 0.75)
+  holes_80 = hole(board.top, at: [[7.75, 15.25], [9.75, 15.25], [2.11, 80.63], [2.11, 78.09], [2.11, 75.55], [2.11, 73.01], [2.11, 70.47], [2.11, 67.93], [2.11, 65.39], [2.11, 62.85], [2.11, 60.31], [2.11, 57.77], [2.11, 55.23], [2.11, 52.69], [2.11, 50.15], [2.11, 47.61], [2.11, 45.07], [2.11, 42.53], [2.11, 39.99], [2.11, 37.45], [2.11, 34.91], [2.11, 32.37], [19.89, 80.63], [19.89, 78.09], [19.89, 75.55], [19.89, 73.01], [19.89, 70.47], [19.89, 67.93], [19.89, 65.39], [19.89, 62.85], [19.89, 60.31], [19.89, 57.77], [19.89, 55.23], [19.89, 52.69], [19.89, 50.15], [19.89, 47.61], [19.89, 45.07], [19.89, 42.53], [19.89, 39.99], [19.89, 37.45], [19.89, 34.91], [19.89, 32.37]], d: 0.8)
+  holes_90 = hole(board.top, at: [[13.675, 21.2], [18.925, 21.2]], d: 1)
+  holes_100 = hole(board.top, at: [[-3.15, 34.6], [-3.15, 37.1], [-3.15, 39.6]], d: 1.0)
+  holes_110 = hole(board.top, at: [[5, 62.4], [7.5, 62.4], [10, 62.4], [5.5, 28.4], [9.5, 28.4], [4.9, 66], [13.3, 66], [4.9, 80], [13.3, 80]], d: 1.1)
+  holes_130 = hole(board.top, at: [[-3.55, 74.9], [-0.85, 74.9]], d: 1.3)
+  holes_160 = hole(board.top, at: [[15, 41.2], [15, 57.9]], d: 1.6)
+  // Two screw holes, and a round opening that lets the front lid's screw post through
+  screw_holes = hole(board.top, at: [[-30.1, 17.1], [-2.3, 78.7]], d: 2.3)
+  post_opening = hole(board.top, at: [[16.05, 28.6]], d: 5)
+
+  // Solder pads of the battery leads, balance socket, converter, protection board and buzzer
+  sketch pads_top_plan on board.top { r = repeat(circle(d: 1.7) - circle(d: 1), at: [[-3.15, 34.6], [-3.15, 37.1], [-3.15, 39.6]]) + repeat(circle(d: 1.7) - circle(d: 1.1), at: [[5, 62.4], [7.5, 62.4], [10, 62.4], [5.5, 28.4], [9.5, 28.4]]) + repeat(circle(d: 1.55) - circle(d: 1), at: [[13.675, 21.2], [18.925, 21.2]]) + repeat(circle(d: 2) - circle(d: 1.1), at: [[4.9, 66], [13.3, 66], [4.9, 80], [13.3, 80]]) + repeat(circle(d: 2.2) - circle(d: 1.3), at: [[-3.55, 74.9], [-0.85, 74.9]]) }
+  pads_top = extrude(pads_top_plan, 0.02)
+  color pads_top "#d9c46a"
+  // Test points
+  sketch test_plan on board.top { r = circle(d: 1.4, center: [11, 25]) + circle(d: 1.4, center: [11, 23]) + circle(d: 1.4, center: [11, 21]) + circle(d: 1.4, center: [11, 19]) + circle(d: 1.4, center: [20.6, 25.4]) + circle(d: 1.2, center: [-11.8, 18]) + circle(d: 1.2, center: [-10, 18]) + circle(d: 1.2, center: [-7.1, 18]) + circle(d: 1.2, center: [-5.3, 18]) + circle(d: 1.2, center: [-2.35, 18]) + circle(d: 1.2, center: [-0.55, 18]) + circle(d: 1.2, center: [12.3, 27]) + circle(d: 1.2, center: [12.3, 29]) }
+  test_points = extrude(test_plan, 0.04)
+  color test_points "#d9c46a"
+  // Printed names of the plugs
+  sketch name_plan on board.top { t = text("LITTLE", height: 1.2, at: [-25, 16.9], align: center) + text("+ RING", height: 1.2, at: [-25, 15.3], align: center) + text("MIDDLE", height: 1.2, at: [-17.95, 16.9], align: center) + text("+ INDEX", height: 1.2, at: [-17.95, 15.3], align: center) + text("M1", height: 1.2, at: [-10.95, 15.4], align: center) + text("M2", height: 1.2, at: [-6.2, 15.4], align: center) + text("M3", height: 1.2, at: [-1.45, 15.4], align: center) + text("M4", height: 1.2, at: [3.3, 15.4], align: center) + text("CUT-OFF", height: 1.1, at: [8.75, 17], align: center) + text("SERVO", height: 1.2, at: [15, 15.3], align: center) + text("LID", height: 0.8, at: [20, 16.16], align: center) + text("BATT", height: 0.8, at: [-2.2, 72], align: center) + text("+", height: 0.7, at: [-3.55, 73.1], align: center) + text("-", height: 0.7, at: [-0.85, 73.1], align: center) }
+  names = extrude(name_plan, 0.03)
+  color names "#f4f4f0"
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_little_ring = place(origin: [-27.2, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_middle_index = place(origin: [-17.95, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_m1 = place(origin: [-10.95, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_m2 = place(origin: [-6.2, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_m3 = place(origin: [-1.45, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_m4 = place(origin: [3.3, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_servo = place(origin: [14.95, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_cut = place(origin: [8.75, 9, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_lid = place(origin: [19.9, 12.75, 1.6], z: [0, 0, 1], x: [0, 1, 0])
+  // the socket's wide side faces the Pico
+  frame plug_balance = place(origin: [-3.15, 37.1, 1.6], z: [0, 0, 1], x: [0, -1, 0])
+  frame header_l = place(origin: [2.11, 56.5, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame header_r = place(origin: [19.89, 56.5, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame pico_seat = place(origin: [11, 56.5, 7.1], z: [0, 0, 1], x: [1, 0, 0])
+  frame protect_tape = place(origin: [7.5, 45.4, 1.6], z: [0, 0, 1], x: [0, 1, 0])
+  frame protect_seat = place(origin: [7.5, 45.4, 2.6], z: [0, 0, 1], x: [0, -1, 0])
+  frame buck_seat = place(origin: [9.1, 73, 1.6], z: [0, 0, 1], x: [0, 1, 0])
+  frame buzzer_seat = place(origin: [16.3, 21.2, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+}

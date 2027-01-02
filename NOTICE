@@ -1,0 +1,22 @@
+Tendon Glove
+Copyright (c) 2026 Tianjun Xu
+
+Acknowledgement: Based on Tendon Glove by Tianjun Xu.
+Keep this notice as the licenses below require.
+
+NONCOMMERCIAL USE ONLY. You may not sell this work or use it commercially
+without written permission from the author.
+
+Hardware design and documentation: licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+https://creativecommons.org/licenses/by-nc/4.0/
+
+Software (firmware/, tools/, analysis/ and the Python scripts in pcb/source/):
+licensed under the PolyForm Noncommercial License 1.0.0.
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Everything is provided AS IS, WITHOUT WARRANTY OF ANY KIND.
+
+Third-party work: the hand model is Copyright (c) 2019 Amazon, MIT License.
+This covers third-party/generic-hand/ and the arm and skin shapes made from it
+in cad/. See third-party/generic-hand/LICENSE.

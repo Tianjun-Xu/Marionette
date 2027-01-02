@@ -1,0 +1,58 @@
+{
+ "title": "Red lever, flipped",
+ "format": "2.122",
+ "target": 2,
+ "body": "pack.red_lever",
+ "dependsOn": [],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d1aor27w364513212:08xzf,0edna,15fhf,1lmzk,1qkgr,27hio,29783,2c0om,2pzgl,3g4an,46tnh,4ti5h,4tsip,4xz72,5k11z,5vkeq,5xi96,6cq2r,6tat0,81fl3,81vin,8q3yy,8qxu3,97ygz,9as0o,9f672,9kehq,9otb9,9otfi,9qwzf,ajeio,baqs5,c66rs,c7yza,ce1i5,cij16,clec1,cm05j,cqsi7,d7hxr,dgeqy,di8w9,e3k0m,eeg2m,es8ee,f75xt,fdpik,fx75y,g1q4z,ggqiw,hceex,hxqkd,i0fop,i6d2s,ikn58,irm0o,isjdk,j30l7,j6r6m,jw89f,k2ush,k7ac7,kjyym,kob5x,l23c9,lx5by,mhvi7,mkqsp,mp2p0,ms3ft,mvnko,mwncd,ozngr,p1qhs,p97x4,pvwah,q361l,q39w8,qafhf,qn8zp,qu2di,qw0c5,r4vkd,rijao,sanx6,sej95,sr33f,sznhl,t0uly,t29zv,td8sj,tdj55,tldbp,uc7za,ugtuj,uialz,urbwd,v46oo,w83xa,wfrkd,wngg8,wpxgy,x5l4q,xaw0s,xol4n,xt0fr,xw9zj,ylh87,ymoyy,ynp2t,yt1fg,ytgjf,ze2z4,zk56r,zq446,ztf3p",
+  "ranOn": "d1aor27w364513212z 2395345308 588439955 [0.078,0.884,-0.461] 3129898099 13"
+ },
+ "partBox": [
+  [-9.1,-5.5,-2.2],
+  [35,5.4,2.8]
+ ],
+ "partUp": [0.078,0.884,-0.461],
+ "down": [0,0,0],
+ "seconds": 10,
+ "clamps": [
+  {
+   "name": "Screw",
+   "faces": [
+    "screw_bite hole [0,1,0] from [-0.85,2.1,-0.85] to [0.85,5.4,0.85] 0t7z-lpm3-314-@et2u",
+    "screw_hole hole [0,1,0] from [-1.1,-5.5,-1.1] to [1.1,-2.1,1.1] 0t7z-lpm3-314-@83c6"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Fingertip",
+   "faces": [
+    "body flat [0,0,-1] from [32.15,-5,-0.6] to [34.2,4.9,-0.6] 0t7z-ndzl-100-soj8-nyyy-@gwpz"
+   ],
+   "spot": [33,0.34,-0.6],
+   "newtons": [0,0,13],
+   "supports": false
+  },
+  {
+   "name": "Front end on the lid, upper",
+   "faces": [
+    "body flat [0,0,-1] from [-8.5,-5,-2.2] to [23.41,4.9,-2.2] 0t7z-kx01-79-soj8-qud8-@m3s1"
+   ],
+   "spot": [-7.6,4.01,-2.2],
+   "newtons": [0,0,23.5],
+   "supports": false
+  },
+  {
+   "name": "Front end on the lid, lower",
+   "faces": [
+    "body flat [0,0,-1] from [-8.5,-5,-2.2] to [23.41,4.9,-2.2] 0t7z-kx01-79-soj8-qud8-@m3s1"
+   ],
+   "spot": [-7.6,-3.67,-2.2],
+   "newtons": [0,0,23.5],
+   "supports": false
+  }
+ ]
+}

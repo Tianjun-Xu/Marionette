@@ -1,0 +1,21 @@
+Tendon Glove: hardware design and documentation
+Copyright (c) 2026 Tianjun Xu
+
+This work is licensed under the Creative Commons Attribution-NonCommercial
+4.0 International License (CC BY-NC 4.0).
+
+Full license terms:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+This license covers everything in this repository except:
+
+- Software, meaning firmware/, tools/, analysis/ and the Python scripts in
+  pcb/source/. It has its own license. See the LICENSE file in each folder.
+- The hand model by Amazon. See third-party/README.md.
+
+Summary (this does not replace the license terms):
+
+- You may copy, share and adapt this work for noncommercial purposes.
+- You must credit Tianjun Xu, link to the license and say what you changed.
+- You may not use this work for commercial purposes, such as selling it.
+- This work is provided as is, without warranties.

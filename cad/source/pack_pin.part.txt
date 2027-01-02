@@ -1,0 +1,15 @@
+partdown 2
+part "Hardened steel pin" {
+  material "52100 steel" (density: 0.00781 g/mm3)
+  color "#cfd4dc"
+  bought
+  // why: bought cut to length and hardened, so no metal needs cutting. The spool's front pin is 2.5 mm thick: a 2 mm one would bend so much that it presses twice as hard on the mouth of its hole in the sled
+  designation "ISO 8734 {d} x {length} hardened dowel pin"
+  param length: length = 12 "Length"
+  param d: length = 2 in 2..2.5 "Diameter"
+
+  sketch pin_plan on xy { pin = circle(d: d) }
+  pin = extrude(pin_plan, length)
+  ends = chamfer(edges(pin.start) + edges(pin.end), 0.2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

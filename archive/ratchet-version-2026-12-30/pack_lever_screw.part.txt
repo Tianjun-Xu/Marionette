@@ -1,0 +1,19 @@
+partdown 2
+part "Red lever's screw" {
+  material "304 stainless" (density: 0.0079 g/mm3)
+  color "#c9ced6"
+  bought
+  designation "M2 x 10 pan head self-tapping screw for plastic"
+  // Axes as the red lever: it lies across, its head on the side away from the lid's top
+  sketch shank_plan on xz(5.3) { shank = circle(d: 1.65) }
+  shank = extrude(shank_plan, 10, down: true)
+  sketch head_plan on xz(5.3) { head = circle(d: 3.8) }
+  head = extrude(head_plan, 1.3)
+  head_round = fillet(edges(head.end), 0.4)
+  // Cross recess for a PH1 driver
+  sketch cross_plan on head.end { c = rect(2, 0.5) + rect(0.5, 2) }
+  cross = cut(cross_plan, depth: 0.8)
+  // the way the screw moves
+  frame slide = place(origin: [0, 0, 0], z: [0, -0.209723, 0.977761], x: [1, 0, 0])
+  frame turn = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

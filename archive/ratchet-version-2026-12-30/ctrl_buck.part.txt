@@ -1,0 +1,35 @@
+partdown 2
+part "Mini-360 step-down converter" {
+  material "FR4" (density: 0.00185 g/mm3)
+  mass 1.5 g
+  color "#1f5fa8"
+  bought
+  designation "Mini-360 step-down converter (MP2307), 17 x 11 mm, set to 4.8 V before anything is connected to it"
+
+  // rough: 17 x 11 x 3.8 mm is the listings' size; the places of the four pads and the parts are read from photos. Its two plus pads must lie on one long side: check yours. If they are on the other side, mount it face down on the same four pins
+  // Axes: X along the module from IN to OUT, Y toward its minus side, Z up. It stands 0.8 mm off the main board on four short pins
+  sketch board_plan on xy(0.8) { outline = rect(17, 11, corner: 0.5) }
+  board = extrude(board_plan, 1)
+  sketch pin_plan on xy(2.1) { p = repeat(circle(d: 0.8), at: [[-7, -4.2], [-7, 4.2], [7, -4.2], [7, 4.2]]) }
+  pins = extrude(pin_plan, 4.5, down: true)
+  color pins "#d4b45a"
+  sketch coil_plan on board.top { coil = rect(5.2, 5.2, center: [2.4, 1.6], corner: 1) }
+  coil = extrude(coil_plan, 2.6)
+  color coil "#3a3d42"
+  sketch chip_plan on board.top { c = rect(4.9, 3.9, center: [-3.2, 0.8]) }
+  chip = extrude(chip_plan, 1.5)
+  color chip "#1c1c1c"
+  sketch legs_plan on board.top { l = repeat(rect(0.42, 6), at: row(from: [-5.105, 0.8], to: [-1.295, 0.8], count: 4)) }
+  legs = extrude(legs_plan, 0.4)
+  color legs "#c9ced6"
+  sketch pot_plan on board.top { p = rect(3, 3, center: [2.6, -3.4], corner: 0.3) }
+  trimmer = extrude(pot_plan, 1.4)
+  color trimmer "#c3c7cc"
+  sketch screw_plan on trimmer.end { s = circle(d: 2, center: [2.6, -3.4]) }
+  trimmer_screw = extrude(screw_plan, 0.3)
+  color trimmer_screw "#d4b45a"
+  sketch caps_plan on board.top { r = rect(1.6, 3.2, center: [6.8, 0]) + rect(3.2, 1.6, center: [-2.6, -3.8]) }
+  caps = extrude(caps_plan, 1.4)
+  color caps "#a9743f"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

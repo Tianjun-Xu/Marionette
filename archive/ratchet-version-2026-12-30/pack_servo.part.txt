@@ -1,0 +1,36 @@
+partdown 2
+part "3.7 g micro servo" {
+  material "ABS"
+  color "#4f7fcf"
+  bought
+  // why: lies flat on the thumb-side flank inside the lid's servo cover; its horn turns the lift plate to lift the four pawls
+  // rough: a common 3.7 g micro servo (about 20 x 8.5 x 17.6 mm, about 0.045 N*m at 4.8 V); check the one you buy against these sizes
+  designation "3.7 g micro servo (GH-S37D or the same size) with single-arm horn; mounting ears cut off flush with a knife. Measure it first: sellers disagree on its height"
+  mass 3.7 g
+
+  // Servo axes: z along the output shaft from the case bottom, x along the case from the shaft end, y across
+  param case_l: length = 20 "Case length"
+  param case_w: length = 8.75 "Case width"
+  param case_h: length = 17.6 "Case height"
+  sketch case_plan on xy { case = rect(case_l, case_w, center: [case_l / 2 - 5, 0], corner: 0.8) }
+  case = extrude(case_plan, case_h)
+  // The two joints between the case's three pieces
+  sketch seam_plan on xy { s = rect(case_l + 1, case_w + 1, center: [case_l / 2 - 5, 0]) - rect(case_l - 0.3, case_w - 0.3, center: [case_l / 2 - 5, 0], corner: 0.7) }
+  seam_low = cut(seam_plan, depth: 0.2, from: -4.2)
+  seam_high = cut(seam_plan, depth: 0.2, from: -13)
+  // Paper label on one side
+  sketch label_plan on xz(case_w / 2 - 0.05) { l = rect(13, 6.6, center: [case_l / 2 - 5, 8.6], corner: 0.4) }
+  label = extrude(label_plan, 0.08)
+  color label "#e9edf2"
+  // Gear tower with the smaller hump of the last idler gear, and the splined output shaft with its screw hole
+  sketch tower_plan on case.end { tower = circle(d: 8) + circle(d: 4.6, center: [4.2, 0]) }
+  tower = extrude(tower_plan, 2.5)
+  sketch spline_plan on tower.end { s = circle(d: 3.6) - spin(circle(d: 0.34, center: [1.8, 0]), count: 20) }
+  spline = extrude(spline_plan, 2.5)
+  spline_hole = hole(spline.end, at: [0, 0], d: 1.4, depth: 2.2)
+  color spline "#f4f4f0"
+  // Four case screws in the bottom
+  screw_wells = hole(case.start, at: [[-4, -3.2], [-4, 3.2], [case_l - 6, -3.2], [case_l - 6, 3.2]], d: 1.3, depth: 0.8)
+  frame shaft = place(origin: [0, 0, 20.1], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,19 @@
+partdown 2
+part "M2 self-tapping screw" {
+  material "304 stainless"
+  color "#9aa0a8"
+  bought
+  designation "M2 x {length} pan head self-tapping screw for plastic"
+
+  param length: length = 8 in 4..16 "Length under the head"
+  // Pan head, its underside at z = 0
+  sketch head_plan on xy { h = circle(d: 3.8) }
+  head = extrude(head_plan, 1.3)
+  head_round = fillet(edges(head.top, head.sides), 0.5)
+  sketch drive_plan on head.top { x = rect(2, 0.5) + rect(0.5, 2) }
+  drive = cut(drive_plan, depth: 0.7)
+  sketch shank_plan on xy { s = circle(d: 2) }
+  shank = extrude(shank_plan, length, down: true)
+  tip = chamfer(edges(shank.end), 0.4)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

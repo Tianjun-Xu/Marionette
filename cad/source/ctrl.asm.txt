@@ -1,0 +1,111 @@
+partdown 2
+assembly "Control box" {
+  param box_y0: length = 220 in 140..240 "Box front face (the pack ends about 4 mm in front of it)"
+
+  // The three printed shells, one outline: body, screwed front lid with the main switch, and the battery cover that comes off without tools
+  use ctrl_body = part("ctrl_box.part", box_y0: box_y0)
+  use ctrl_lid = part("ctrl_lid.part")
+  joint ctrl_lid_fix = fixed(ctrl_body.box_seat, ctrl_lid.origin_seat, same_way: true)
+  use ctrl_cover = part("ctrl_cover.part")
+  joint ctrl_cover_fix = fixed(ctrl_body.box_seat, ctrl_cover.origin_seat, same_way: true)
+  use ctrl_pad = part("ctrl_pad.part", box_y0: box_y0)
+  joint ctrl_pad_fix = fixed(ctrl_body.box_seat, ctrl_pad.origin_seat, same_way: true)
+
+  // Battery on its tilted floor, its leads and its two plugs in the channel beside it
+  use ctrl_battery = part("ctrl_battery.part")
+  joint ctrl_battery_fix = fixed(ctrl_body.bat_seat, ctrl_battery.seat, same_way: true)
+  use ctrl_ribbon = part("ctrl_ribbon.part")
+  joint ctrl_ribbon_fix = fixed(ctrl_body.bat_seat, ctrl_ribbon.seat, same_way: true)
+  use ctrl_bat_foam = part("ctrl_bat_foam.part")
+  joint ctrl_bat_foam_fix = fixed(ctrl_body.foam_seat, ctrl_bat_foam.seat, same_way: true)
+  use ctrl_xt30 = part("ctrl_xt30.part")
+  joint ctrl_xt30_fix = fixed(ctrl_body.xt30_seat, ctrl_xt30.seat, same_way: true)
+
+  // The one circuit board with its small parts; the plugs of the pack cable and the sensor ribbon stand in one row along its front edge
+  use ctrl_pcb = part("ctrl_pcb.part")
+  joint ctrl_pcb_fix = fixed(ctrl_body.main_seat, ctrl_pcb.seat, same_way: true)
+  use ctrl_pcb_chips = part("ctrl_pcb_chips.part")
+  joint ctrl_pcb_chips_fix = fixed(ctrl_pcb.seat, ctrl_pcb_chips.seat, same_way: true)
+  use ctrl_pcb_small = part("ctrl_pcb_small.part")
+  joint ctrl_pcb_small_fix = fixed(ctrl_pcb.seat, ctrl_pcb_small.seat, same_way: true)
+  use ctrl_board_screw_0 = part("ctrl_screw.part", length: 4)
+  joint ctrl_board_screw_0_fix = fixed(ctrl_body.board_screw_0, ctrl_board_screw_0.seat, same_way: true)
+  fit ctrl_board_screws_0 = threaded(ctrl_board_screw_0, ctrl_body, pitch: 0.4)
+  use ctrl_board_screw_1 = part("ctrl_screw.part", length: 4)
+  joint ctrl_board_screw_1_fix = fixed(ctrl_body.board_screw_1, ctrl_board_screw_1.seat, same_way: true)
+  fit ctrl_board_screws_1 = threaded(ctrl_board_screw_1, ctrl_body, pitch: 0.4)
+  use ctrl_plug_little_ring = part("ctrl_plug_zh.part", pins: 5)
+  joint ctrl_plug_little_ring_fix = fixed(ctrl_pcb.plug_little_ring, ctrl_plug_little_ring.seat, same_way: true)
+  use ctrl_plug_middle_index = part("ctrl_plug_zh.part", pins: 5)
+  joint ctrl_plug_middle_index_fix = fixed(ctrl_pcb.plug_middle_index, ctrl_plug_middle_index.seat, same_way: true)
+  use ctrl_plug_m1 = part("ctrl_plug_zh.part", pins: 2)
+  joint ctrl_plug_m1_fix = fixed(ctrl_pcb.plug_m1, ctrl_plug_m1.seat, same_way: true)
+  use ctrl_plug_m2 = part("ctrl_plug_zh.part", pins: 2)
+  joint ctrl_plug_m2_fix = fixed(ctrl_pcb.plug_m2, ctrl_plug_m2.seat, same_way: true)
+  use ctrl_plug_m3 = part("ctrl_plug_zh.part", pins: 2)
+  joint ctrl_plug_m3_fix = fixed(ctrl_pcb.plug_m3, ctrl_plug_m3.seat, same_way: true)
+  use ctrl_plug_m4 = part("ctrl_plug_zh.part", pins: 2)
+  joint ctrl_plug_m4_fix = fixed(ctrl_pcb.plug_m4, ctrl_plug_m4.seat, same_way: true)
+  // The CUT-OFF holes are joined by a short piece of wire: the red lever now switches the whole glove off instead
+  use ctrl_link = part("ctrl_link.part")
+  joint ctrl_link_fix = fixed(ctrl_pcb.plug_cut, ctrl_link.seat, same_way: true)
+  use ctrl_plug_lid = part("ctrl_plug_lid.part")
+  joint ctrl_plug_lid_fix = fixed(ctrl_pcb.plug_lid, ctrl_plug_lid.seat, same_way: true)
+  use ctrl_xh = part("ctrl_xh.part")
+  joint ctrl_xh_fix = fixed(ctrl_pcb.plug_balance, ctrl_xh.seat, same_way: true)
+
+  // Pico on low sockets; under it the protection board and the converter
+  use ctrl_header_l = part("ctrl_header.part")
+  joint ctrl_header_l_fix = fixed(ctrl_pcb.header_l, ctrl_header_l.seat, same_way: true)
+  use ctrl_header_r = part("ctrl_header.part")
+  joint ctrl_header_r_fix = fixed(ctrl_pcb.header_r, ctrl_header_r.seat, same_way: true)
+  use ctrl_pico = part("ctrl_pico.part")
+  joint ctrl_pico_fix = fixed(ctrl_pcb.pico_seat, ctrl_pico.seat, same_way: true)
+  use ctrl_protect_tape = part("ctrl_tape.part", length: 28, width: 6, thick: 1)
+  joint ctrl_protect_tape_fix = fixed(ctrl_pcb.protect_tape, ctrl_protect_tape.seat, same_way: true)
+  use ctrl_protect = part("ctrl_protect.part")
+  joint ctrl_protect_fix = fixed(ctrl_pcb.protect_seat, ctrl_protect.seat, same_way: true)
+  use ctrl_buck = part("ctrl_buck.part")
+  joint ctrl_buck_fix = fixed(ctrl_pcb.buck_seat, ctrl_buck.seat, same_way: true)
+  use ctrl_buzzer = part("ctrl_buzzer.part")
+  joint ctrl_buzzer_fix = fixed(ctrl_pcb.buzzer_seat, ctrl_buzzer.seat, same_way: true)
+
+  // In the front lid: a small board with the main switch
+  use ctrl_button_board = part("ctrl_button_board.part")
+  joint ctrl_button_board_fix = fixed(ctrl_lid.button_board_seat, ctrl_button_board.seat, same_way: true)
+  use ctrl_switch = part("ctrl_switch.part")
+  joint ctrl_switch_fix = fixed(ctrl_button_board.switch_seat, ctrl_switch.seat, same_way: true)
+  // The main switch, drawn ON; 2 mm the other way is OFF
+  use ctrl_switch_knob = part("ctrl_switch_knob.part")
+  joint main_switch = prismatic(ctrl_switch.knob_way, ctrl_switch_knob.seat, same_way: true, limit: -2..0, at: 0)
+  use ctrl_button_screw_0 = part("ctrl_screw.part", length: 4)
+  joint ctrl_button_screw_0_fix = fixed(ctrl_button_board.screw_0, ctrl_button_screw_0.seat, same_way: true)
+  use ctrl_button_screw_1 = part("ctrl_screw.part", length: 4)
+  joint ctrl_button_screw_1_fix = fixed(ctrl_button_board.screw_1, ctrl_button_screw_1.seat, same_way: true)
+  use ctrl_button_screw_2 = part("ctrl_screw.part", length: 4)
+  joint ctrl_button_screw_2_fix = fixed(ctrl_button_board.screw_2, ctrl_button_screw_2.seat, same_way: true)
+  fit ctrl_button_screws_2 = threaded(ctrl_button_screw_2, ctrl_lid, pitch: 0.4)
+  fit ctrl_button_screws_0 = threaded(ctrl_button_screw_0, ctrl_lid, pitch: 0.4)
+  fit ctrl_button_screws_1 = threaded(ctrl_button_screw_1, ctrl_lid, pitch: 0.4)
+
+  // Front lid screws, in from underneath
+  use ctrl_lid_screw_l = part("ctrl_screw.part", length: 10)
+  joint ctrl_lid_screw_l_fix = fixed(ctrl_body.lid_screw_l, ctrl_lid_screw_l.seat, same_way: true)
+  use ctrl_lid_screw_r = part("ctrl_screw.part", length: 10)
+  joint ctrl_lid_screw_r_fix = fixed(ctrl_body.lid_screw_r, ctrl_lid_screw_r.seat, same_way: true)
+  fit ctrl_lid_screws_l = threaded(ctrl_lid_screw_l, ctrl_lid, pitch: 0.4)
+  fit ctrl_lid_screws_r = threaded(ctrl_lid_screw_r, ctrl_lid, pitch: 0.4)
+
+  // The few wires that are left: the battery's own leads, two short ones from its plug to the board, the pack cable's ends and the lid's flat lead
+  use ctrl_leads = part("ctrl_leads.part")
+  joint ctrl_leads_fix = fixed(ctrl_body.box_seat, ctrl_leads.origin_seat, same_way: true)
+  use ctrl_leads_box = part("ctrl_leads_box.part")
+  joint ctrl_leads_box_fix = fixed(ctrl_body.box_seat, ctrl_leads_box.origin_seat, same_way: true)
+  use ctrl_wires_cable = part("ctrl_wires_cable.part")
+  joint ctrl_wires_cable_fix = fixed(ctrl_body.box_seat, ctrl_wires_cable.origin_seat, same_way: true)
+  use ctrl_lid_lead = part("ctrl_lid_lead.part")
+  joint ctrl_lid_lead_fix = fixed(ctrl_body.box_seat, ctrl_lid_lead.origin_seat, same_way: true)
+  // The box's own strap
+  use ctrl_strap = part("ctrl_strap.part")
+  joint ctrl_strap_fix = fixed(ctrl_body.box_seat, ctrl_strap.origin_seat, same_way: true)
+}

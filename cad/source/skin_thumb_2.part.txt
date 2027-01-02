@@ -1,0 +1,11 @@
+partdown 2
+part "Thumb, first segment (reference)" {
+  material "Skin" (density: 0.00105 g/mm3)
+  made by "reference only, not made"
+  color "#d9a98a"
+  // why: the wearer's own hand, cut at the joint into pieces with round ends that slide inside each other, so the hand bends without a gap. Axes as the arm, on the relaxed hand; it is here only to check fit and to show the movement
+  skin = import("skin_thumb_2.stl")
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame knuckle = place(origin: [44.5000, -26.5000, -22.0000], z: [-0.4235, 0.0877, -0.9016], x: [0.3673, -0.8932, -0.2594])
+  frame end_joint = place(origin: [52.6000, -45.5000, -27.3000], z: [-0.2764, 0.1819, -0.9437], x: [0.4550, -0.8401, -0.2952])
+}

@@ -1,0 +1,33 @@
+{
+ "title": "Box strap slot: 50 N tug",
+ "body": "box.ctrl_body",
+ "target": 2,
+ "down": [
+  0,
+  0,
+  -1
+ ],
+ "seconds": 10,
+ "clamps": [
+  {
+   "name": "Floor",
+   "faces": [
+    "blank concave [0,1,0] from [-15.36,1.5,-2.16] to [15.36,85.1,0] 0t7z-5uzq-101-nnh5-me6n"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Strap",
+   "faces": [
+    "loop_r flat [-0.77,0,0.64] from [33.85,35.75,-11.5] to [34.82,54.25,-10.35] 0t7z-lpm3-130"
+   ],
+   "newtons": [
+    37.4,
+    0,
+    -33.1
+   ],
+   "supports": false
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "title": "Post holes: motor pulls 47 N",
+ "format": "2.122",
+ "target": 1.5,
+ "body": "pack.index.sled",
+ "dependsOn": [],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "dddsb3j364513212:08xzf,0edna,15fhf,1lmzk,1qkgr,27hio,29783,2c0om,2pzgl,3g4an,46tnh,4ti5h,4tsip,4xz72,5k11z,5vkeq,5wdbo,5xi96,6cq2r,6tat0,81fl3,81vin,8cao9,8q3yy,8qxu3,97ygz,9as0o,9f672,9kehq,9otfi,9qwzf,ajeio,baqs5,c66rs,c7yza,ce1i5,cij16,clec1,cm05j,cqsi7,d7hxr,dgeqy,di8w9,e3k0m,eeg2m,es8ee,f75xt,fdpik,fx75y,g1q4z,ggqiw,hceex,hxqkd,i0fop,i6d2s,ikn58,irm0o,j1hog,j30l7,j6r6m,jw89f,k2ush,k7ac7,kjyym,klcg3,kob5x,l23c9,lx5by,mhvi7,mkqsp,ms3ft,mvnko,mwncd,ozngr,p1qhs,p97x4,pvwah,q361l,q39w8,qafhf,qn8zp,qu2di,qw0c5,r4vkd,rijao,sanx6,sej95,sf3v0,sr33f,sznhl,t0uly,t29zv,td8sj,tdj55,tjtxx,tldbp,ugtuj,uialz,urbwd,v46oo,w83xa,wa1d2,wblqe,wfrkd,wngg8,wpxgy,x5l4q,xaw0s,xol4n,xt0fr,xw9zj,ygl6r,ylh87,ymoyy,ynp2t,yt1fg,ytgjf,ze2z4,zk56r,zq446,ztf3p",
+  "ranOn": "dddsb3j364513212z 549733269 1913734332 [-0.461,0.078,0.884] 3882388471 34"
+ },
+ "partBox": [
+  [-7,0,0],
+  [7,64.4,11.25]
+ ],
+ "partUp": [-0.461,0.078,0.884],
+ "down": [0,0,0],
+ "seconds": 10,
+ "clamps": [
+  {
+   "name": "Axle pin",
+   "faces": [
+    "axle_bore hole [0,1,0] from [-1,0,5.75] to [1,9.5,7.75] 0t7z-lpm3-313-@ypb3"
+   ]
+  },
+  {
+   "name": "Trip pin",
+   "faces": [
+    "trip_bore hole [0,0,-1] from [-5.95,1.53,0.9] to [-3.31,4.17,7.2] 0t7z-lpm3-241-@m7gu"
+   ]
+  },
+  {
+   "name": "Journal",
+   "faces": [
+    "journal_bore concave [0,1,0] from [-3.6,27.4,3.15] to [3.6,32.8,8.3] 0t7z-lpm3-179-@wqm8"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Post, line side",
+   "faces": [
+    "post_bore hole [-1,0,0] from [-7,17.3,1.85] to [-3.5,19.3,3.85] 0t7z-m3x4-314-53do-@m4u6"
+   ],
+   "newtons": [0,-37.6,37.6],
+   "supports": false
+  },
+  {
+   "name": "Post, far side",
+   "faces": [
+    "post_bore hole [-1,0,0] from [3.25,17.3,1.85] to [7,19.3,3.85] 0t7z-s0yb-314-53do-@m4u6"
+   ],
+   "newtons": [0,-9.4,9.4],
+   "supports": false
+  }
+ ]
+}
