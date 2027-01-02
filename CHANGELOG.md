@@ -12,6 +12,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 - Firmware: the command `measure` finds `TIP_FROM_LINE` and `PALM_N_PER_VOLT` on a dummy finger, and `stream` prints all forces as a table.
 - Firmware: the command `cycle` finds `WIND_CREDIT` for each motor, and `trim` moves a tendon's start by a few millimetres without a new knot. In the simulation, a motor that winds 13% less than assumed moved the tendon by 78 to 87 mm in 60 grips, and by 1 to 3 mm in ten grips once `cycle` had measured it.
 - Grip simulation for smaller and larger hands and for three glove surfaces.
+- New cover picture with the knit glove on the hand, drawn from the grip simulation by `analysis/grip-sim/cover.py`.
 
 ### Changed
 

@@ -5,7 +5,7 @@ only ride along, the four housings between the guide and the rings as bending sp
 in the guide, touch the hand and follow the knuckles, and a thumb that closes on the handle. The
 thumb's push is not counted in the grip.
 
-Usage: python worn.py           (about two minutes; writes three pictures in media/)
+Usage: python worn.py           (about two minutes; writes two pictures in media/)
 """
 import os
 import re
@@ -344,10 +344,7 @@ if __name__ == "__main__":
         if stage == "pull":
             s["shut"] = g.shot(half, (0.004, -0.06, -0.024), 0.215, 160, -8)
             s["with"], s["with N"] = g.shot(half, (0.0, -0.05, -0.02), 0.235, 172, 20, True, 0.35), g.forces()[1]
-            s["hero"] = g.shot((1600, 1000), (-0.004, 0.055, -0.012), 0.37, 141, -30)
     grip(40, watch=watch)
-    from PIL import Image
-    Image.fromarray(s["hero"]).save(os.path.join(MEDIA, "glove.png"))
     pair("fingers.png", (s["open"], s["shut"]), ("Open hand, tendons slack", "Gripping a 40 mm handle, motors at full pull"))
     size = lambda v: np.linalg.norm(v)
     pair("sim_hand.png", (s["own"], s["with"]), ("The wearer's own squeeze: %.0f N" % size(s["own N"]), "With the glove pulling: %.0f N" % size(s["with N"])),

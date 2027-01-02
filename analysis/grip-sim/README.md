@@ -27,6 +27,7 @@ python run_release.py    # red lever, a few seconds
 python run_sessions.py   # the real firmware on the simulated hand, about four minutes
 python run_adaptive.py   # light to firm squeezes, and easing off, about four minutes
 python worn.py           # one grip with the glove's real parts, for the pictures
+python cover.py          # the same grip as the cover picture of the main README
 ```
 
 `run_grip.py --quick` runs the 50 mm handle only.
@@ -45,6 +46,7 @@ python worn.py           # one grip with the glove's real parts, for the picture
 | `run_sessions.py` | Many grips with the firmware |
 | `run_adaptive.py` | How the firmware's help follows the wearer's own squeeze |
 | `worn.py` | One grip with the CAD model's parts on the hand, housings that bend and a thumb. Needs `gmsh`, `pyvista` and `matplotlib` too |
+| `cover.py` | The same grip drawn with studio light, and with the knit glove on the hand. Needs the same packages as `worn.py` |
 
 ## Results
 

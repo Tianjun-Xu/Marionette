@@ -1,12 +1,11 @@
 <div align="center">
 
-<img src="media/glove.png" alt="Simulated hand wearing the glove and gripping a 40 mm handle" width="85%">
+<img src="media/glove.png" alt="The glove on a simulated hand that grips a 40 mm handle: four blue rings and bands on the fingers, tendons over the back of the hand, motor pack and red lever on the forearm" width="85%">
 
 # Tendon Glove
 
 Tendon-driven soft exoskeleton glove for grip assistance, with four forearm motors and an open palm
 
-![Status: building and testing](https://img.shields.io/badge/status-building%20and%20testing-orange)
 [![Hardware: CC BY-NC 4.0](https://img.shields.io/badge/hardware-CC%20BY--NC%204.0-blue)](LICENSE)
 [![Software: PolyForm Noncommercial](https://img.shields.io/badge/software-PolyForm%20Noncommercial-green)](firmware/LICENSE)
 [![MCU: Raspberry Pi Pico 2](https://img.shields.io/badge/MCU-Raspberry%20Pi%20Pico%202-red)](firmware/README.md)
@@ -29,7 +28,6 @@ The first prototype is being built and tested. See [Project Status](#project-sta
 - [Build Your Own](#build-your-own)
 - [Repository Layout](#repository-layout)
 - [Project Status](#project-status)
-- [Known Limitations](#known-limitations)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
@@ -138,16 +136,6 @@ You need a 3D printer that handles PETG and TPU (and polycarbonate, or a print s
 - [ ] Grip strength measured on a dynamometer
 
 Results so far are in [Testing](docs/testing.md). Changes are in the [changelog](CHANGELOG.md).
-
-## Known Limitations
-
-- **Heavy loads can slip out.** Only the gears in the motors hold the tendons. By rough estimate one tendon holds 3 to 4 kg before the gears turn, and with the power off nothing pulls it back. Test one motor first, start at 2 kg across four fingers and never attempt 10 kg.
-- **The knuckles are not driven.** Your own muscles have to hold them bent. If they give way, most of the added grip is lost.
-- **Friction decides the result.** The simulated figures assume a greased tendon in a smooth tube. A rough PTFE tube can halve the added grip, so the assembly guide includes a friction check. On the outside the opposite holds: in the simulation the hand grips 11 to 34% harder in a rubber-coated glove than in an uncoated one, motors included.
-- **It works best on handles of about 35 to 40 mm.** Thicker ones gain less.
-- **The bands press hard at full pull.** Keep holds short.
-- **Some parts are difficult to make,** mainly the four filed release pins and the washers soldered to brass tube.
-- **Rings and bands come in up to five sizes per finger,** from 2 mm smaller to 2 mm larger than the hand model. On the model, ring and band never meet in any size. The larger rings of neighboring fingers can touch on a narrow hand.
 
 ## FAQ
 

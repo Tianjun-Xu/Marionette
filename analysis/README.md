@@ -33,7 +33,8 @@ Every picture in the documentation is the result of one of these simulations. Ru
 
 | Picture in `media/` | Script |
 |---|---|
-| `glove.png`, `fingers.png`, `sim_hand.png` | `grip-sim/worn.py` |
+| `glove.png` | `grip-sim/cover.py` |
+| `fingers.png`, `sim_hand.png` | `grip-sim/worn.py` |
 | `motor_pack.png`, `red_lever.png`, `red_lever_steps.png`, `pack_release.png` | `pack-sim/run_release.py` |
 | `circuit_board.png`, `circuit_board_inner.png` | `board-current/board_current.py` |
 | `part_stress.png` | `part-stress/picture.py` |
