@@ -224,7 +224,7 @@ def studio(dress):
                           '<material name="glove" texture="knit" specular="0.06" shininess="0.15"/><material name="hem" rgba="%s 1" specular="0.02"/>'
                           '<material name="skin" rgba="%s 1" specular="0.10" shininess="0.25"/><material name="bar" rgba="%s 1" specular="0.3" shininess="0.5"/>'
                           '<material name="floor" rgba="%s 1" specular="0"/></asset>'
-                          % tuple(fmt(rgb(c)) for c in ("#4a4e57", "#e6b899", "#cfae84", "#cdd5e0")), 1)
+                          % tuple(fmt(rgb(c)) for c in ("#4a4e57", "#e6b899", "#cfae84", "#424a58")), 1)
         xml = re.sub(r'<light [^>]*/>', '<light directional="true" pos="0 0 1" dir="0 0 -1" diffuse=".9 .9 .9" specular=".9 .9 .9" ambient="0 0 0" castshadow="true"/>'
                      '<geom name="floor" type="plane" size="3 3 .1" pos="0 0 -0.085" material="floor" contype="0" conaffinity="0"/>' + "".join(hem), xml)
         xml = re.sub(r'(<geom name="handle" [^>]*/>)', r'\1<geom name="bar" type="mesh" mesh="bar" material="bar" contype="0" conaffinity="0" mass="0"/>', xml)
@@ -319,7 +319,7 @@ class Studio(worn.Worn):
         return Image.fromarray((np.clip(light, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8))
 
 
-VIEW = dict(size=(1920, 1080), look=(0.012, 0.051, -0.006), distance=0.72, azimuth=118, elevation=-23)
+VIEW = dict(size=(1920, 1080), look=(0.002, 0.016, -0.018), distance=0.54, azimuth=66, elevation=-28, bright=2.1)
 
 if __name__ == "__main__":
     t0 = time.time()
