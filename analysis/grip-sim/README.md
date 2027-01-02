@@ -28,7 +28,7 @@ python run_sessions.py   # the real firmware on the simulated hand, about four m
 python run_adaptive.py   # light to firm squeezes, and easing off, about four minutes
 python run_session.py    # one session with the firmware from start to release, half a minute
 python worn.py           # one grip with the glove's real parts on the hand, half a minute
-python pictures.py       # draws that grip, about eight minutes
+python pictures.py       # draws that grip, about fifteen minutes
 ```
 
 `run_grip.py --quick` runs the 50 mm handle only.
@@ -175,7 +175,7 @@ After easing, the help can stay higher than intended, because friction in the ho
 
 ![Grip force and tendon pull while the wearer squeezes, eases off and opens the hand](../../media/session.png)
 
-*One session on a 40 mm handle with steady knuckles. The colored bands are the states of the firmware.*
+*One session on a 40 mm handle with steady knuckles. The firmware's states are written along the top, and the motors run in the shaded ones.*
 
 | Moment | Same squeeze without the glove | With the glove |
 |---|---|---|

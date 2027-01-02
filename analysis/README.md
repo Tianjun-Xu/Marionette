@@ -9,12 +9,12 @@ The simulations behind the numbers and pictures in this repository. They read th
 | [`grip-sim/`](grip-sim/README.md) | Added grip, red lever and firmware on a simulated hand | [MuJoCo](https://mujoco.org/) | Seconds to four minutes |
 | [`pack-sim/`](pack-sim/README.md) | Motors, gears and the release inside the motor pack | [MuJoCo](https://mujoco.org/) | About a minute |
 | [`part-stress/`](part-stress/README.md) | Stress in the printed parts | [gmsh](https://gmsh.info/), [scikit-fem](https://github.com/kinnala/scikit-fem) | One to three minutes per test |
-| [`board-current/`](board-current/README.md) | Motor current in the circuit board's copper | [scikit-fem](https://github.com/kinnala/scikit-fem) | Under a minute |
+| [`board-current/`](board-current/README.md) | Motor current in the circuit board's copper | [scikit-fem](https://github.com/kinnala/scikit-fem) | About three minutes |
 | [`print-bed/`](print-bed/README.md) | Whether every print file stands on the bed the way it is printed | [MuJoCo](https://mujoco.org/) | About a minute |
 | [`power-cut/`](power-cut/README.md) | Red lever switching the power off | [ngspice](https://ngspice.sourceforge.io/) | Seconds |
 | [`grip-force/`](grip-force/README.md) | Older grip-force calculation, design as of 22 December 2026 | Python | Seconds |
 
-Two files are shared: `cad_parts.py` turns the CAD model into meshes, and `studio.py` gives all pictures the same light, labels and chart style.
+Two files are shared: `cad_parts.py` turns the CAD model into meshes, and `studio.py` gives all figures the same font, colors, light and layout.
 
 ## Main Results
 
@@ -46,6 +46,16 @@ Every picture in the documentation is the result of one of these simulations. Ru
 | `part_stress.png` | `part-stress/picture.py` |
 | `circuit_board.png`, `circuit_board_inner.png` | `board-current/board_current.py` |
 | `power_cut.png` | `power-cut/picture.py` |
+
+Colors mean the same in every figure:
+
+| Color | Meaning |
+|---|---|
+| Light grey over yellow to red | How much: pull in a tendon, stress in a part, current in the copper |
+| Grey | The wearer's own squeeze, and results without the glove |
+| Amber | The glove |
+| Green arrows | Forces |
+| Blue, orange, mint, lilac | Index, middle, ring and little finger |
 
 ```bash
 pip install mujoco numpy scipy matplotlib pillow gmsh pyvista scikit-fem pyamg

@@ -14,7 +14,7 @@ Friction, springs and the force the gears hold are estimates, listed under [Mode
 pip install mujoco numpy matplotlib gmsh pyvista
 cd analysis/pack-sim
 python run_release.py     # the numbers and the plot, about a minute
-python pictures.py        # the pictures and the film, about six minutes
+python pictures.py        # the pictures and the film, about seven minutes
 ```
 
 The first run also converts the CAD model, which takes two to five minutes.

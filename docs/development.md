@@ -24,7 +24,7 @@ How to change the design and keep the CAD, circuit board, firmware and documenta
 ## Conventions
 
 - **Evidence.** Simulated, calculated and measured results are kept apart, and every number says where it comes from.
-- **Pictures.** Every picture is the result of a simulation in MuJoCo, scikit-fem or ngspice, drawn by a script in [`analysis/`](../analysis/README.md) in the shared style of `analysis/studio.py`.
+- **Pictures.** Every picture is the result of a simulation in MuJoCo, scikit-fem or ngspice, drawn by a script in [`analysis/`](../analysis/README.md) in the shared style of `analysis/studio.py`: one font, one background, one light, and one meaning for each color.
 - **Terms.** The documentation uses the words of the [glossary](README.md#glossary).
 
 ## Recording a Measurement

@@ -1,33 +1,34 @@
-"""Picture of the stress found by stress.py, drawn with PyVista (VTK).
+"""Picture of the stress found by stress.py, in the light of ../studio.py.
 
-Usage: python picture.py            (about six minutes the first time; writes media/part_stress.png)
+Usage: python picture.py            (about six minutes the first time, then one; writes media/part_stress.png)
 
 The colour is the highest pull in the plastic, in MPa. The bending is drawn larger than it is.
 """
 import os
 import sys
+from io import BytesIO
 
+import mujoco
 import numpy as np
 import pyvista as pv
-from matplotlib import colormaps
-from PIL import Image, ImageDraw
+from PIL import Image
 
 import stress
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
 import studio                                                               # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIA = os.path.join(os.path.dirname(os.path.dirname(HERE)), "media")
 CACHE = os.path.join(os.path.dirname(HERE), ".cache")
-TOP, COLORS = 16.0, "YlOrRd"                # colour scale, MPa
+TOP, LARGER = 16.0, 10                      # end of the colour scale, MPa; how much larger the bending is drawn
 
-# test, camera direction, point looked at, width shown (mm), how much larger the bending is drawn
+# test, direction of the camera (azimuth, elevation), middle of the picture (mm), height shown (mm), height over the floor (mm), title
 CASES = (
-    ("spool_spread", (-1.0, -2.0, 0.5), (0, 0, 11), 26, 10, ("Spool", "47 N in the tendon, two turns side by side")),
-    ("catch", (-1.5, -1.0, 1.5), (-1.5, 9, 3), 31, 10, ("Front of the sled", "47 N on the release pin")),
-    ("red_lever", (-0.5, -1.5, 0.9), (13, 0, 2), 36, 10, ("Red lever", "13 N at its end, lid pushing back")),
-    ("strap_front", (1.6, -1.2, 0.8), (27, 9, 34), 42, 10, ("Strap slot of the pack", "50 N tug on the strap")),
+    ("spool_spread", (63, -20), (0, 0, 11), 29, 0, ("Spool", "47 N in the tendon, two turns side by side")),
+    ("catch", (34, -40), (-1, 13, 3), 32, 0, ("Front of the sled", "47 N on the release pin")),
+    ("red_lever", (72, -28), (14, 0, 3), 36, 9, ("Red lever", "13 N at its end, lid pushing back")),
+    ("strap_front", (143, -22), (27, 9, 34), 40, 0, ("Strap slot of the pack", "50 N tug on the strap")),
 )
 
 
@@ -54,51 +55,47 @@ def solve(name):
     return np.load(keep)
 
 
-def draw(name, eye, look, width, scale, title, size):
+def scale(level):
+    """HEAT as a picture that MuJoCo lays over the part."""
+    row = np.array([studio.rgb(studio.HEAT(k / 255)) * level for k in range(256)])
+    out = BytesIO()
+    Image.fromarray((np.repeat(row[None], 8, 0) * 255 + 0.5).astype(np.uint8)).save(out, "PNG")
+    return out.getvalue()
+
+
+def draw(name, view, look, tall, lift, title, size):
     r = solve(name)
     cells = np.hstack([np.full((len(r["t"]), 1), 4), r["t"]]).ravel()
-    grid = pv.UnstructuredGrid(cells, np.full(len(r["t"]), pv.CellType.TETRA), r["p"] + scale * r["move"])
-    grid["pull"] = np.maximum(r["pull"], 0)
-    skin = grid.extract_surface(algorithm="dataset_surface").compute_normals(feature_angle=35, split_vertices=True)
-    p = pv.Plotter(off_screen=True, window_size=size)
-    p.set_background("#2a303a", top=studio.FLOOR)
-    p.add_mesh(skin, scalars="pull", cmap=COLORS, clim=(0, TOP), smooth_shading=True, show_scalar_bar=False,
-               ambient=0.35, diffuse=0.75, specular=0.05)
-    for a, n in zip(r["spot"], r["force"]):
-        if np.linalg.norm(n) > 1:
-            n = n / np.linalg.norm(n)
-            p.add_mesh(pv.Arrow(start=a - 5.0 * n, direction=n, scale=4.6, tip_length=0.28, tip_radius=0.08,
-                                shaft_radius=0.03), color="#4fa3ff")
-    c, e = np.array(look, float), np.array(eye, float)
-    p.camera.focal_point = c
-    p.camera.position = c + e / np.linalg.norm(e) * 100
-    p.camera.up = (0, 0, 1)
-    p.camera.parallel_projection = True
-    p.camera.parallel_scale = width / 2
-    p.camera.clipping_range = (1, 300)
-    p.enable_anti_aliasing("ssaa")
-    im = p.screenshot(return_img=True)
-    p.close()
-    return im
+    grid = pv.UnstructuredGrid(cells, np.full(len(r["t"]), pv.CellType.TETRA), r["p"] + LARGER * r["move"])
+    grid["pull"] = np.clip(r["pull"] / TOP, 0.002, 0.998)
+    skin = grid.extract_surface(algorithm="dataset_surface").triangulate().compute_normals(feature_angle=35, split_vertices=True, cell_normals=False)
+    up = lift - skin.points[:, 2].min()                 # the part stands on the floor, or floats where a load comes from below
+    line = lambda a: " ".join("%.6g" % v for v in np.ravel(a))
+    v = skin.points + [0, 0, up]
+    xml = """<mujoco><size memory="60M"/><visual><global offwidth="2400" offheight="1600"/><quality offsamples="8"/>%s</visual>
+<asset>%s<texture name="heat" type="2d" file="heat.png"/><material name="heat" texture="heat" specular="0.12" shininess="0.3"/>
+<mesh name="part" inertia="shell" vertex="%s" normal="%s" texcoord="%s" face="%s"/></asset>
+<worldbody>%s<geom type="mesh" mesh="part" material="heat" contype="0" conaffinity="0"/></worldbody></mujoco>""" % (
+        studio.HEADLIGHT, studio.materials(()), line(v), line(skin.point_data["Normals"]), line(np.column_stack([skin["pull"], np.full(len(v), 0.5)])),
+        line(skin.faces.reshape(-1, 4)[:, 1:]), studio.LIGHT % (60000, 60000, 0))
+    m = mujoco.MjModel.from_xml_string(xml, {"heat.png": scale(studio.level())})
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+
+    def loads(scene):
+        for a, n in zip(r["spot"], r["force"]):
+            if np.linalg.norm(n) > 1:
+                studio.arrow(scene, a + [0, 0, up], n, 0.19 * tall, 0.011 * tall)
+    s = studio.Studio(m, size, 1000).aim(np.array(look) + [0, 0, up], tall / 2000 / np.tan(np.radians(10)), *view, reach=tall / 400)
+    image = s.photo(d, lens=0.0002, extra=loads)
+    s.close()
+    return image
 
 
 def main():
-    wide, high, head = 1000, 660, 110
-    sheet = Image.new("RGB", (2 * wide + 6, 2 * (head + high) + 120), studio.BACK)
-    draw_on = ImageDraw.Draw(sheet)
-    for k, case in enumerate(CASES):
-        x, y = (k % 2) * (wide + 6), (k // 2) * (high + head)
-        sheet.paste(Image.fromarray(draw(*case, (wide, high))), (x, y + head))
-        title, load = case[-1]
-        draw_on.text((x + 34, y + 38), title, font=studio.font(30, True), fill=studio.INK, anchor="lm")
-        draw_on.text((x + 34, y + 77), load, font=studio.font(22), fill=studio.SOFT, anchor="lm")
-    x, y, n = sheet.size[0] // 2 - 260, 2 * (head + high) + 58, 520
-    for k in range(n):
-        draw_on.line([(x + k, y), (x + k, y + 14)], fill=tuple(int(255 * c) for c in colormaps[COLORS](k / n)[:3]))
-    draw_on.text((x, y - 22), "Highest pull in the plastic, MPa", font=studio.font(22, True), fill=studio.INK, anchor="lm")
-    for v in range(0, int(TOP) + 1, 2):
-        draw_on.text((x + n * v / TOP, y + 32), str(v), font=studio.font(20), fill=studio.SOFT, anchor="mm")
-    sheet.save(os.path.join(MEDIA, "part_stress.png"), optimize=True)
+    shots = [draw(*case, (studio.WIDE // 2, 620)) for case in CASES]
+    sheet = studio.heat(studio.panels(shots, [c[-1] for c in CASES]), "Highest pull in the plastic, MPa", range(0, int(TOP) + 1, 4))
+    studio.save(sheet, os.path.join(MEDIA, "part_stress.png"))
 
 
 if __name__ == "__main__":

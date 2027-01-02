@@ -4,7 +4,7 @@ The pose, the tendons and the housings are the ones of the simulation. Only the 
 The hand wears the knit glove with the coated palm: the smooth hand mesh in third-party/generic-hand
 is bent by the simulated joints. The light comes from ../studio.py.
 
-Usage: python pictures.py             (all pictures, about eight minutes; writes them in media/)
+Usage: python pictures.py             (all pictures, about fifteen minutes; writes them in media/)
        python pictures.py glove grip  (only these)
 """
 import json
@@ -24,7 +24,7 @@ import worn
 from model import FINGERS, MM, fmt, frame, mesh, read
 
 import studio                                                               # noqa: E402  (worn.py adds its folder to the path)
-from studio import AMBER, INK, font, label, rgb, side_by_side
+from studio import BIG, GLOVE, INK, OWN, PART, SHADE, WIDE, font, label, panels, rgb
 
 GLB = os.path.join(worn.ROOT, "third-party", "generic-hand", "right.glb")
 THUMB = ("thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal")
@@ -34,11 +34,11 @@ SIZE, EFFORT = 40, 0.4          # handle, mm, and the wearer's effort
 
 # what, colour, gloss (strength, sharpness): first match wins
 LOOKS = (
-    ("Red release lever", "#d8281c", 0.25, 0.35), ("screw", "#b9bcc2", 0.6, 0.6), ("M2 self", "#b9bcc2", 0.6, 0.6),
-    ("foam", "#26272b", 0.02, 0.1), ("strap", "#202226", 0.05, 0.1), ("knob", "#e9eaec", 0.2, 0.4), ("Motor cable", "#1d1e22", 0.15, 0.3),
-    ("P1 ring", "#2f6bea", 0.16, 0.25), ("P2 band", "#2f6bea", 0.16, 0.25), ("Dorsal housing guide", "#2f6bea", 0.16, 0.25),
-    ("Line bead", "#c9ccd2", 0.5, 0.6), ("Finger line", "#f4f2ea", 0.05, 0.2), ("Line housing", "#8b9099", 0.45, 0.5),
-    ("Force sensor", "#3b3d44", 0.2, 0.4), ("sensor tail", "#2b2d33", 0.2, 0.4), ("Pack", "#2459d8", 0.35, 0.4), ("ox", "#2459d8", 0.35, 0.4),
+    ("Red release lever", PART["red"], 0.25, 0.35), ("screw", PART["steel"], 0.6, 0.6), ("M2 self", PART["steel"], 0.6, 0.6),
+    ("foam", PART["rubber"], 0.02, 0.1), ("strap", PART["rubber"], 0.05, 0.1), ("knob", PART["cord"], 0.2, 0.4), ("Motor cable", PART["wire"], 0.15, 0.3),
+    ("P1 ring", PART["soft"], 0.16, 0.25), ("P2 band", PART["soft"], 0.16, 0.25), ("Dorsal housing guide", PART["soft"], 0.16, 0.25),
+    ("Line bead", PART["steel"], 0.5, 0.6), ("Finger line", PART["cord"], 0.05, 0.2), ("Line housing", PART["housing"], 0.45, 0.5),
+    ("Force sensor", PART["rubber"], 0.2, 0.4), ("sensor tail", PART["wire"], 0.2, 0.4), ("Pack", PART["shell"], 0.3, 0.4), ("ox", PART["shell"], 0.3, 0.4),
 )
 
 
@@ -256,7 +256,7 @@ class Gloved(worn.Worn):
             if k >= 0 and look is not None:
                 studio.paint(m, k, "look%d" % look)
             if s >= 0:
-                m.skin_rgba[s] = (*rgb("#26282d"), 1)
+                m.skin_rgba[s] = (*rgb(PART["wire"]), 1)
         for g in range(m.ngeom):
             if m.geom(g).name.startswith("look_"):
                 m.geom_rgba[g] = hide
@@ -264,14 +264,19 @@ class Gloved(worn.Worn):
                 studio.paint(m, g, "look%d" % [r[0] for r in LOOKS].index("Line housing"))
         m.geom_rgba[self.handle] = hide
         studio.paint(m, m.geom("arm_look").id, "skin")
-        m.tendon_rgba[:] = (*rgb("#f4f2ea"), 1)
         m.tendon_rgba[:, 3] = 0
-        m.tendon_rgba[self.line_ten.ravel(), 3] = 1
+        self.cords = [[m.geom("cad%d" % i).id for i, (path, _, _) in enumerate(worn.cad_parts.load())
+                       if "%s finger" % f in path and "Finger line" in path and mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "cad%d" % i) >= 0] for f in FINGERS]
 
-    def pose(self, q):
-        """Put the hand in a stored pose."""
+    def pose(self, q, pull):
+        """Put the hand in a stored pose. The tendons get the colour of their pull."""
         m, d = self.m, self.d
         d.qpos[:] = q
+        for i in range(4):
+            for ten, T in zip(self.line_ten[i], pull[i, 1:]):
+                m.tendon_rgba[ten] = (*rgb(studio.HEAT(min(T / 40, 1))), 1)
+            for g in self.cords[i]:
+                m.geom_matid[g], m.geom_rgba[g] = -1, (*rgb(studio.HEAT(min(pull[i, 1:].mean() / 40, 1))), 1)
         for f in FINGERS:
             b = m.body(f + "_h0")                               # from the simulated housing back to where the CAD model's ends
             g, back = b.geomadr[0], max(0.0, d.qpos[m.jnt_qposadr[b.jntadr[0]]]) + 0.008
@@ -284,14 +289,14 @@ def simulate():
     film, stage = [], {}
 
     def watch(g, name):
-        stage[name] = dict(q=g.d.qpos.copy(), force=float(np.linalg.norm(g.forces()[1])), pushes=g.pushes())
+        stage[name] = dict(q=g.d.qpos.copy(), line=g.pull.copy(), force=float(np.linalg.norm(g.forces()[1])), pushes=g.pushes())
         if name == "open":
             g.on_step = keep
 
     def keep(g, every=[0]):
         every[0] += 1
         if every[0] % round(0.02 / g.dt) == 0:
-            film.append((g.d.qpos.copy(), g.forces()[1]))
+            film.append((g.d.qpos.copy(), g.forces()[1], g.pull.copy()))
     g = worn.grip(SIZE, EFFORT, watch=watch)
     g.on_step = None
     g.materials()
@@ -299,94 +304,94 @@ def simulate():
 
 
 def arrows(pushes):
-    """Draws the push of each finger segment on the handle."""
+    """Draws the push of each finger segment on the handle. It starts behind the finger, so that it can be seen."""
     def add(scene):
         for p, f in pushes:
-            g = scene.geoms[scene.ngeom]
-            way = f / np.linalg.norm(f)
-            tip = p - way * 0.024                               # behind the finger, so that it can be seen
-            mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), np.zeros(3), np.eye(3).ravel(), np.array([*rgb("#2fd08c"), 1], np.float32))
-            mujoco.mjv_connector(g, mujoco.mjtGeom.mjGEOM_ARROW, 0.0028, tip - f * 0.0009, tip + f * 0.0009)     # drawn at half its length
-            g.emission = 0.5
-            scene.ngeom += 1
+            studio.arrow(scene, p - f / np.linalg.norm(f) * 0.024, f, np.linalg.norm(f) * 0.0009, 0.0028)
     return add
 
 
 def save(image, name):
-    image.save(os.path.join(worn.MEDIA, name + ".png"), optimize=True)
+    studio.save(image, os.path.join(worn.MEDIA, name + ".png"))
 
 
 def glove(g, film, stage):
     """The cover."""
-    g.pose(stage["pull"]["q"])
+    g.pose(stage["pull"]["q"], stage["pull"]["line"])
     save(studio.Studio(g.m).aim((0.002, 0.016, -0.018), 0.54, 66, -28).photo(g.d), "glove")
 
 
 def overview(g, film, stage):
     """The whole glove with the names of its parts."""
-    g.pose(stage["pull"]["q"])
-    s = studio.Studio(g.m, (2000, 1000)).aim((0.0, 0.118, 0.004), 0.98, 152, -34)
+    g.pose(stage["pull"]["q"], stage["pull"]["line"])
+    s = studio.Studio(g.m).aim((0.0, 0.112, 0.002), 1.02, 152, -34)
     at = lambda x, y, z: s.where(np.array([x, y, z]) * MM)
     parts = worn.cad_parts.load()
     part = lambda words: s.where(g.d.geom("cad%d" % next(k for k, p in enumerate(parts) if words in p[0])).xpos)
     tube = next(v for n, v, _ in parts if "Line housing, little finger" in n)
     save(label(s.photo(g.d), (
-        ("Electronics box", "Battery, controller and motor drivers", at(-4, 272, 52), (1290, 90), "r"),
-        ("Motor pack", "Four gearmotors, one per finger", at(-6, 150, 50), (930, 165), "r"),
-        ("Tendon housings", "Spring sheaths with a PTFE liner", at(*tube[np.abs(tube[:, 1] - 66) < 3].mean(0)), (660, 262), "r"),
-        ("Guide", "Keeps the housings on the back of the hand", part("Dorsal housing guide"), (480, 370), "r"),
-        ("Ring", "Anchors the tendon", part("P1 ring"), (360, 540), "r"),
-        ("Band", "Bends the middle joint", part("P2 band"), (330, 730), "r"),
-        ("Red lever", "Frees all four tendons and cuts the power", part("Red release lever"), (1130, 700), "l"),
-        ("Coated knit glove", "Rubber palm for a better hold", at(20, 8, -14), (880, 860), "l"),
+        ("Electronics box", "Battery, controller and motor drivers", at(-4, 272, 52), (1250, 110), "r"),
+        ("Motor pack", "Four gearmotors, one per finger", at(-6, 150, 50), (905, 205), "r"),
+        ("Tendon housings", "Spring sheaths with a PTFE liner", at(*tube[np.abs(tube[:, 1] - 66) < 3].mean(0)), (690, 310), "r"),
+        ("Guide", "Keeps the housings in place", part("Dorsal housing guide"), (480, 425), "r"),
+        ("Ring", "Anchors the tendon", part("P1 ring"), (370, 590), "r"),
+        ("Band", "Bends the middle joint", part("P2 band"), (370, 770), "r"),
+        ("Red lever", "Frees all four tendons and cuts the power", part("Red release lever"), (1130, 750), "l"),
+        ("Coated knit glove", "Rubber palm for a better hold", at(20, 8, -14), (890, 920), "l"),
     )), "overview")
+
+
+def both(g, stage, keys, look, azimuth, elevation, more=None):
+    """Two moments of the grip, from the same place."""
+    shots = []
+    for k in keys:
+        g.pose(stage[k]["q"], stage[k]["line"])
+        shots.append(studio.Studio(g.m, (WIDE // 2, 700)).aim(look, 0.56, azimuth, elevation).photo(g.d, extra=more and more(stage[k])))
+    return shots
+
+
+PULL = "Pull in the tendons, N", (0, 10, 20, 30, 40)
 
 
 def fingers(g, film, stage):
     """Open, and closed on the handle."""
-    shots = []
-    for k in ("open", "pull"):
-        g.pose(stage[k]["q"])
-        shots.append(studio.Studio(g.m, (1000, 760)).aim((0.0, -0.045, -0.022), 0.56, 158, -12).photo(g.d))
-    save(side_by_side(shots, ("Open: tendons slack", "Closed: motors pulling")), "fingers")
+    shots = both(g, stage, ("open", "pull"), (0.0, -0.045, -0.022), 158, -13)
+    save(studio.heat(panels(shots, (("Open", "Tendons slack"), ("Closed", "Motors pulling"))), *PULL), "fingers")
 
 
 def sim_hand(g, film, stage):
     """The push of each finger segment, without and with the glove's pull."""
-    shots = []
-    for k in ("own", "pull"):
-        g.pose(stage[k]["q"])
-        shots.append(studio.Studio(g.m, (1000, 760)).aim((0.0, -0.056, -0.030), 0.56, 170, -13).photo(g.d, extra=arrows(stage[k]["pushes"])))
-    save(side_by_side(shots, ("Own squeeze: %.0f N" % stage["own"]["force"], "With the glove pulling: %.0f N" % stage["pull"]["force"])), "sim_hand")
+    shots = both(g, stage, ("own", "pull"), (0.0, -0.056, -0.028), 170, -13, lambda s: arrows(s["pushes"]))
+    save(studio.heat(panels(shots, (("Without the glove", "Grip force %.0f N" % stage["own"]["force"]), ("With the glove", "Grip force %.0f N" % stage["pull"]["force"]))), *PULL), "sim_hand")
 
 
 def gauge(image, own, force, top=220):
-    """A bar with the grip force under a picture of the film."""
+    """The grip force as a bar under a picture of the film."""
     w, h = image.size
-    draw, x0, x1, y = ImageDraw.Draw(image), 40, w - 40, h - 34
-    at = lambda f: x0 + (x1 - x0) * min(f / top, 1)
-    draw.rounded_rectangle([x0, y - 7, x1, y + 7], 7, fill="#2b313c")
-    if force > 4:
-        draw.rounded_rectangle([x0, y - 7, max(at(force), x0 + 14), y + 7], 7, fill=AMBER if force > own + 2 else "#8b95a5")
-        draw.rounded_rectangle([x0, y - 7, max(at(min(force, own)), x0 + 14), y + 7], 7, fill="#8b95a5")
-    draw.text((x0, y - 30), "Own squeeze  %.0f N" % min(force, own), font=font(21, True), fill=INK, anchor="lm")
+    x0, x1, y, k = 18, w - 18, h - 30, 4                    # the bar is drawn larger, then made smaller, for round ends
+    bar = Image.new("RGB", ((x1 - x0) * k, 12 * k), image.getpixel((x0, y)))
+    long = lambda f: [0, 0, max(bar.size[0] * min(f / top, 1), 12 * k) - 1, 12 * k - 1]
+    for f, colour in ((top, SHADE), (force if force > own + 2 else 0, GLOVE), (min(force, own), OWN)):
+        if f > 4:
+            ImageDraw.Draw(bar).rounded_rectangle(long(f), 6 * k, fill=colour)
+    image.paste(bar.resize((x1 - x0, 12), Image.LANCZOS), (x0, y - 6))
+    draw = ImageDraw.Draw(image)
+    draw.text((x0, y - 26), "Own squeeze %.0f N" % min(force, own), font=font(BIG / 2, True), fill=INK, anchor="lm")
     if force > own + 2:
-        draw.text((x1, y - 30), "Added by the glove  +%.0f N" % (force - own), font=font(21, True), fill="#f0b23c", anchor="rm")
+        draw.text((x1, y - 26), "Added by the glove %.0f N" % (force - own), font=font(BIG / 2, True), fill=GLOVE, anchor="rm")
     return image
 
 
 def grip(g, film, stage):
     """A short film of the grip, with the force in every picture."""
-    s = studio.Studio(g.m, (960, 540)).aim((0.006, -0.026, -0.026), 0.60, 146, -16)
-    force = np.array([f for _, f in film])
+    s = studio.Studio(g.m, (WIDE // 2, 540)).aim((0.006, -0.026, -0.026), 0.60, 146, -16)
     k = np.ones(9) / 9
-    size = np.linalg.norm(np.column_stack([np.convolve(np.pad(c, 4, "edge"), k, "valid") for c in force.T]), axis=1)
+    size = np.linalg.norm(np.column_stack([np.convolve(np.pad(c, 4, "edge"), k, "valid") for c in np.array([f for _, f, _ in film]).T]), axis=1)
     shots = []
-    for (q, _), f in list(zip(film, size))[::3]:
-        g.pose(q)
-        shots.append(gauge(s.photo(g.d, count=72), stage["own"]["force"], f))
-    shots[0].save(os.path.join(worn.MEDIA, "grip.webp"), save_all=True, append_images=shots[1:], loop=0, quality=72, method=6,
-                  duration=[900] + [60] * (len(shots) - 2) + [2200])
+    for (q, _, line), f in list(zip(film, size))[::3]:
+        g.pose(q, line)
+        shots.append(gauge(s.photo(g.d, 72), stage["own"]["force"], f))
+    studio.film(shots, os.path.join(worn.MEDIA, "grip.webp"), [900] + [60] * (len(shots) - 2) + [2200])
 
 
 ALL = (glove, overview, fingers, sim_hand, grip)

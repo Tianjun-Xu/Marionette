@@ -8,9 +8,9 @@
 
 [![Hardware: CC BY-NC 4.0](https://img.shields.io/badge/hardware-CC%20BY--NC%204.0-2459d8)](LICENSE)
 [![Software: PolyForm Noncommercial](https://img.shields.io/badge/software-PolyForm%20Noncommercial-2459d8)](firmware/LICENSE)
-[![Firmware: MicroPython on Pico 2](https://img.shields.io/badge/firmware-MicroPython%20on%20Pico%202-199e70)](firmware/README.md)
-[![PCB: KiCad 8](https://img.shields.io/badge/PCB-KiCad%208-199e70)](pcb/README.md)
-[![Simulation: MuJoCo](https://img.shields.io/badge/simulation-MuJoCo-c98500)](analysis/README.md)
+[![Firmware: MicroPython on Pico 2](https://img.shields.io/badge/firmware-MicroPython%20on%20Pico%202-2459d8)](firmware/README.md)
+[![PCB: KiCad 8](https://img.shields.io/badge/PCB-KiCad%208-2459d8)](pcb/README.md)
+[![Simulation: MuJoCo](https://img.shields.io/badge/simulation-MuJoCo-2459d8)](analysis/README.md)
 
 [How It Works](docs/how-it-works.md) · [Assembly](docs/assembly.md) · [BOM](bom/README.md) · [CAD](cad/README.md) · [PCB](pcb/README.md) · [Firmware](firmware/README.md) · [Simulation](analysis/README.md) · [Research](docs/research/README.md) · [Safety](SAFETY.md)
 
@@ -43,7 +43,7 @@ This repository holds the complete design: CAD, circuit board, firmware, bill of
 ## See It Grip
 
 <div align="center">
-<img src="media/grip.webp" alt="Film of the simulated hand closing on a handle. The wearer squeezes with 140 N, then the glove pulls and adds 53 N" width="85%">
+<img src="media/grip.webp" alt="Film of the simulated hand closing on a handle. The wearer squeezes with 140 N, then the glove pulls and adds 53 N" width="100%">
 </div>
 
 *[Grip simulation](analysis/grip-sim/README.md) in MuJoCo with the real parts from the CAD, here with all motors at full pull. Grey is the wearer's own squeeze, amber what the glove adds.*
@@ -64,7 +64,7 @@ This repository holds the complete design: CAD, circuit board, firmware, bill of
 *[Motor pack simulation](analysis/pack-sim/README.md) in MuJoCo with all four motors pulling.*
 
 <div align="center">
-<img src="media/release.webp" alt="Film of the release: the red lever flips, the sleds run forward and the tendons go slack" width="85%">
+<img src="media/release.webp" alt="Film of the release: the red lever flips, the sleds run forward and the tendons go slack" width="100%">
 </div>
 
 *The same simulation as a film: the motors pull, the gears hold, and the red lever lets go.*

@@ -4,7 +4,7 @@ Reads the finished Gerber files and the drill file, so it checks the copper that
 made, not the drawing behind it. Each copper layer is meshed with square elements, and the
 layers are joined by the plated holes. All four motors pull at once.
 
-Usage: python board_current.py            (about a minute; writes the two pictures in media/)
+Usage: python board_current.py            (about three minutes; writes the two pictures in media/)
 """
 import json
 import os

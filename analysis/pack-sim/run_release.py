@@ -55,20 +55,21 @@ def report(r):
 def plot(r):
     """Pull in the tendons, over time and over the lever's angle."""
     from matplotlib.ticker import MultipleLocator
-    fig, (a, b) = studio.chart(1920, 760, 1, 2, width_ratios=(1.35, 1), sharey=True)
+    fig, (a, b) = studio.chart(820, 1, 2, width_ratios=(1.35, 1), sharey=True)
     for k, f in enumerate(FINGERS):
         a.plot(r[:, 0] / 1000, r[:, 1 + k], color=studio.HUES[k])
         late = (r[:, 0] >= FLIP) & (r[:, 0] < FREE)
         b.plot(r[late, 17], r[late, 1 + k], color=studio.HUES[k], label=f.capitalize())
-    a.axvspan(OFF / 1000, FLIP / 1000, color="#272d38", zorder=0)
-    for x, y, text, c in ((1.9, 27.5, "Index, middle and ring", studio.INK), (1.9, 12.4, "Little", studio.INK),
-                          ((OFF + FLIP) / 2000, 42.5, "Motors off,\ngears hold", studio.SOFT), (5.62, 24, "Red lever\nflipped", studio.SOFT)):
-        a.text(x, y, text, color=c, fontsize=10, ha="center" if x > 4 else "left", va="top" if y > 40 else "center")
-    a.set(title="Pull in each tendon, N", xlabel="Time, s", xlim=(0, END / 1000), ylim=(0, 44))
-    b.set(title="While the red lever turns, N", xlabel="Angle of the red lever, degrees", xlim=(0, 92))
-    b.legend(loc="center right", fontsize=10)
+    a.axvspan(OFF / 1000, FLIP / 1000, color=studio.SHADE, lw=0, zorder=0)
+    for x, text in (((OFF + FLIP) / 2000, "Gears hold"), (OFF / 2000, "Motors pull"), ((FLIP + END) / 2000, "Lever up")):
+        a.text(x, 1.02, text, transform=a.get_xaxis_transform(), ha="center", color=studio.SOFT)
+    a.set(xlabel="Time, s", xlim=(0, END / 1000), ylim=(0, 42))
+    a.set_title("Pull in each tendon, N", pad=40)
+    b.set(xlabel="Angle of the red lever, degrees", xlim=(0, 92))
+    b.set_title("While the red lever turns, N", pad=40)
+    b.legend(loc="center right")
     b.xaxis.set_major_locator(MultipleLocator(15))
-    fig.tight_layout(w_pad=3)
+    fig.tight_layout(w_pad=3, pad=1.4)
     fig.savefig(os.path.join(MEDIA, "pack_release.png"))
 
 

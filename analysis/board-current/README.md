@@ -4,14 +4,14 @@ Current and voltage drop in the circuit board's copper while all four motors pul
 
 ![Current in the outer layers of the board](../../media/circuit_board.png)
 
-*scikit-fem, 0.275 A in each motor. Grey copper carries no motor current.*
+*scikit-fem, 0.275 A in each motor. Blue-grey copper carries no motor current.*
 
 ## Quick Start
 
 ```bash
 pip install scikit-fem pyamg scipy numpy matplotlib pillow
 cd analysis/board-current
-python board_current.py     # under a minute
+python board_current.py     # about three minutes
 python picture.py           # draws the last result again
 ```
 

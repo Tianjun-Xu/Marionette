@@ -61,18 +61,17 @@ def picture(curves):
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, os.path.dirname(here))
     import studio
-    fig, (a, b) = studio.chart(1920, 840, 1, 2)
+    fig, (a, b) = studio.chart(860, 1, 2)
     top = 235
-    a.plot([0, top], [0, top], color=studio.SOFT, lw=1.3, ls=(0, (4, 3)))
-    a.text(212, 200, "No glove", color=studio.SOFT, fontsize=10, ha="left", va="center")
-    for (size, line), hue in zip(curves.items(), studio.HUES):
+    a.plot([0, top], [0, top], color=studio.OWN, lw=1.6, ls=(0, (4, 3)), label="Without the glove")
+    for (size, line), hue in zip(curves.items(), studio.SHADES):
         x, y = np.array(line).T
         a.plot(x, y, color=hue, marker="o", ms=6, label="%d mm handle" % size)
         b.plot(x, y - x, color=hue, marker="o", ms=6)
-    a.set(title="Grip with the glove, N", xlabel="Own squeeze, N", xlim=(0, top), ylim=(0, top))
+    a.set(title="Grip force, N", xlabel="Own squeeze, N", xlim=(0, top), ylim=(0, top))
     b.set(title="Added by the glove, N", xlabel="Own squeeze, N", xlim=(0, top), ylim=(0, 60))
-    a.legend(loc="upper left", fontsize=10.5)
-    fig.tight_layout(w_pad=3)
+    a.legend(loc="upper left")
+    fig.tight_layout(w_pad=3, pad=1.4)
     fig.savefig(os.path.join(os.path.dirname(os.path.dirname(here)), "media", "adaptive_help.png"))
 
 

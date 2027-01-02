@@ -4,7 +4,7 @@ Second opinion on all fourteen strength tests in `cad/source/test_*.test.txt`, a
 
 ![Stress in the spool, the sled, the red lever and a strap slot](../../media/part_stress.png)
 
-*Four of the seventeen cases. Blue arrows are the loads, and the bending is drawn 10 times larger.*
+*Four of the seventeen cases. Green arrows are the loads, and the bending is drawn 10 times larger.*
 
 Every load reaches the target of 2 with the layer strengths listed under [Accuracy](#accuracy). The proof load in [step 49](../../docs/assembly.md#step-49-one-finger-proof-load-the-tendon) of the assembly guide checks the real print.
 

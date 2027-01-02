@@ -55,7 +55,7 @@ The older [calculation](../analysis/grip-force/README.md) dates from 22 December
 
 ![Stress in the spool, the sled, the red lever and a strap slot](../media/part_stress.png)
 
-*Second [stress check](../analysis/part-stress/README.md) in scikit-fem. Blue arrows are the loads, and the bending is drawn 10 times larger.*
+*Second [stress check](../analysis/part-stress/README.md) in scikit-fem. Green arrows are the loads, and the bending is drawn 10 times larger.*
 
 Computer estimates for a typical, dry print. The target safety factor for the printed parts is 2. Every test ran in two solvers: the CAD program's own, and [scikit-fem](../analysis/part-stress/README.md) with the same loads and weaker layers.
 

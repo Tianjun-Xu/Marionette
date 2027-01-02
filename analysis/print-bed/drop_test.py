@@ -24,15 +24,16 @@ import studio                                                               # no
 PRINT, PICTURE = os.path.join(ROOT, "cad", "print"), os.path.join(ROOT, "media", "printed_parts.png")
 MM, DROP = 1e-3, 3.0            # metres in a millimetre; height of the fall, mm
 # plastic: colour, density in kg/m3
-PLASTIC = {"PETG": ("#2459d8", 1270), "Polycarbonate": ("#d5dae3", 1200), "TPU": ("#3f7bf0", 1210), "Red PETG": ("#d8281c", 1270)}
+PLASTIC = {"PETG": (studio.PART["shell"], 1270), "PETG ": (studio.PART["sled"], 1270), "Red PETG": (studio.PART["red"], 1270),
+           "Polycarbonate": (studio.PART["hard"], 1200), "TPU": (studio.PART["soft"], 1210)}
 FAR = 20.0                      # how far the bed is tilted, degrees
-LABEL = 62.0                    # mm that a name needs at least
+LABEL = 74.0                    # mm that a name needs at least
 
 # print file, name, how many, plastic; one row of the picture each
 ROWS = (
     (("pack_base", "Pack base", 1, "PETG"), ("pack_lid", "Pack lid", 1, "PETG"), ("pack_plate_print", "Release plate", 1, "PETG"),
      ("ctrl_box", "Box body", 1, "PETG"), ("ctrl_cover", "Battery cover", 1, "PETG"), ("ctrl_lid", "Front lid", 1, "PETG")),
-    (("pack_sled", "Sleds", 4, "PETG"), ("pack_spool", "Spools", 4, "Polycarbonate"), ("pack_catch", "Release levers", 4, "Polycarbonate"),
+    (("pack_sled", "Sleds", 4, "PETG "), ("pack_spool", "Spools", 4, "Polycarbonate"), ("pack_catch", "Release levers", 4, "Polycarbonate"),
      ("pack_red_lever", "Red lever", 1, "Red PETG"), ("hand_guide_print", "Guide", 1, "TPU"), ("ring", "Rings", 4, "TPU"), ("band", "Bands", 4, "TPU")),
 )
 SIZES = {"ring": ("index_19.5x19.7", "middle_19.2x20.2", "ring_17.3x17.8", "little_16.3x14.8"),
@@ -132,14 +133,14 @@ def main():
     mujoco.mj_forward(m, d)
     every = np.vstack([v @ d.body("p%d" % i).xmat.reshape(3, 3).T * MM + d.body("p%d" % i).xpos for i, (_, v, *_) in enumerate(parts)])
     look = (every.max(0) + every.min(0)) / 2
-    s = studio.Studio(m, (2000, 840)).aim((look[0], look[1] + 0.026, 0), 0.90, 90, -56, reach=0.5)
+    s = studio.Studio(m, (studio.WIDE, 840)).aim((look[0], look[1] + 0.014, 0), 1.05, 90, -56, reach=0.5)
     image = s.photo(d, lens=0.0008)
     draw = ImageDraw.Draw(image)
     for title, plastic, at in names:
         x, y = s.where((at[0] * MM, at[1] * MM, 0))
-        draw.text((x, y + 30), title, font=studio.font(25, True), fill=studio.INK, anchor="mm")
-        draw.text((x, y + 58), plastic.replace("Red ", ""), font=studio.font(20), fill=studio.SOFT, anchor="mm")
-    image.save(PICTURE, optimize=True)
+        draw.text((x, y + 30), title, font=studio.font(studio.MID, True), fill=studio.INK, anchor="mm")
+        draw.text((x, y + 63), plastic.replace("Red ", "").strip(), font=studio.font(studio.SMALL), fill=studio.SOFT, anchor="mm")
+    studio.save(image, PICTURE)
     print("%.0f s" % (time.time() - t0))
 
 

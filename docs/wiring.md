@@ -2,7 +2,7 @@
 
 ![Front and back of the circuit board, colored by motor current](../media/circuit_board.png)
 
-*[Current simulation](../analysis/board-current/README.md) in scikit-fem with all four motors pulling. Names are the ones printed on the board. Grey copper carries no motor current.*
+*[Current simulation](../analysis/board-current/README.md) in scikit-fem with all four motors pulling. The small names under the plugs are printed on the board. Blue-grey copper carries no motor current.*
 
 [`config.py`](../firmware/config.py) and [`connections.txt`](../pcb/rev3/connections.txt) are the source of this page.
 
