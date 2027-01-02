@@ -16,11 +16,6 @@ The glove bends the middle joint of each finger with a tendon that a small motor
 
 *[Grip simulation](../analysis/grip-sim/README.md) in MuJoCo with the glove's real parts on the hand.*
 
-```mermaid
-flowchart LR
-    A[Motor] --> B[Spool] --> C[Cross pin] --> D[Housing] --> E[Ring] --> F["Over the band"] --> G["Back to the ring: bead and knot"]
-```
-
 1. An N20 gearmotor turns a spool about as thick as a pencil. The spool winds in the tendon at about 32 N, and at up to 37 N.
 2. The tendon leaves the pack inside a housing, which is a close-wound spring with a PTFE tube inside. It works like a bike brake cable, so wrist position has little effect on the pull.
 3. The housing ends at a soft TPU ring near the base of the finger.
@@ -57,7 +52,6 @@ The box sits behind the motor pack and holds the battery and one custom board. T
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     [*] --> Ready: hand open for 2 s
     Ready --> Pull: two fingers press
     Pull --> Hold: target force reached

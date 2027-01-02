@@ -54,10 +54,9 @@ This repository holds the complete design: CAD, circuit board, firmware, bill of
 
 ```mermaid
 flowchart LR
-    S["Force sensors (8x)"] --> P["Pico 2"] --> M["Gearmotors (4x)"] --> W["Spools"] --> T["Tendons"] --> F["Middle joints"]
-    F -. grip force .-> S
-    L["Red lever"] == frees the tendons ==> T
-    L -. cuts the power .-> M
+    S[Force sensors] --> P[Pico 2] --> M[Gearmotors] --> T[Tendons] --> F[Fingers]
+    R[Red lever] -- cuts the power --> M
+    R -- lets go --> T
 ```
 
 - **Tendons.** Each motor turns a printed spool that winds in one finger's tendon. The tendon runs through a spring housing, like a bike brake cable, to a soft ring near the base of the finger. From there it crosses a band on the middle segment and returns to the ring. Winding it in bends the middle joint.
@@ -65,9 +64,15 @@ flowchart LR
 - **Holding.** At the target force the motors stop and their gears hold the tendons. If one slips, the firmware pulls it tight again.
 - **Release.** Opening the hand unwinds the tendons. The red lever does the same by hand: it lets the housings slide back, which makes all four tendons slack even with a dead battery.
 
-| Inside the motor pack | The red lever |
-|---|---|
-| ![The open motor pack with its parts named](media/motor_pack.png) | ![Film of the release: the red lever flips, the sleds run forward and the tendons go slack](media/release.webp) |
+![The open motor pack with its parts named](media/motor_pack.png)
+
+*[Motor pack simulation](analysis/pack-sim/README.md) in MuJoCo with all four motors pulling.*
+
+<div align="center">
+<img src="media/release.webp" alt="Film of the release: the red lever flips, the sleds run forward and the tendons go slack" width="85%">
+</div>
+
+*The same simulation as a film: the motors pull, the gears hold, and the red lever lets go.*
 
 Read on in [How It Works](docs/how-it-works.md) and [Design Decisions](docs/design-decisions.md).
 
