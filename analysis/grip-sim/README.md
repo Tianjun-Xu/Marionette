@@ -6,8 +6,7 @@ Physics simulation of a hand wearing the glove, in [MuJoCo](https://mujoco.org/)
 
 *One grip at 40% effort with steady knuckles. In this one the glove adds 54 N. The median over eight positions is 52 N.*
 
-> [!WARNING]
-> Every number here is simulated. The hand's strength, the friction and the skin are assumptions. Nothing has been measured on a real glove.
+All numbers here are simulated. The hand's strength, the friction and the skin are assumptions.
 
 - [Quick Start](#quick-start)
 - [Files](#files)

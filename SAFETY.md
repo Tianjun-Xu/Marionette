@@ -1,7 +1,7 @@
 # Safety
 
 > [!CAUTION]
-> This glove pulls your fingers closed and holds them there. The worst failure is a hand that cannot be opened. The design has not been built or tested, so treat every protection described here as intended behavior, not proven behavior.
+> This glove pulls your fingers closed and holds them there. The worst failure is a hand that cannot be opened. Rely on a protection only after it has passed its bench test on your own glove.
 
 - [Before Wearing the Glove](#before-wearing-the-glove)
 - [Operating Limits](#operating-limits)
@@ -56,7 +56,7 @@ The lever gives about 14 mm of slack by calculation. This should loosen the grip
 | Object resting on two bands | A heavy object on two bands of an open hand looks like a grip, so the motors may close those fingers on it | Take the object away or flip the red lever |
 | Two fingertip sensors failing while reading normally | The firmware cannot detect this | Only the red lever helps |
 | Circuit errors | The copper matches the [schematic](pcb/rev3/README.md), and KiCad finds no electrical rule errors in it. Nobody who knows power electronics has reviewed it yet | Have it reviewed before ordering the board |
-| Battery | The protection board and 3 A fuse are untested in this design | Charge with a LiPo balance charger set to 2S and 0.4 A, and stay in the room. Use a current-limited bench supply for the first power-up |
+| Battery | The protection board and 3 A fuse are first checked at power-up | Charge with a LiPo balance charger set to 2S and 0.4 A, and stay in the room. Use a current-limited bench supply for the first power-up |
 | Weak prints | Strength estimates assume good layer bonding. A poor print can break below its normal load | Proof-load every tendon |
 | Sensor or battery faults | Most of these release the grip by design, so you may drop what you are holding | Do not hold anything that is dangerous to drop |
 

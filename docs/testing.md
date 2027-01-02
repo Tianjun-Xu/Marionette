@@ -1,6 +1,6 @@
 # Testing
 
-Simulated, calculated and measured results are kept apart. Nothing has been measured on hardware yet.
+Simulated, calculated and measured results are kept apart. Hardware results are added as the tests are done.
 
 | Area | Method | Status |
 |---|---|---|
@@ -9,7 +9,7 @@ Simulated, calculated and measured results are kept apart. Nothing has been meas
 | Circuit board | Layout compared with the netlist | Matches. Circuit design not reviewed |
 | Emergency release | Simulation | All four tendons go slack |
 | Firmware | PC with simulated hardware | Passes |
-| Real hardware | – | **Not tested** |
+| Real hardware | [Hardware test plan](#hardware-test-plan) | In progress |
 
 - [Grip Force](#grip-force)
 - [CAD Fit](#cad-fit)

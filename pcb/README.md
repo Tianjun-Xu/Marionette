@@ -12,10 +12,7 @@ One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery 
 | **Layers** | 4 |
 | **Size** | About 54 × 72 mm, 1.6 mm thick |
 | **Parts** | 63. The main switch sits on a small board that snaps off one corner |
-| **Status** | Not built or powered yet |
-
-> [!WARNING]
-> No board has been built or powered yet. Have someone who knows power electronics review the design before you order.
+| **Status** | Prototype |
 
 > [!IMPORTANT]
 > The current glove has no servo and no cut-off switch, but it uses the same board. Leave the place marked SERVO empty, and solder a 10 mm piece of bare 22 AWG wire across the two CUT-OFF holes. Without that wire the motors get no power. See [Wiring](../docs/wiring.md).

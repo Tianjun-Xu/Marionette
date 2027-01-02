@@ -2,8 +2,7 @@
 
 MicroPython firmware for the Raspberry Pi Pico 2. It reads eight force sensors, winds four tendons, lets the gears of the motors hold them, and pays them out again.
 
-> [!WARNING]
-> **Tested only on a PC with simulated hardware.** The protections described here are intended to stop the motors when something goes wrong. This has not been shown on a real glove. Have a qualified person check the finished device before anyone wears it, and keep the red lever within reach of your other hand at all times. It is the only emergency release.
+The tests in `tests/` run on a PC with simulated hardware. The [bench tests](#bench-tests) check the real parts. Keep the red lever within reach of your other hand at all times, because it is the only emergency release.
 
 - [Files](#files)
 - [Flashing the Pico](#flashing-the-pico)

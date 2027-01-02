@@ -4543,5 +4543,5 @@
 (instances (project "glove_board" (path "/4b15dfc2-220b-52af-84f2-3ddc701f8b4b" (reference "#FLG07") (unit 1)))))
 (global_label "VINT3" (shape passive) (at 312.42 250.19 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6960a8b4-c0b2-5c55-983e-608a5e3f89d2"))
 (text "Parts and nets are the same as on the board. Every label is a net: pins with the same label are joined." (exclude_from_sim no) (at 15 272.00 0) (effects (font (size 1.5 1.5)) (justify left)) (uuid "ed50aea8-db6a-5b37-a27c-30205b87cbf3"))
-(text "The lid board (J_LID2, SW1) snaps off and is joined to J_LID by two wires. Not built or powered yet." (exclude_from_sim no) (at 15 276.00 0) (effects (font (size 1.5 1.5)) (justify left)) (uuid "33afc158-2aee-52cd-820a-e25b24a5529f"))
+(text "The lid board (J_LID2, SW1) snaps off and is joined to J_LID by two wires." (exclude_from_sim no) (at 15 276.00 0) (effects (font (size 1.5 1.5)) (justify left)) (uuid "33afc158-2aee-52cd-820a-e25b24a5529f"))
 (sheet_instances (path "/" (page "1"))))

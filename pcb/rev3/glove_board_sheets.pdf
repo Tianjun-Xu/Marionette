@@ -4989,7 +4989,7 @@ endobj
 <</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 11 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>>>
 endobj
 13 0 obj
-<</Length 7399>>
+<</Length 7326>>
 stream
 BT /F2 15.0 Tf 42.52 751.18 Td (Parts for one board) Tj ET
 BT /F2 9.0 Tf 42.52 728.50 Td (No.) Tj ET
@@ -5137,7 +5137,7 @@ BT /F1 8.5 Tf 42.52 201.26 Td (2) Tj ET
 BT /F1 8.5 Tf 70.87 201.26 Td (ZH plug socket, 5-way, side entry, S5B-ZR) Tj ET
 BT /F1 8.5 Tf 354.33 201.26 Td () Tj ET
 BT /F1 8.0 Tf 416.69 201.26 Td (JLR JMI) Tj ET
-BT /F1 9.0 Tf 42.52 175.75 Td (Not built or powered yet. Have someone qualified check the design first. Check module sizes on page 1 before ordering.) Tj ET
+BT /F1 9.0 Tf 42.52 175.75 Td (Check module sizes on page 1 before ordering.) Tj ET
 endstream
 endobj
 14 0 obj
@@ -5159,8 +5159,8 @@ xref
 0000231069 00000 n 
 0000302755 00000 n 
 0000302878 00000 n 
-0000310328 00000 n 
+0000310255 00000 n 
 trailer<</Size 15/Root 1 0 R>>
 startxref
-310451
+310378
 %%EOF

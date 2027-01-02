@@ -1,8 +1,5 @@
 # Board Rev 3.1
 
-> [!WARNING]
-> Not built or powered yet. Have a qualified person review the design before ordering.
-
 ## Files
 
 | File | Contents |

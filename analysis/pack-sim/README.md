@@ -6,8 +6,7 @@ Physics simulation of the motor pack in [MuJoCo](https://mujoco.org/): four moto
 
 *MuJoCo, full pull on all four tendons. The lid is left out and the release plate is drawn see-through.*
 
-> [!WARNING]
-> Every number here is simulated. Friction, springs and the force the gears hold are estimates. The release test in [steps 19 to 22](../../docs/assembly.md#step-19-put-the-release-test-together) decides.
+All numbers here are simulated. Friction, springs and the force the gears hold are estimates. The release test in [steps 19 to 22](../../docs/assembly.md#step-19-put-the-release-test-together) decides.
 
 ## Quick Start
 

@@ -93,7 +93,7 @@ G={'BATTERY AND MAIN SWITCH':(15,20,[('J_BAT',20,20),('F1',45,20),('Q1',72,22),(
    ('U3',20,118),('RS_A3',46,95),('RS_B3',60,95),('C_VCP3',46,122),('C_VINT3',60,122),('C_VM3',74,122),('J_M3',46,148),('J_M4',72,148)]),
  'TEST POINTS':(15,230,[('TP_'+n,10+15*i,18) for i,n in enumerate(('VSW','VM','5V','3V3','GND','M1A','M1B','M2A','M2B','M3A','M3B','M4A','M4B'))])}
 FLAGS=('GND','VM','VSYS','BATN','VSW','VINT2','VINT3'); NOTES=('Parts and nets are the same as on the board. Every label is a net: pins with the same label are joined.',
- 'The lid board (J_LID2, SW1) snaps off and is joined to J_LID by two wires. Not built or powered yet.')
+ 'The lid board (J_LID2, SW1) snaps off and is joined to J_LID by two wires.')
 snap=lambda v:round(v/1.27)*1.27
 def build():
     P=parts(); used={}; body=[]; placed=set(); nets=set()

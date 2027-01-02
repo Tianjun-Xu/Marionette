@@ -2,8 +2,7 @@
 
 Step-by-step build of the glove, motor pack and electronics box, including the bench tests.
 
-> [!WARNING]
-> No one has built this design yet, so expect to find mistakes in these steps. Read [SAFETY.md](../SAFETY.md) before you start.
+Read [SAFETY.md](../SAFETY.md) before you start. If a step is wrong or unclear, please [report it](../CONTRIBUTING.md).
 
 ## Overview
 

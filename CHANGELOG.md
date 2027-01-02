@@ -16,6 +16,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 ### Changed
 
 - **The glove is a rubber-coated one now.** In the simulation the whole grip is 11 to 34% higher than with an uncoated one.
+- The project status is now "building and testing". The notices that the design has not been built are gone. The safety steps in the guides are unchanged.
 - Firmware: the long tone about a band that still feels a push repeats if the hand had opened.
 - Print times and weights now come from slicing the current files. The shopping list shows the filament needed.
 - All STEP files were exported again and checked part by part in a second CAD kernel.

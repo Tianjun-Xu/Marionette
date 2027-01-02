@@ -1,10 +1,10 @@
 # Contributing
 
-This is a research prototype that nobody has built yet. Reports and corrections are welcome, whatever their size.
+This is a research prototype that is being built and tested. Reports and corrections are welcome, whatever their size.
 
 ## Most Useful Contributions
 
-1. **Bench measurements.** Three numbers decide how well the glove works, and none has been measured:
+1. **Bench measurements.** Three numbers decide how well the glove works, and measurements of them are still needed:
    - Tendon friction in its housing ([step 18](docs/assembly.md#step-18-make-and-squeeze-the-housings))
    - The load that one unpowered motor holds ([step 23](docs/assembly.md#step-23-test-what-one-motor-holds))
    - Whether the release test passes ([steps 19 to 22](docs/assembly.md#step-19-put-the-release-test-together))

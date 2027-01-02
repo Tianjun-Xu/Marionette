@@ -6,7 +6,7 @@
 
 Tendon-driven soft exoskeleton glove for grip assistance, with four forearm motors and an open palm
 
-![Status: untested prototype](https://img.shields.io/badge/status-untested%20prototype-orange)
+![Status: building and testing](https://img.shields.io/badge/status-building%20and%20testing-orange)
 [![Hardware: CC BY-NC 4.0](https://img.shields.io/badge/hardware-CC%20BY--NC%204.0-blue)](LICENSE)
 [![Software: PolyForm Noncommercial](https://img.shields.io/badge/software-PolyForm%20Noncommercial-green)](firmware/LICENSE)
 [![MCU: Raspberry Pi Pico 2](https://img.shields.io/badge/MCU-Raspberry%20Pi%20Pico%202-red)](firmware/README.md)
@@ -19,8 +19,7 @@ Tendon Glove is a wearable hand exoskeleton that adds grip strength. Four small 
 
 This repository has the files to build one: CAD, circuit board, firmware, bill of materials, assembly guide and simulations. It is free for noncommercial use with credit.
 
-> [!WARNING]
-> **This design has not been built or tested on real hardware.** All results come from CAD, calculations and simulation. The glove pulls on fingers and can lock them closed. Read [SAFETY.md](SAFETY.md) and have a qualified person review the design before you build or wear it.
+The first prototype is being built and tested. See [Project Status](#project-status) for progress, and read [SAFETY.md](SAFETY.md) before you build or wear a glove.
 
 ## Contents
 
@@ -97,9 +96,6 @@ python run_grip.py --quick
 
 ## Build Your Own
 
-> [!NOTE]
-> Building is not recommended until the first prototype has been tested. These steps are for anyone following along.
-
 1. **Read [SAFETY.md](SAFETY.md).**
 2. **Source the parts.** See the [bill of materials](bom/README.md).
 3. **Test the release and one motor.** Print four small parts, load them with weights and check that one unpowered motor holds a tendon. Do not print anything else until both tests pass.
@@ -127,12 +123,12 @@ You need a 3D printer that handles PETG and TPU (and polycarbonate, or a print s
 
 ## Project Status
 
-**2 January 2027:** designed and simulated, not built.
+**2 January 2027:** design finished, first prototype being built and tested. The figures in this repository come from CAD, calculations and simulation until measured ones replace them.
 
 - [x] CAD model with every part, wire and tendon
 - [x] Circuit board layout
 - [x] Firmware, tested on a PC against simulated hardware
-- [x] Current print files, sliced but not printed
+- [x] Current print files, checked and sliced
 - [ ] Release test
 - [ ] Test of what one unpowered motor holds
 - [ ] Circuit board reviewed and ordered

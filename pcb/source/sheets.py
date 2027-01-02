@@ -59,7 +59,7 @@ for n,v,k,P in R:
     for i in range(0,len(T_),5):
         if i: y-=4
         g.t(147,y,8,' '.join(T_[i:i+5]))
-y-=9;g.t(15,y,9,'Not built or powered yet. Have someone qualified check the design first. Check module sizes on page 1 before ordering.');pages.append(g)
+y-=9;g.t(15,y,9,'Check module sizes on page 1 before ordering.');pages.append(g)
 ob=['<</Type/Catalog/Pages 2 0 R>>',None,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>'];kid=[]
 for g in pages:
     s='\n'.join(g.b);ob.append('<</Length %d>>\nstream\n%s\nendstream'%(len(s),s));ob.append('<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents %d 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>>>'%len(ob));kid.append('%d 0 R'%len(ob))

@@ -4,8 +4,7 @@ Second opinion on all fourteen strength tests in `cad/source/test_*.test.txt`, a
 
 ![Stress in the spool and in the front of the sled](../../media/part_stress.png)
 
-> [!WARNING]
-> Every load reaches the target of 2, but the layer strength is assumed. The proof load in [step 49](../../docs/assembly.md#step-49-one-finger-proof-load-the-tendon) of the assembly guide decides.
+Every load reaches the target of 2, but the layer strength is assumed. The proof load in [step 49](../../docs/assembly.md#step-49-one-finger-proof-load-the-tendon) of the assembly guide decides.
 
 ## Usage
 
