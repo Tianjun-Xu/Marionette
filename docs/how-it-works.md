@@ -4,6 +4,8 @@ The glove bends the middle joint of each finger with a tendon that a small motor
 
 ![The glove with its parts named](../media/overview.png)
 
+*[Grip simulation](../analysis/grip-sim/README.md) in MuJoCo, 40 mm handle, all motors pulling.*
+
 - [Tendon Path](#tendon-path)
 - [Motor Pack](#motor-pack)
 - [Electronics](#electronics)
@@ -44,25 +46,17 @@ There are two ways to release:
 
 ## Electronics
 
-![The open electronics box with its parts named](../media/electronics_box.png)
+![Front and back of the circuit board, colored by motor current](../media/circuit_board.png)
+
+*[Current simulation](../analysis/board-current/README.md) in scikit-fem with all four motors pulling.*
 
 The box sits behind the motor pack and holds the battery and one custom board. The board carries the Pico 2, two motor driver chips, the sensor multiplexer, the battery protection and every plug. See [Circuit Board](../pcb/README.md) and [Wiring](wiring.md).
 
 ## Control
 
-```mermaid
-stateDiagram-v2
-    [*] --> Ready: hand open for 2 s
-    Ready --> Pull: two fingers press
-    Pull --> Hold: target force reached
-    Hold --> Pull: squeeze grows, or a tendon slips
-    Hold --> Ease: squeeze eases
-    Ease --> Hold: help matches again
-    Pull --> Release: hand opens
-    Hold --> Release: hand opens
-    Ease --> Release: hand opens
-    Release --> Ready: tendons slack
-```
+![Grip force and tendon pull while the wearer squeezes, eases off and opens the hand](../media/session.png)
+
+*The glove's own firmware on the [simulated hand](../analysis/grip-sim/README.md#firmware) in MuJoCo, 40 mm handle. It takes a squeeze of 140 N to 189 N. When the wearer eases off to 82 N, 120 N are left with the glove, and the tendons are slack soon after the hand opens.*
 
 | Phase | What the firmware does |
 |---|---|

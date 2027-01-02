@@ -136,22 +136,9 @@ Switch the glove off before taking it off. While it is READY, a sleeve or a bag 
 
 ### States
 
-```mermaid
-stateDiagram-v2
-    [*] --> OFF: power on
-    OFF --> READY: hand open for 2 s
-    READY --> CLOSING: two fingers press
-    CLOSING --> HOLDING: target reached
-    HOLDING --> CLOSING: harder squeeze, easing off or a slip
-    CLOSING --> RELEASING: hand opens
-    HOLDING --> RELEASING: hand opens
-    RELEASING --> READY: tendons slack
-    RELEASING --> OFF: long hold, low battery or 10 grips
-    READY --> OFF: 5 minutes without a grip
-    CLOSING --> FAULT: fault
-    HOLDING --> FAULT: fault
-    FAULT --> OFF: switch off and on, or reset
-```
+![Grip force and tendon pull while the wearer squeezes, eases off and opens the hand](../media/session.png)
+
+*The glove's own firmware on the [simulated hand](../analysis/grip-sim/README.md#firmware) in MuJoCo, 40 mm handle. It takes a squeeze of 140 N to 189 N. When the wearer eases off to 82 N, 120 N are left with the glove, and the tendons are slack soon after the hand opens.*
 
 | State | Motors | Exits when |
 |---|---|---|

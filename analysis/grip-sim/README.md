@@ -26,6 +26,7 @@ python run_skin.py       # slippery and grippy gloves, about three minutes
 python run_release.py    # red lever, a few seconds
 python run_sessions.py   # the real firmware on the simulated hand, about four minutes
 python run_adaptive.py   # light to firm squeezes, and easing off, about four minutes
+python run_session.py    # one session with the firmware from start to release, half a minute
 python worn.py           # one grip with the glove's real parts on the hand, half a minute
 python pictures.py       # draws that grip, about eight minutes
 ```
@@ -44,6 +45,7 @@ python pictures.py       # draws that grip, about eight minutes
 | `run_release.py` | How much tendon must come free before the hand is let go |
 | `run_program.py` | Connects the firmware in `firmware/` to the simulated hand |
 | `run_sessions.py` | Many grips with the firmware |
+| `run_session.py` | One session with the firmware: squeeze, hold, ease off, let go |
 | `run_adaptive.py` | How the firmware's help follows the wearer's own squeeze |
 | `worn.py` | One grip with the CAD model's parts on the hand, housings that bend and a thumb. Needs `gmsh`, `pyvista` and `matplotlib` too |
 | `pictures.py` | Pictures and a film of that grip, with the knit glove on the hand. Needs the same packages as `worn.py` |
@@ -171,7 +173,18 @@ After easing, the help can stay higher than intended, because friction in the ho
 
 ### Firmware
 
-The firmware ran on the simulated hand in 72 grips: 40, 50 and 70 mm handles, four positions, three efforts, with and without steady knuckles. In half of them the wearer eases off to half the squeeze.
+![Grip force and tendon pull while the wearer squeezes, eases off and opens the hand](../../media/session.png)
+
+*One session on a 40 mm handle with steady knuckles. The colored bands are the states of the firmware.*
+
+| Moment | Same squeeze without the glove | With the glove |
+|---|---|---|
+| Firm squeeze, held | 140 N | 189 N |
+| Eased off | 82 N | 120 N |
+
+The firmware notices the open hand after 0.5 s, and it is ready for the next grip 2.6 s later.
+
+The firmware also ran on the simulated hand in 72 grips: 40, 50 and 70 mm handles, four positions, three efforts, with and without steady knuckles. In half of them the wearer eases off to half the squeeze.
 
 | Result | Count |
 |---|---|

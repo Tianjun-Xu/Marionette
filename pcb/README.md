@@ -6,8 +6,6 @@
 
 One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery protection and connectors. It fills the electronics box next to the battery.
 
-![The open electronics box with its parts named](../media/electronics_box.png)
-
 | | |
 |---|---|
 | **Current version** | Rev 3.1 |

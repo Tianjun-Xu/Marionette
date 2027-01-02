@@ -1,6 +1,8 @@
 # Printing the Parts
 
-![Every printed part of the glove with its material](../media/printed_parts.png)
+![Every printed part standing on the simulated print bed](../media/printed_parts.png)
+
+*[Drop test](../analysis/print-bed/README.md) in MuJoCo, with every print file at rest on the bed.*
 
 The print files are in [`cad/print/`](../cad/print/README.md). They match the design as of 2 January 2027, and each one already lies the right way up.
 
@@ -70,6 +72,7 @@ Print orientations are in [steps 26 to 30](assembly.md#measure-and-print) of the
 
 ## Tips
 
+- **Mind the tall parts.** In a [drop test](../analysis/print-bed/README.md) in MuJoCo every part lands and stays within 0.05° of the way it is printed. The tall, thin parts tip first when the bed is tilted: the battery cover at 6°, the pack lid at 7°, the pack base and the box body at 8°. Give these good bed adhesion.
 - **Print matching parts as a pair.** Use the same printer and filament for the pack base and lid, and for the box body and battery cover.
 - **Use the `_print` versions** of the release plate and the back-of-hand guide. They include a foot that is removed after printing.
 - **Print the rings and bands last,** with dry TPU. Bend one hard. If the layers peel, print it again.

@@ -10,10 +10,11 @@ The simulations behind the numbers and pictures in this repository. They read th
 | [`pack-sim/`](pack-sim/README.md) | Motors, gears and the release inside the motor pack | [MuJoCo](https://mujoco.org/) | About a minute |
 | [`part-stress/`](part-stress/README.md) | Stress in the printed parts | [gmsh](https://gmsh.info/), [scikit-fem](https://github.com/kinnala/scikit-fem) | One to three minutes per test |
 | [`board-current/`](board-current/README.md) | Motor current in the circuit board's copper | [scikit-fem](https://github.com/kinnala/scikit-fem) | Under a minute |
+| [`print-bed/`](print-bed/README.md) | Whether every print file stands on the bed the way it is printed | [MuJoCo](https://mujoco.org/) | About a minute |
 | [`power-cut/`](power-cut/README.md) | Red lever switching the power off | [ngspice](https://ngspice.sourceforge.io/) | Seconds |
 | [`grip-force/`](grip-force/README.md) | Older grip-force calculation, design as of 22 December 2026 | Python | Seconds |
 
-Three files are shared: `cad_parts.py` turns the CAD model into meshes, `studio.py` gives all pictures the same light, labels and chart style, and `parts.py` draws the printed parts and the electronics box.
+Two files are shared: `cad_parts.py` turns the CAD model into meshes, and `studio.py` gives all pictures the same light, labels and chart style.
 
 ## Main Results
 
@@ -25,19 +26,21 @@ Three files are shared: `cad_parts.py` turns the CAD model into meshes, `studio.
 | How hard is the lever to lift? | 2.9 to 5.8 N with a fingertip, depending on the friction |
 | Do the printed parts hold? | All 14 tests reach a safety factor of 2 in the CAD program and in a second solver with weaker layers. The lowest are 2.16 and 2.03 |
 | Does the red lever cut the power? | Motor current is gone after about 20 ms, with no voltage spike |
+| Do the print files stand on the bed? | All 28 parts come to rest within 0.05° of the way they are printed |
 | Is the board's copper wide enough? | It loses at most 100 mV with all motors pulling |
 
 These are simulated results. The one measurement that would improve them most is the friction of a tendon inside its own housing, and [step 18](../docs/assembly.md#step-18-make-and-squeeze-the-housings) of the assembly guide describes a simple way to take it.
 
 ## Pictures
 
-Every picture in the documentation is drawn by one of these scripts, from a simulation or from the design files. Run the script again after a change to the design.
+Every picture in the documentation is the result of one of these simulations. Run the script again after a change to the design.
 
 | Picture in `media/` | Script |
 |---|---|
 | `glove.png`, `overview.png`, `fingers.png`, `sim_hand.png`, `grip.webp` | `grip-sim/pictures.py` |
 | `motor_pack.png`, `red_lever.png`, `release.webp` | `pack-sim/pictures.py` |
-| `printed_parts.png`, `electronics_box.png` | `parts.py` |
+| `printed_parts.png` | `print-bed/drop_test.py` |
+| `session.png` | `grip-sim/run_session.py` |
 | `adaptive_help.png` | `grip-sim/run_adaptive.py` |
 | `pack_release.png` | `pack-sim/run_release.py` |
 | `part_stress.png` | `part-stress/picture.py` |

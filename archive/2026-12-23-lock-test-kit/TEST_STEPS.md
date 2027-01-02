@@ -2,7 +2,7 @@
 
 This is the first bench test. It shows whether the lock holds and whether the emergency release lets go. Don't print the motor pack until it passes. Have someone qualified check the design and this setup before you load it.
 
-`test_piece_labels.png` shows where everything is. Everything in `old-do-not-print` is replaced: don't use it. The same steps are in Build it, from "Print the three lock test files" on.
+Everything in `old-do-not-print` is replaced: don't use it.
 
 ## Print (PETG, 0.4 mm nozzle, 0.12 mm layers, 6 walls, 100 % infill)
 

@@ -52,12 +52,7 @@ This repository holds the complete design: CAD, circuit board, firmware, bill of
 
 ![The glove with its parts named](media/overview.png)
 
-```mermaid
-flowchart LR
-    S[Force sensors] --> P[Pico 2] --> M[Gearmotors] --> T[Tendons] --> F[Fingers]
-    R[Red lever] -- cuts the power --> M
-    R -- lets go --> T
-```
+*[Grip simulation](analysis/grip-sim/README.md) in MuJoCo, 40 mm handle, all motors pulling.*
 
 - **Tendons.** Each motor turns a printed spool that winds in one finger's tendon. The tendon runs through a spring housing, like a bike brake cable, to a soft ring near the base of the finger. From there it crosses a band on the middle segment and returns to the ring. Winding it in bends the middle joint.
 - **Control.** While the tendon is still slack, the firmware learns how hard the wearer squeezes. It then aims to add half of that, tightens when the squeeze grows, and pays out tendon when it eases.
@@ -136,7 +131,9 @@ python -m unittest discover -s tests -p "test_[abfgpw]*.py"
 
 ## Build Your Own
 
-![Every printed part with its material](media/printed_parts.png)
+![Every printed part standing on the simulated print bed](media/printed_parts.png)
+
+*[Drop test](analysis/print-bed/README.md) in MuJoCo: every print file falls onto the bed and comes to rest the way it is printed.*
 
 | | Step | Guide |
 |---|---|---|

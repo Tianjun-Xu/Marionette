@@ -2,6 +2,8 @@
 
 ![The glove with its parts named](../media/overview.png)
 
+*[Grip simulation](../analysis/grip-sim/README.md) in MuJoCo, 40 mm handle, all motors pulling.*
+
 ## Guides
 
 Read them in this order.

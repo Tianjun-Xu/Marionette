@@ -2,9 +2,9 @@
 
 STL files for every printed part, in millimeters. They match the design as of 2 January 2027.
 
-![Every printed part of the glove with its material](../../media/printed_parts.png)
+![Every printed part standing on the simulated print bed](../../media/printed_parts.png)
 
-*The files of this folder, each lying the way it is printed.*
+*The files of this folder in a [drop test](../../analysis/print-bed/README.md) in MuJoCo. Each one comes to rest the way it is printed.*
 
 Each file already lies the right way up, and the strength figures count on that direction of the layers. An STL carries no settings, so enter these in your slicer:
 

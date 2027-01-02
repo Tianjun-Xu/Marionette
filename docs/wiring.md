@@ -4,8 +4,6 @@
 
 *[Current simulation](../analysis/board-current/README.md) in scikit-fem with all four motors pulling. Names are the ones printed on the board. Grey copper carries no motor current.*
 
-![The open electronics box with its parts named](../media/electronics_box.png)
-
 [`config.py`](../firmware/config.py) and [`connections.txt`](../pcb/rev3/connections.txt) are the source of this page.
 
 - [Pin Map](#pin-map)

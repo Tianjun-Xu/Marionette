@@ -12,7 +12,9 @@ All notable changes to this project are listed here. The format is based on [Kee
 - Firmware: the command `measure` finds `TIP_FROM_LINE` and `PALM_N_PER_VOLT` on a dummy finger, and `stream` prints all forces as a table.
 - Firmware: the command `cycle` finds `WIND_CREDIT` for each motor, and `trim` moves a tendon's start by a few millimetres without a new knot. In the simulation, a motor that winds 13% less than assumed moved the tendon by 78 to 87 mm in 60 grips, and by 1 to 3 mm in ten grips once `cycle` had measured it.
 - Grip simulation for smaller and larger hands and for three glove surfaces.
-- **New pictures in one style,** all drawn from the simulations and the design files: cover, labelled overview, motor pack, red lever, printed parts and electronics box, plus two short films of a grip and of a release. `analysis/studio.py` holds the light, the labels and the chart style.
+- **New pictures in one style,** all results of the simulations: cover, labelled overview, motor pack, red lever, and two short films of a grip and of a release. `analysis/studio.py` holds the light, the labels and the chart style.
+- Drop test of every print file on a simulated print bed, in `analysis/print-bed/`.
+- Chart of a whole session with the glove's own firmware on the simulated hand, in `analysis/grip-sim/run_session.py`.
 - Two more cases in the stress picture, and a second panel in the grip chart that shows what the glove adds.
 - [`docs/development.md`](docs/development.md): setup, checks and conventions for changing the design.
 
