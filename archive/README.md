@@ -6,7 +6,6 @@ The current files are in [`cad/`](../cad/README.md), [`docs/`](../docs/README.md
 
 | Folder or file | Contents |
 |---|---|
-| `2026-12-21-concept-page` | First 3D concept. Run `python -m http.server 8765` in the folder to view it |
 | `2026-12-21-research` | Original research report and notes. The current versions are in [`docs/research`](../docs/research/README.md) |
 | `2026-12-22-parts-list` | First parts list, with more detail on where each price came from |
 | `2026-12-23-print-files` | First full set of print files |
