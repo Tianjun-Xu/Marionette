@@ -2,8 +2,7 @@
 
 Old versions, kept for reference.
 
-> [!CAUTION]
-> **Do not print or build from these files.**
+The current files are in [`cad/`](../cad/README.md), [`docs/`](../docs/README.md) and [`pcb/`](../pcb/README.md).
 
 | Folder or file | Contents |
 |---|---|

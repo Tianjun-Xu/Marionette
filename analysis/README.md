@@ -1,6 +1,8 @@
 # Analysis
 
-Calculations and simulations of the glove. All results are estimates until the glove is measured.
+The simulations behind the numbers and pictures in this repository. They read the shapes, circuit and firmware straight from the design files, so they follow every change.
+
+![Film of the simulated hand closing on a handle](../media/grip.webp)
 
 | Folder | What it covers | Tool | Run time |
 |---|---|---|---|
@@ -11,7 +13,7 @@ Calculations and simulations of the glove. All results are estimates until the g
 | [`power-cut/`](power-cut/README.md) | Red lever switching the power off | [ngspice](https://ngspice.sourceforge.io/) | Seconds |
 | [`grip-force/`](grip-force/README.md) | Older grip-force calculation, design as of 22 December 2026 | Python | Seconds |
 
-`cad_parts.py` turns the CAD model into meshes for the pictures. It is used by `grip-sim` and `pack-sim`.
+Three files are shared: `cad_parts.py` turns the CAD model into meshes, `studio.py` gives all pictures the same light, labels and chart style, and `parts.py` draws the printed parts and the electronics box.
 
 ## Main Results
 
@@ -25,20 +27,21 @@ Calculations and simulations of the glove. All results are estimates until the g
 | Does the red lever cut the power? | Motor current is gone after about 20 ms, with no voltage spike |
 | Is the board's copper wide enough? | It loses at most 100 mV with all motors pulling |
 
-A friction measurement for the tendon inside its own housing would improve the grip estimates more than anything else. [Step 18](../docs/assembly.md#step-18-make-and-squeeze-the-housings) of the assembly guide describes a simple one.
+These are simulated results. The one measurement that would improve them most is the friction of a tendon inside its own housing, and [step 18](../docs/assembly.md#step-18-make-and-squeeze-the-housings) of the assembly guide describes a simple way to take it.
 
-## Pictures in the Documentation
+## Pictures
 
-Every picture in the documentation is the result of one of these simulations. Run the script again after a change to the design.
+Every picture in the documentation is drawn by one of these scripts, from a simulation or from the design files. Run the script again after a change to the design.
 
 | Picture in `media/` | Script |
 |---|---|
-| `glove.png` | `grip-sim/cover.py` |
-| `fingers.png`, `sim_hand.png` | `grip-sim/worn.py` |
-| `motor_pack.png`, `red_lever.png`, `red_lever_steps.png`, `pack_release.png` | `pack-sim/run_release.py` |
-| `circuit_board.png`, `circuit_board_inner.png` | `board-current/board_current.py` |
-| `part_stress.png` | `part-stress/picture.py` |
+| `glove.png`, `overview.png`, `fingers.png`, `sim_hand.png`, `grip.webp` | `grip-sim/pictures.py` |
+| `motor_pack.png`, `red_lever.png`, `release.webp` | `pack-sim/pictures.py` |
+| `printed_parts.png`, `electronics_box.png` | `parts.py` |
 | `adaptive_help.png` | `grip-sim/run_adaptive.py` |
+| `pack_release.png` | `pack-sim/run_release.py` |
+| `part_stress.png` | `part-stress/picture.py` |
+| `circuit_board.png`, `circuit_board_inner.png` | `board-current/board_current.py` |
 | `power_cut.png` | `power-cut/picture.py` |
 
 ```bash

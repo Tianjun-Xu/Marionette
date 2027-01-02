@@ -82,7 +82,8 @@ PAINT = (       # first match wins: words in the part's path, colour, which body
 )
 
 
-def build():
+def build(dress=None):
+    """dress(xml) may change the look of the model before it is compiled."""
     base = source("pack_base.part.txt")
     o, R = frame(source("pack.asm.txt"), "pack_frame")
     to_pack = lambda p: (p - o) @ R                                     # arm's axes to the pack's axes
@@ -203,12 +204,12 @@ def build():
     lid = [re.search('name="([^"]*)"', g).group(1) for g in geoms["lid"]]
     line = {f: re.search('name="([^"]*)"', geoms[f + "_tendon"][0]).group(1) for f in FINGERS}
     cover = re.search('name="([^"]*)"', geoms["plate"][0]).group(1)
-    return mujoco.MjModel.from_xml_string(xml, files), lid, line, cover
+    return mujoco.MjModel.from_xml_string(dress(xml) if dress else xml, files), lid, line, cover
 
 
 class Pack:
-    def __init__(self):
-        self.m, self.lid, self.line, self.cover = build()
+    def __init__(self, dress=None):
+        self.m, self.lid, self.line, self.cover = build(dress)
         self.d = mujoco.MjData(self.m)
         m = self.m
         dof = lambda n: m.joint(n).dofadr[0]

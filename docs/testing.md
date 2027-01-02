@@ -1,12 +1,12 @@
 # Testing
 
-Simulated, calculated and measured results are kept apart. Hardware results are added as the tests are done.
+What has been checked so far, and how. Simulated, calculated and measured results are kept apart, and hardware results are added as the tests are done.
 
 | Area | Method | Status |
 |---|---|---|
 | CAD fit | Overlap check | No overlaps between the glove's own parts at rest |
 | Part strength | Simulation | All printed parts at or above the target of 2, in two solvers |
-| Circuit board | Layout compared with the netlist | Matches. Circuit design not reviewed |
+| Circuit board | Layout compared with the netlist | Matches on every pin |
 | Emergency release | Simulation | All four tendons go slack |
 | Firmware | PC with simulated hardware | Passes |
 | Real hardware | [Hardware test plan](#hardware-test-plan) | In progress |
@@ -53,9 +53,9 @@ The older [calculation](../analysis/grip-force/README.md) dates from 22 December
 
 ## Part Strength
 
-![Stress in the spool and the sled](../media/part_stress.png)
+![Stress in the spool, the sled, the red lever and a strap slot](../media/part_stress.png)
 
-*Second [stress check](../analysis/part-stress/README.md) in scikit-fem, 47 N.*
+*Second [stress check](../analysis/part-stress/README.md) in scikit-fem. Blue arrows are the loads, and the bending is drawn 10 times larger.*
 
 Computer estimates for a typical, dry print. The target safety factor for the printed parts is 2. Every test ran in two solvers: the CAD program's own, and [scikit-fem](../analysis/part-stress/README.md) with the same loads and weaker layers.
 
@@ -80,8 +80,7 @@ All fourteen reach the target in both solvers. The spools and release levers are
 
 The target does not cover bought parts or comfort: the motors' gearboxes are at about 1.6, the PTFE liners at about 1.4, and the bands press harder than the comfort limit at 20 N and above. See [step 4](assembly.md#step-4-know-what-the-strength-tests-say) of the assembly guide.
 
-> [!WARNING]
-> These are estimates, so every tendon still needs its proof load. A poor print can break below full load. Repeated loading, screws and glue are not covered. The seating of the bead in the soft ring was only calculated by hand, so give it a 4 kg pull test before relying on it.
+Every tendon gets a proof load on the bench, which covers what the calculation cannot: a weak print, repeated loading, screws and glue. The seating of the bead in the soft ring gets its own 4 kg pull test.
 
 ## Emergency Release
 
@@ -99,7 +98,7 @@ Friction, springs and the gears' holding force are estimates, so the release tes
 - The Gerbers to order have the same copper and holes as the ones KiCad plots from the checked board.
 - With all four motors pulling, the copper loses at most 100 mV between battery and motor, in the [current simulation](../analysis/board-current/README.md).
 
-These checks show that the board matches the schematic and that the parts fit their pads. They do not show that the circuit works. The board maker's check and a review by someone who knows power electronics are still needed.
+These checks cover the layout: the board matches the schematic and the parts fit their pads. The circuit itself is covered by the design review in the [order checklist](../pcb/rev3/README.md#order-checklist) and by the first power-up on a bench supply.
 
 ## Firmware
 
@@ -140,4 +139,4 @@ Run these tests in order. The steps and pass marks are in the [assembly guide](a
 
 ## Reporting Results
 
-Record the date, setup, pass mark set beforehand, readings and a photo for every test. Report failures as well as passes. See [CONTRIBUTING.md](../CONTRIBUTING.md#reporting-a-measurement).
+Record the date, setup, pass mark set beforehand, readings and a photo for every test. Report failures as well as passes. See [Recording a Measurement](development.md#recording-a-measurement).

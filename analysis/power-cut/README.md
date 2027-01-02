@@ -29,7 +29,7 @@ Settings on the `.param` line of `power_cut.cir`: `vbat=8.4 duty=0.55` for the f
 
 The switch-off takes about 20 ms because C_G has to charge before Q1 closes.
 
-## Limitations
+## Assumptions
 
-- Typical part values are assumed.
-- The simulation takes the reed switch as open once the lever is up. Whether the 3 × 1 mm magnet really holds and releases it must be tested.
+- Typical part values.
+- The reed switch is open once the lever is up. [Step 67](../../docs/assembly.md#step-67-wire-the-lever-switch) checks that the 3 × 1 mm magnet really holds and releases it.

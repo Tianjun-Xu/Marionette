@@ -31,13 +31,13 @@
 
 If the maker charges the lid board as a second design, order without it and build it on perfboard.
 
-Estimated price: 10 to 25 CAD plus shipping. This is not a quote, so get one first.
+Estimated price: 10 to 25 CAD plus shipping.
 
-## Before You Pay
+## Order Checklist
 
 - [ ] Print page 1 of `glove_board_sheets.pdf` at 100% and place the real modules, plugs and switch on it.
 - [ ] Check every layer in the maker's viewer and read its rule check.
-- [ ] Have a qualified person review the design.
+- [ ] Have the design reviewed by someone who knows power electronics.
 
 ## Assembly Notes
 
@@ -45,10 +45,8 @@ Estimated price: 10 to 25 CAD plus shipping. This is not a quote, so get one fir
 
 - The socket has 4 pins but only the two end pins are used. Board labels: G, X, X, SW. X means leave empty.
 - Use a 4-pin ZH plug with a wire in position 1 (G, ground) and position 4 (SW). Remove the two middle wires.
-- Solder the two wires to G and SW on the lid board. Swapping them does no harm.
-
-> [!WARNING]
-> Do not fit a 2-pin socket at LID. The motor sockets are 2-pin. A motor plugged into LID would hold the glove switched on, and the switch plugged into a motor socket would short a motor driver.
+- Solder the two wires to G and SW on the lid board. Either way around works.
+- Use a 4-pin socket at LID, so that no 2-pin motor plug fits into it.
 
 **Pico 2**
 
@@ -77,4 +75,4 @@ The copper areas in `glove_board.kicad_pcb` are filled. After a change, press <k
 - F1, Q1: moved to the back so the plug can lie flat. The dot on Q1 marks its gate, pin 1.
 - Buzzer holes: 5.25 mm apart and 1.0 mm wide, to fit buzzers with 5 or 5.5 mm pin spacing.
 
-Do not mix rev 2 files with the rev 3 box, or rev 3 files with the rev 2 box.
+Each board fits only the box of its own revision.

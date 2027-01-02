@@ -2,8 +2,6 @@
 
 Step-by-step build of the glove, motor pack and electronics box, including the bench tests.
 
-Read [SAFETY.md](../SAFETY.md) before you start. If a step is wrong or unclear, please [report it](../CONTRIBUTING.md).
-
 ## Overview
 
 | Stage | Steps | Result |
@@ -61,12 +59,9 @@ Steps end with a pass mark where there is something to check. Do not continue un
 
 ### Step 1: Read this before you start
 
-- Have a qualified person check the design before it is used, and again before a hand goes in.
+- Read [SAFETY.md](../SAFETY.md). It has the checks for each stage of the build, the operating limits and the emergency release.
 - The box and pack are finished designs. The rings and bands are drawn for one hand, so measure your own fingers before printing them.
 - Order most parts only after reading [step 12](#step-12-measure-before-you-print-the-box), which lists the sizes to measure. The test prints can go first, but testing them needs a few bought parts and one motor.
-
-> [!WARNING]
-> Until [step 107](#step-107-have-it-checked-before-a-hand-goes-in) is complete, only these may go on your body: the bare glove, calipers on your fingers, the empty pack base and box on their straps, rings and bands tried for fit, housings being measured, and knots being set. Always do this with no battery in, the motor plugs disconnected and nothing pulling.
 
 ### Step 2: Know how much grip to expect
 
@@ -89,11 +84,14 @@ Friction, a bent wrist, worn liners and the gears settling back a little all red
 
 ### Step 3: Keep to these limits
 
-- **Never lift 10 kg.** Start with 2 kg over all four fingers. Only the gears in the motors hold the tendons, and a load that is too heavy slowly pulls them out.
-- **After bench 3, use your measured limit.** Never exceed 6 kg from the middle segments, 2 kg from the fingertips, or a quarter of that on one finger.
-- **Never grip anything fixed, moving or overhead,** such as a railing, a lead or a machine. It can pull the tendons out or keep your hand from opening.
-- **Avoid swings and drops.** Either can double a load. Set heavy objects down before releasing.
-- **Keep holds short.** A full pull presses harder than the level that can stop blood flow. Release if a finger turns pale, cold or numb. The firmware's hold limit is intended to end a long hold.
+| Limit | Value |
+|---|---|
+| First load | 2 kg across all four fingers |
+| Working load | Two thirds of what your own motors hold in [bench 3](#bench-tests-with-weights) |
+| Highest load | 6 kg from the middle segments, 2 kg from the fingertips, a quarter of that on one finger |
+| Hold time | 3 minutes. The firmware then warns and releases |
+
+[SAFETY.md](../SAFETY.md#operating-limits) explains each limit.
 
 ### Step 4: Know what the strength tests say
 
@@ -182,8 +180,7 @@ Most prices are estimates or were read from search pages. Printed parts and fila
 
 **RobotShop** (ca.robotshop.com): E-S Motor "6V 380:1 Micro Metal Gearmotor LP, 36rpm" (4x). The price was not confirmed. Allow about 9.38 each, 37.50 in all, which is what the faster version costs. Shipping is about 12.
 
-> [!IMPORTANT]
-> Check for 380:1, LP (low power), 6 V and a 3 mm D shaft 10 mm long. The faster HP and MP versions draw too much current. The 298:1 version has a weaker gearbox.
+Choose the 380:1 LP (low power) version for 6 V, with a 3 mm D shaft 10 mm long. The board is laid out for its current, not for that of the faster HP and MP versions.
 
 **DigiKey** (digikey.ca): about 43.21. Shipping is about 8.
 
@@ -221,8 +218,7 @@ If the maker charges the lid board as a second design, order the main board alon
 
 ### Step 9: Order the electronics from AliExpress
 
-> [!NOTE]
-> These items were found on search pages and the exact versions are not confirmed. Check the size on each item's page. Item numbers go at the end of the address: `aliexpress.com/item/NUMBER.html`.
+Check the size on each item's page, because sellers change their listings. Item numbers go at the end of the address: `aliexpress.com/item/NUMBER.html`.
 
 All AliExpress orders together cost about 159.46, with shipping of about 6.
 
@@ -336,8 +332,7 @@ PC needs a nozzle of 260 to 280 °C, a bed of about 100 to 110 °C and dry filam
 
 Make all four pins now, plus one spare.
 
-> [!WARNING]
-> Never go under 1.15 mm. Too little of the pin would then hold the ferrule. A pin over 1.25 mm may not release.
+A pin of 1.15 mm or more holds the ferrule, and one of 1.25 mm or less lets it go. Replace a pin that ends up outside this range.
 
 ### Step 16: Make the ferrules
 
@@ -359,8 +354,7 @@ If you only have stainless washers, use acid flux and wash it off well.
 
 In every load test, clamp this plate to the table. The housing's end presses on the washer, and the tendon runs through the hole to the weight or scale.
 
-> [!WARNING]
-> Always use the load plate. Without it, the tendon drags the sled against its thin end stops, which can break.
+The plate takes the load off the sled's thin end stops.
 
 ### Step 18: Make and squeeze the housings
 
@@ -403,8 +397,7 @@ You need the test piece, one release lever, a ferrule on its 10 cm housing, one 
 
 **Pass:** All 20 tries release, each under 0.8 kg. The ferrule slides back at least 12 mm, and the lever never moves by itself.
 
-> [!CAUTION]
-> If this test fails, stop here. The emergency release depends on it.
+If a try fails, fix the cause and repeat all twenty before going on.
 
 ### Step 22: Try the top load
 
@@ -427,8 +420,7 @@ Between grips only the gears in the motors hold the tendons. There is no ratchet
 | Slips between 3.8 and 5 kg | The glove can lose its grip when the power fails |
 | Slips under 3.8 kg | It holds only while the firmware keeps pulling |
 
-> [!CAUTION]
-> If it slips at any load, stop here and do not print the pack. The older version with a ratchet is in [`archive/ratchet-version-2026-12-30`](../archive/ratchet-version-2026-12-30/).
+If it slips at any load, build the version with a ratchet instead. It is in [`archive/ratchet-version-2026-12-30`](../archive/ratchet-version-2026-12-30/).
 
 ## Measure and Print
 
@@ -500,8 +492,7 @@ Print these only after the release test and the motor test pass. The spools and 
 - Red PETG, flat top down, 0.2 mm layers, 4 walls, 100% infill, no supports
 - About 15 min
 
-> [!NOTE]
-> The full CAD assembly contains the assembled versions of the plate and guide. Print the two `_print` files from [`cad/print/`](../cad/print/README.md) instead.
+The full CAD assembly contains the assembled versions of the plate and guide. The files to print are the two that end in `_print`, in [`cad/print/`](../cad/print/README.md).
 
 ### Step 28: Print the box parts
 
@@ -598,8 +589,7 @@ For small hands, use 0.5 mm foam and print the next smaller size.
 
 ### Step 37: Cut and flare the four housings
 
-> [!IMPORTANT]
-> Do this before any tendon goes in, because a later cut would damage it. No battery, and no motors pulling.
+Do this before any tendon goes in, with no battery connected and no motor running.
 
 1. Put the glove on, with the rings lined and slid on without glue. Strap the empty base to your forearm, front edge 28 mm behind the wrist crease.
 2. Let your hand rest, with the fingers a little bent and the wrist straight.
@@ -616,8 +606,7 @@ For small hands, use 0.5 mm foam and print the next smaller size.
 6. At the hand end, which will be glued into the ring, pull the PTFE liner out a few millimeters. Open its end with a warm awl into a lip about 2.8 mm across, and draw it back against the spring's end. The lip keeps the liner from working its way through the ferrule's 1.7 mm hole. Do this before that end is glued into its ring.
 7. Label each housing with its finger.
 
-> [!WARNING]
-> This spare length is the way the red lever lets the tendons out. With a housing that is too short, the lever frees the finger only partly. If the last row shows less than 18 mm, make a new, longer housing.
+This spare length is what the red lever pays out. If the last row shows less than 18 mm, make a new, longer housing.
 
 ## The Four Motor Sleds
 
@@ -636,11 +625,10 @@ For small hands, use 0.5 mm foam and print the next smaller size.
 1. Cut 90 cm of braided line.
 2. Push one end through the cross hole in the thick collar, from the narrow side to the wide recess.
 3. Tie one overhand knot and melt the end to a small bead. Pull it into the recess with a drop of super glue. Nothing may stand above the collar.
-4. Wind two turns on the collar, side by side and never crossed.
+4. Wind two turns on the collar, side by side.
 5. Mark the tendon with a pen where it leaves the second turn.
 
-> [!WARNING]
-> The two turns must always stay on, because they carry most of the pull. If the mark ever comes out under load, stop and wind it back.
+These two turns stay on at all times, because they carry most of the pull. If the mark comes out under load, wind it back.
 
 ### Step 40: Push the spool onto the motor
 
@@ -809,8 +797,7 @@ Place the buzzer's + pin in the hole nearer U4.
 
 ### Step 59: Solder the balance socket
 
-> [!WARNING]
-> The battery must be unplugged while you solder. Nothing is plugged into the board yet.
+Solder with the battery unplugged and nothing else connected to the board.
 
 1. If a clear clip covers the battery's balance plug, remove it permanently. It does not fit in the box.
 2. Push the loose 3-pin socket onto the battery's balance plug.
@@ -831,8 +818,7 @@ The plug has 4 pins on purpose, so that no motor plug fits there.
 
 ### Step 61: Fit the battery's plug
 
-> [!CAUTION]
-> The battery is always live. Work on a surface that cannot burn and wear eye protection. Cut and finish one lead before touching the other. If you have not soldered a live battery before, have someone with experience do this step.
+Work on a fireproof surface with eye protection on. Cut and finish one lead before touching the other, because a battery is always live.
 
 1. Cut each thick lead to 80 mm and solder it to the XT30 half with sockets (female). Red goes to the contact marked +.
 2. Leave the three thin balance wires at their original length. They are long enough.
@@ -844,7 +830,7 @@ The plug has 4 pins on purpose, so that no motor plug fits there.
 2. Take the glove off, take the battery out and unplug both of its plugs. Place it on a surface that cannot burn.
 3. Charge with the settings LiPo, 2S, balance, 0.4 A. Stay with it.
 
-Never use a battery that is swollen, dented or punctured.
+Replace a battery that is swollen, dented or punctured.
 
 ### Step 63: Solder the XT30 leads
 
@@ -878,8 +864,7 @@ Push the Pico into its two sockets, over the converter and the protection board,
 
 ### Step 66: Wire the eight sensors
 
-> [!WARNING]
-> Label the sensors first: 5 kg for the bands, 2 kg for the fingertips. Never swap them, or the glove would release by itself. Never cut, crease or heat a sensor's flat tail. Solder only to the two metal contacts at its end.
+Label the sensors first: 5 kg for the bands, 2 kg for the fingertips. Solder only to the two metal contacts at the end of the tail, and keep the flat tail whole and flat.
 
 1. Solder a 220 kΩ resistor across the two contacts of each sensor, then two short 30 AWG wires.
 2. On the back of the hand, join the four 3.3 V wires of the little and ring fingers into one, under 2 mm heat-shrink. Do the same for the middle and index fingers.
@@ -903,8 +888,7 @@ This small glass switch turns the whole glove off when the red lever is lifted. 
 3. Cover both joints with thin heat-shrink.
 4. Check it with the multimeter. It must beep while the magnet lies over one end of the glass, and stop when the magnet is taken away.
 
-> [!NOTE]
-> Never bend a lead right at the glass, because the glass cracks. The switch does not close with the magnet over its middle.
+Bend the leads a few millimeters away from the glass. The switch closes with the magnet over one end of the glass, not over its middle.
 
 ### Step 68: Put the board in the box
 
@@ -950,8 +934,7 @@ Pin order, left to right, seen from the side where the wires enter:
 |---|---|---|
 | Motors 1 to 4 | ZH, 2-pin | Red on the left |
 
-> [!WARNING]
-> Label the motor plugs: 1 is index, 2 is middle, 3 is ring, 4 is little. All four plugs are identical, so a swapped pair would pull the wrong finger.
+Label the four motor plugs, which are identical: 1 is index, 2 is middle, 3 is ring, 4 is little.
 
 ### Step 72: Lay the leads and mate the plugs
 
@@ -970,7 +953,7 @@ The pack's wires stand against the front wall as one flat band, run toward the t
 4. Plug in **only the white balance plug**. Measure the VSW and 5V test pads against GND. Both must read nothing. If they do not, unplug the battery and have the wiring checked.
 5. Plug in the XT30. Press the thick leads down beside the battery and lay the foam strip on top.
 
-To unplug, draw the front half of the yellow plug toward the hand. To remove the battery, pull the ribbon, never the wires. Nothing sharp may touch the battery.
+To unplug, draw the front half of the yellow plug toward the hand. To remove the battery, pull the ribbon.
 
 ### Step 74: Put the front lid on
 
@@ -1001,8 +984,7 @@ See the [firmware README](../firmware/README.md) for details.
 | One short beep | Ready | The next press of two fingers grips |
 | One chirp every 2 s | Low battery | Set the object down and charge |
 
-> [!CAUTION]
-> A sudden power loss makes no sound, and the gears can keep the tendons tight. Flip the red lever. The glove has no buttons, so this lever is the only way out if the power or the firmware fails.
+If the power is cut, there is no tone. The red lever lets go with or without power.
 
 ## Closing Up the Motor Pack
 
@@ -1067,7 +1049,7 @@ The plate's tongue now sticks out on the lid's thumb side, over the base's small
 
 ### Step 84: Lay the sensor ribbon under the pack
 
-1. Lay the ten wires flat, side by side and never crossed, in the slot of the 1 mm foam layer. Hold them with a few dots of flexible glue. The slot comes out at the front edge, beside the tendon housings.
+1. Lay the ten wires flat, side by side, in the slot of the 1 mm foam layer. Hold them with a few dots of flexible glue. The slot comes out at the front edge, beside the tendon housings.
 2. Glue the whole 2 mm layer over them, so no wire touches the skin. It stops short of the four strap slots.
 3. Keep the waves over the wrist as drawn. They are the spare length for bending it.
 
@@ -1176,8 +1158,7 @@ Repeat bench 2, bench 3 and the tuning for motors 2, 3 and 4, one at a time.
 3. If this passes, tighten the lid's two rear screws.
 4. With the pack on a taped dummy wrist and hand and the tendons still loaded, flip the lever once with the wrist bent 30 degrees and once with the knuckles bent. **Pass:** it releases every time.
 
-> [!WARNING]
-> Never lift the lever with more than 1.6 kg at its end. By estimate that is 8 kg at the plate, where a poor print can break.
+Lift the lever with no more than 1.6 kg at its end.
 
 ### Step 93: Flip the red lever on a dummy arm
 
@@ -1198,7 +1179,7 @@ Repeat bench 2, bench 3 and the tuning for motors 2, 3 and 4, one at a time.
 1. Warm the end of the 1.6 mm PTFE tube and stretch it thin. Thread it through each band crossing and each ring's working tunnel, and pull it in.
 2. In the rings, trim the socket end at the bottom of the cone-shaped floor, so the housing's flared end can sit in the cone.
 3. Open each mouth with a warm tapered awl. Press the warm end into its printed seat with a smooth 6 mm steel ball, so it curves out evenly with no edge. A tight or sharp flare wears through quickly.
-4. Put no tube in the ring's other passage, where the tendon ends. Clear it by pulling a rough cord through a few times. Never use a drill, because the passage is curved. The bare tendon must slide through it freely.
+4. Put no tube in the ring's other passage, where the tendon ends. Clear it by pulling a rough cord through a few times. The passage is curved, so a drill does not fit. The bare tendon must slide through it freely.
 
 ### Step 95: Try a bead and knot in each ring
 
@@ -1236,7 +1217,7 @@ Battery out, glove on. Place each ring with its socket on the back, two thirds o
 3. Take the glove off, push a strip of card into the finger and glue the band on with flexible glue.
 4. Glue the rings the same way.
 
-Never glue with a finger inside.
+Glue with the glove off your hand.
 
 ### Step 99: Glue the housings into the rings
 
@@ -1245,7 +1226,7 @@ Do not cut anything now. The lengths were cut before the tendons went in.
 1. Lead each housing through the guide, with index nearest the thumb.
 2. Feed the free end of its tendon down the ring's tunnel.
 3. Seat the flared end in the socket's cone with a drop of flexible glue, and none in the bore. Glue with the glove off your hand, on card.
-4. Put the glove on with the pack strapped and nothing powered. Close your hand as far as the rings let you, with your wrist bent each way. No housing may stop you or drag a ring. If one does, it was cut too short, so make a new one as in [step 37](#step-37-cut-and-flare-the-four-housings).
+4. Put the glove on with the pack strapped and nothing powered. Close your hand as far as the rings let you, with your wrist bent each way. No housing may stop you or drag a ring. If one does, make a new one as in [step 37](#step-37-cut-and-flare-the-four-housings).
 
 ### Step 100: Thread each finger's tendon
 
@@ -1268,8 +1249,7 @@ Battery out, motor plugs disconnected.
 8. Trim the end to 3 mm, touch it with a warm tip and add a drop of super glue to the knot.
 9. On the little finger, the knot faces the palm. Cover it with a small piece of cloth tape.
 
-> [!IMPORTANT]
-> A tendon that is too short keeps the finger from straightening, because the gears hold it. One that is too long makes the glove close more slowly.
+With the right length the finger straightens fully and the glove closes quickly.
 
 ### Step 102: Fit the force sensors
 
@@ -1345,8 +1325,15 @@ The steps are in the [firmware README](../firmware/README.md#4-dummy-hand).
 
 Ask a qualified person, such as an engineer together with a hand therapist, to inspect the finished glove and your results.
 
-> [!CAUTION]
-> Apart from the no-power fittings listed in [step 1](#step-1-read-this-before-you-start), put no hand in until they agree and all of these have passed: the release test, motor test, fit checks, first power-up, all four bench steps, the tug test and the red lever test on the dummy arm. Until then, `GRIP_ENABLED` stays `False` except on the dummy hand.
+The glove is ready for a hand when they agree and all of these have passed:
+
+- [ ] Release test and motor test
+- [ ] Fit checks and first power-up
+- [ ] All four bench steps
+- [ ] Tug test
+- [ ] Red lever test on the dummy arm
+
+Until then, `GRIP_ENABLED` stays `False` except on the dummy hand.
 
 ## Wearing It
 
@@ -1364,8 +1351,7 @@ Loosen the straps if your fingers tingle or turn pale.
 
 ### Step 109: Try it on your own hand
 
-> [!CAUTION]
-> Have a helper next to you, with one hand on the red lever and trauma shears within reach.
+Have a helper next to you, with one hand on the red lever and trauma shears within reach.
 
 1. Start with an empty hand, the lowest `FORCE_MAX_N`, and one motor plugged in at a time.
 2. First test releasing by opening your hand, and then the red lever.
@@ -1380,7 +1366,7 @@ Stop if a joint is pushed past where it bends by itself, or if anything hurts.
 2. Put the glove on first, over a clean, dry hand, with your fingers right to the ends.
 3. Lay the pack and box on your forearm and close the straps, front one first.
 4. Check that the red lever lies flat with nothing over it, all four beads sit in their holes, and no tendon is tight with your fingers straight.
-5. Switch on. Never do this before the glove is on. Keep your hand open until it beeps once, after about 2 s.
+5. Switch on once the glove is on your hand. Keep your hand open until it beeps once, after about 2 s.
 
 | Action | How |
 |---|---|
@@ -1410,8 +1396,7 @@ Follow this order and stop as soon as the hand is free.
 
 If the battery is hot, swollen or smoking, get the box off the arm first.
 
-> [!IMPORTANT]
-> Your helper must learn these steps before you put the glove on.
+Go through these steps with your helper before you put the glove on.
 
 ### Step 113: Look after it
 

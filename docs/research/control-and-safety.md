@@ -2,8 +2,7 @@
 
 Intent detection and assist control in grip-assist gloves, user studies for human-robot interaction (HRI), and safety limits, standards and ethics review in the US. Literature notes, collected on 21 December 2026.
 
-> [!NOTE]
-> These notes are older than the current design. The glove now uses eight force sensors, two per finger, and has no EMG, no buttons and no lock. No user study is planned until the glove has passed its bench tests and a qualified review. See [Design Decisions](../design-decisions.md) and [Safety](../../SAFETY.md).
+**Current design:** The glove now uses eight force sensors, two per finger, and has no EMG, no buttons and no lock. No user study is planned until the glove has passed its bench tests and a qualified review. See [Design Decisions](../design-decisions.md) and [Safety](../../SAFETY.md).
 
 - `[secondary]` marks standards details taken from publisher or catalog pages, standards-body project pages or secondary summaries, not from the full standard text.
 - Conversions from pounds to newtons (1 lb ≈ 4.448 N) are own arithmetic, not stated in the sources.

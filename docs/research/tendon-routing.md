@@ -2,8 +2,7 @@
 
 How a tendon's path over the hand sets joint torque, grip force, comfort and friction in tendon-driven soft gloves: dorsal and lateral routing, twin tendons and capless anchoring. MCP is the knuckle, PIP the middle joint and DIP the end joint. Literature notes, collected on 21 December 2026.
 
-> [!NOTE]
-> These notes are older than the current design, which leaves the knuckles undriven. Each tendon crosses the back of a band on the middle segment and returns to a ring near the base of the finger, so there is no anchor on the fingertip. See [Design Decisions](../design-decisions.md).
+**Current design:** The glove leaves the knuckles undriven. Each tendon crosses the back of a band on the middle segment and returns to a ring near the base of the finger, so there is no anchor on the fingertip. See [Design Decisions](../design-decisions.md).
 
 ## Contents
 

@@ -1,5 +1,9 @@
 # CAD
 
+The complete mechanical design, with every part, wire and tendon in place.
+
+![The glove with its parts named](../media/overview.png)
+
 | File | Contents |
 |---|---|
 | `grip_glove_whole.zip` | Full assembly without the hand model, as a STEP file. Unzip it first (72 MB, slow to open) |

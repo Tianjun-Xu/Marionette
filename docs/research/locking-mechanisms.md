@@ -2,8 +2,7 @@
 
 Ways to hold a tendon under load without motor power: ratchets, capstan brakes, clutches, non-backdrivable drives and electroadhesion, with their release and failure behavior. Literature notes, collected on 21 December 2026.
 
-> [!NOTE]
-> These notes are older than the current design, which has no lock. The motors' gears hold the tendons, and the motors unwind them to release. The version with a ratchet is in [`archive/ratchet-version-2026-12-30`](../../archive/ratchet-version-2026-12-30/). See [Design Decisions](../design-decisions.md).
+**Current design:** The glove has no lock. The motors' gears hold the tendons, and the motors unwind them to release. The version with a ratchet is in [`archive/ratchet-version-2026-12-30`](../../archive/ratchet-version-2026-12-30/). See [Design Decisions](../design-decisions.md).
 
 ## Contents
 

@@ -2,18 +2,19 @@
 
 Physics simulation of the motor pack in [MuJoCo](https://mujoco.org/): four motors pull, the gears hold, and the red lever lets go. The shapes come from the CAD model.
 
-![Motor pack before and after the red lever is flipped](../../media/red_lever_steps.png)
+![Motor pack before and after the red lever is flipped](../../media/red_lever.png)
 
-*MuJoCo, full pull on all four tendons. The lid is left out and the release plate is drawn see-through.*
+*MuJoCo, full pull on all four tendons. The lid and the release plate are left out.*
 
-All numbers here are simulated. Friction, springs and the force the gears hold are estimates. The release test in [steps 19 to 22](../../docs/assembly.md#step-19-put-the-release-test-together) decides.
+Friction, springs and the force the gears hold are estimates, listed under [Model](#model). The release test in [steps 19 to 22](../../docs/assembly.md#step-19-put-the-release-test-together) measures the real parts.
 
 ## Quick Start
 
 ```bash
 pip install mujoco numpy matplotlib gmsh pyvista
 cd analysis/pack-sim
-python run_release.py     # about a minute
+python run_release.py     # the numbers and the plot, about a minute
+python pictures.py        # the pictures and the film, about six minutes
 ```
 
 The first run also converts the CAD model, which takes two to five minutes.
@@ -23,7 +24,8 @@ The first run also converts the CAD model, which takes two to five minutes.
 | File | What it does |
 |---|---|
 | `pack.py` | The model: shapes, joints, springs, motors and the assumed values |
-| `run_release.py` | Runs the pull, the hold and the release, and draws the pictures |
+| `run_release.py` | Runs the pull, the hold and the release, and plots them |
+| `pictures.py` | Pictures and a film of the same run |
 
 ## Results
 

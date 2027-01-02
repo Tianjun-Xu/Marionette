@@ -2,8 +2,11 @@
 
 STL files for every printed part, in millimeters. They match the design as of 2 January 2027.
 
-> [!IMPORTANT]
-> Each file lies the right way up. Do not rotate it, because the strength figures depend on the direction of the layers. An STL carries no settings, so enter them in your slicer.
+![Every printed part of the glove with its material](../../media/printed_parts.png)
+
+*The files of this folder, each lying the way it is printed.*
+
+Each file already lies the right way up, and the strength figures count on that direction of the layers. An STL carries no settings, so enter these in your slicer:
 
 | File | Qty | Material | Layer (mm) | Walls | Infill | Supports |
 |---|---|---|---|---|---|---|
@@ -22,7 +25,7 @@ STL files for every printed part, in millimeters. They match the design as of 2 
 | `hand_bore_gauge.stl` | 1 | TPU 95A | 0.12 | 6 | 100% | No |
 | `rings_and_bands.zip` | 4 rings, 4 bands | TPU 95A | 0.12 | 6 | 100% | No |
 
-**Print the release test piece, one sled, one spool and one release lever first,** and nothing else until the [release test](../../docs/assembly.md#test-the-release-and-one-motor-first) passes. The order, times and weights are in [Printing](../../docs/printing.md).
+Start with the release test piece, one sled, one spool and one release lever. They are enough for the [release test](../../docs/assembly.md#test-the-release-and-one-motor-first). The order, times and weights are in [Printing](../../docs/printing.md).
 
 ## Rings and Bands
 
@@ -39,8 +42,7 @@ Each finger has a ring on its first segment and a band on its middle segment. Th
 - **Narrows by:** how much the finger gets thinner over the width of the part.
 - **To the joint:** from the middle of the part to the crease of the middle joint, the same in every size.
 
-> [!WARNING]
-> Bend each finger fully before you connect a tendon. Ring and band must not meet or pinch, and the finger must stay pink.
+To check the fit, bend each finger fully before you connect a tendon. Ring and band stay apart, and the finger stays pink.
 
 All sizes were checked on the jointed hand model, each time with the same size change on all four fingers:
 

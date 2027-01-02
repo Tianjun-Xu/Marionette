@@ -5,20 +5,15 @@ only ride along, the four housings between the guide and the rings as bending sp
 in the guide, touch the hand and follow the knuckles, and a thumb that closes on the handle. The
 thumb's push is not counted in the grip.
 
-Usage: python worn.py           (about two minutes; writes two pictures in media/)
+Usage: python worn.py           (half a minute; prints the grip force)
+       python pictures.py       draws it
 """
 import os
 import re
 import sys
-import time
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import mujoco
 import numpy as np
-from matplotlib.cm import ScalarMappable
-from matplotlib.colors import Normalize
 
 from glove import KINDS, LITTLE_N, Glove
 from model import FINGERS, MM, fmt, frame, mesh, read, vectors
@@ -30,10 +25,7 @@ MEDIA = os.path.join(ROOT, "media")
 sys.path.insert(0, os.path.dirname(HERE))
 import cad_parts                                                            # noqa: E402
 
-INK, SOFT = "#1f2328", "#59636e"
-TENSION, COLORS = Normalize(0, 40), matplotlib.colormaps["YlOrRd"]
 SKIN = ".87 .69 .57 1"
-ARROW = (0.05, 0.50, 0.36, 1)
 
 # Housing: a close-wound spring, 3 mm outside, 0.5 mm wire. Its bending stiffness from the wire, N mm2:
 # pitch * E * G * d^4 / (16 * D * (2 * G + E))
@@ -74,7 +66,6 @@ def dress(xml, F):
         assets.append('<mesh name="%s" file="%s.stl" inertia="shell"/>' % (name, name))
         geoms[body].append('<geom name="%s" type="mesh" mesh="%s" rgba="%s" contype="0" conaffinity="0" mass="0"/>' % (name, name, colour))
 
-    paths = {}
     for i, (path, v, t) in enumerate(cad_parts.load()):
         name, v = "cad%d" % i, v.astype(float)
         finger = next((f for f in F if re.search(r"\b%s finger" % f.name, path)), None)
@@ -98,7 +89,6 @@ def dress(xml, F):
             body = FINGERS[k // 2] + ("_2", "_3")[k % 2]
         if finger and "Finger line" in path:
             body = finger.name + ("_2" if "over the" in path else "_1")
-            paths.setdefault(finger.name, []).append(name)
         if finger and "sensor tail" in path:
             body = finger.name + ("_2" if path.startswith("Band") else "_3")
         if "Line housing" in path:
@@ -147,7 +137,6 @@ def dress(xml, F):
     xml = xml.replace("</actuator>", "".join('<position name="thumb_%s" joint="thumb_%s" kp="%g" kv="0.05" forcerange="-%g %g"/>' % (n, n, 2.0, f, f)
                                              for n, f in (("spread", 0.25),) + THUMB) + "</actuator>")
     xml = re.sub(r'(<geom name="handle" type="cylinder" size="[\d.e-]+ )0.06"', r'\g<1>0.07"', xml)
-    dress.lines = paths
     return xml, files
 
 
@@ -225,15 +214,6 @@ class Worn(Glove):
             self.d.qpos[self.m.joint("thumb_" + n).qposadr[0]] = np.radians(deg)
         self.d.ctrl[self.thumb] = np.radians(THUMB_OPEN)
         mujoco.mj_forward(self.m, self.d)
-        self.eye = {}
-
-    def paint(self):
-        for i, f in enumerate(FINGERS):
-            near, far = self.pull[i, 1], self.pull[i, 2]
-            c = lambda T: COLORS(TENSION(T)) if T > 0.5 else (0.95, 0.95, 0.9, 1)
-            self.m.tendon_rgba[self.line_ten[i, 0]], self.m.tendon_rgba[self.line_ten[i, 1]] = c(near), c(far)
-            for g in dress.lines[f]:
-                self.m.geom(g).rgba[:] = c((near + far) / 2)
 
     def pushes(self):
         """Where each finger segment presses on the handle, and how hard: points and forces (N)."""
@@ -252,32 +232,6 @@ class Worn(Glove):
             force[who] = force.get(who, 0) + f
             where[who, "n"] = where.get((who, "n"), 0) + f6[0]
         return [(where[w] / where[w, "n"], force[w]) for w in force if where[w, "n"] > 2]
-
-    def shot(self, size, look, distance, azimuth, elevation, forces=False, handle=1.0):
-        if size not in self.eye:
-            self.eye[size] = mujoco.Renderer(self.m, size[1], size[0], max_geom=4000)
-        self.paint()
-        m = self.m
-        m.geom_rgba[self.handle, 3] = handle
-        for f in FINGERS:                                   # the stretch of housing that has slid out of the guide
-            b = m.body(f + "_h0")
-            g, out = b.geomadr[0], max(0.0, self.d.qpos[m.jnt_qposadr[b.jntadr[0]]])
-            m.geom_size[g, 1], m.geom_pos[g] = out / 2 + 1e-5, (0, 0, -out / 2)
-        mujoco.mj_kinematics(m, self.d)
-        cam, opt = mujoco.MjvCamera(), mujoco.MjvOption()
-        cam.lookat[:], cam.distance, cam.azimuth, cam.elevation = look, distance, azimuth, elevation
-        opt.flags[mujoco.mjtVisFlag.mjVIS_ACTUATOR] = False
-        r = self.eye[size]
-        r.update_scene(self.d, cam, opt)
-        for p, f in self.pushes() if forces else ():
-            s = r.scene
-            g = s.geoms[s.ngeom]
-            mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), np.zeros(3), np.eye(3).ravel(), np.array(ARROW, np.float32))
-            tip = p - f / np.linalg.norm(f) * 0.021             # behind the finger, so that it can be seen
-            start = tip - f * 0.0007
-            mujoco.mjv_connector(g, mujoco.mjtGeom.mjGEOM_ARROW, 0.0024, start, 2 * tip - start)    # drawn at half its length
-            s.ngeom += 1
-        return r.render()
 
 
 def grip(size, effort=0.4, place=(-10, 14), watch=None):
@@ -311,42 +265,5 @@ def grip(size, effort=0.4, place=(-10, 14), watch=None):
     return g
 
 
-def scale(fig, box):
-    b = fig.colorbar(ScalarMappable(TENSION, COLORS), cax=fig.add_axes(box), orientation="horizontal")
-    b.set_label("pull in the tendon, N", fontsize=11, color=SOFT)
-    b.ax.tick_params(colors=SOFT)
-    b.outline.set_visible(False)
-
-
-def pair(name, shots, titles, note=None):
-    fig = plt.figure(figsize=(14, 6.1), dpi=130, facecolor="white")
-    for k in (0, 1):
-        ax = fig.add_axes([0.005 + 0.4975 * k, 0.13, 0.4925, 0.81])
-        ax.imshow(shots[k])
-        ax.axis("off")
-        ax.set_title(titles[k], fontsize=12.5, color=INK, loc="left")
-    scale(fig, [0.35, 0.088, 0.3, 0.024])
-    if note:
-        fig.text(0.985, 0.06, note, ha="right", fontsize=11, color="#0d7f5c")
-    fig.savefig(os.path.join(MEDIA, name), facecolor="white")
-    plt.close(fig)
-
-
 if __name__ == "__main__":
-    t0 = time.time()
-    s, half = {}, (900, 640)
-
-    def watch(g, stage):
-        if stage == "open":
-            s["open"] = g.shot(half, (0.004, -0.06, -0.024), 0.215, 160, -8)
-        if stage == "own":
-            s["own"], s["own N"] = g.shot(half, (0.0, -0.05, -0.02), 0.235, 172, 20, True, 0.35), g.forces()[1]
-        if stage == "pull":
-            s["shut"] = g.shot(half, (0.004, -0.06, -0.024), 0.215, 160, -8)
-            s["with"], s["with N"] = g.shot(half, (0.0, -0.05, -0.02), 0.235, 172, 20, True, 0.35), g.forces()[1]
-    grip(40, watch=watch)
-    pair("fingers.png", (s["open"], s["shut"]), ("Open hand, tendons slack", "Gripping a 40 mm handle, motors at full pull"))
-    size = lambda v: np.linalg.norm(v)
-    pair("sim_hand.png", (s["own"], s["with"]), ("The wearer's own squeeze: %.0f N" % size(s["own N"]), "With the glove pulling: %.0f N" % size(s["with N"])),
-         "green arrows: push of each\nfinger segment on the handle")
-    print("%.0f s" % (time.time() - t0))
+    grip(40)

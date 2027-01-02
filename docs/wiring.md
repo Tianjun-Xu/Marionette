@@ -4,8 +4,9 @@
 
 *[Current simulation](../analysis/board-current/README.md) in scikit-fem with all four motors pulling. Names are the ones printed on the board. Grey copper carries no motor current.*
 
-> [!NOTE]
-> If this page disagrees with [`config.py`](../firmware/config.py) or [`connections.txt`](../pcb/rev3/connections.txt), use those files.
+![The open electronics box with its parts named](../media/electronics_box.png)
+
+[`config.py`](../firmware/config.py) and [`connections.txt`](../pcb/rev3/connections.txt) are the source of this page.
 
 - [Pin Map](#pin-map)
 - [Sensors](#sensors)
@@ -38,8 +39,7 @@
 | 0, 1, 2, 3 | Index, middle, ring, little | Band | DF9-40, 5 kg |
 | 4, 5, 6, 7 | Index, middle, ring, little | Fingertip | DF9-40, 2 kg |
 
-> [!WARNING]
-> Label the two sensor types and do not swap them. A 5 kg sensor on a fingertip cannot feel a light touch, so the glove would release while you are still holding on.
+Label the two sensor types. The 2 kg sensors go on the fingertips, because they feel a lighter touch.
 
 Solder a 220 kΩ resistor across each sensor at the finger end. Without it, a broken wire looks the same as an unpressed sensor.
 
@@ -57,8 +57,7 @@ Names match the labels printed on the board.
 | BAL | JST XH, 3-pin | Battery balance lead, at its original 45 mm length |
 | BATT | XT30 on short leads, taped to the strip behind BAL | Battery. Cut the battery's own leads to 80 mm |
 
-> [!WARNING]
-> LID has four pins on purpose. A motor could be plugged into a 2-pin socket there, which would keep the glove switched on.
+LID has four pins so that no motor plug fits into it.
 
 ## Lever Switch
 

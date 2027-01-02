@@ -2,8 +2,7 @@
 
 Estimates whether the glove adds 50 N of grip. These results are calculated, not measured.
 
-> [!NOTE]
-> This is an older calculation, for the design of 22 December 2026 with ratchets and motors tuned to 33 to 36 N. The [grip simulation](../grip-sim/README.md) replaces it for the current design.
+*Older calculation, for the design of 22 December 2026 with ratchets and motors tuned to 33 to 36 N. The [grip simulation](../grip-sim/README.md) covers the current design.*
 
 - [Usage](#usage)
 - [Summary](#summary)

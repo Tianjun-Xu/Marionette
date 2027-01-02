@@ -2,7 +2,7 @@
 
 MicroPython firmware for the Raspberry Pi Pico 2. It reads eight force sensors, winds four tendons, lets the gears of the motors hold them, and pays them out again.
 
-The tests in `tests/` run on a PC with simulated hardware. The [bench tests](#bench-tests) check the real parts. Keep the red lever within reach of your other hand at all times, because it is the only emergency release.
+The tests in `tests/` run on a PC with simulated hardware. The [bench tests](#bench-tests) check the real parts.
 
 - [Files](#files)
 - [Flashing the Pico](#flashing-the-pico)
@@ -16,7 +16,7 @@ The tests in `tests/` run on a PC with simulated hardware. The [bench tests](#be
 - [Hardware Requirements](#hardware-requirements)
 - [Bench Tests](#bench-tests)
 - [Running the Tests](#running-the-tests)
-- [Known Issues](#known-issues)
+- [Trade-Offs](#trade-offs)
 - [References](#references)
 
 ## Files
@@ -113,13 +113,12 @@ During a release the firmware also watches whether each finger's force falls whi
 
 In a finger that presses with only its band or only its tip, both count together as the fingertip.
 
-> [!IMPORTANT]
-> - Lifting two fingers for 0.8 s drops the load.
-> - Squeezing much harder during the pull and then relaxing can count as a release. Squeeze steadily until the motors stop.
-> - Lifting the fingertips off the object during a grip can count as an open hand.
-> - If the squeeze drops while the motors still pull, the glove lets go. Squeeze again for help.
-> - An open hand can still go unnoticed if an object keeps pulling on the fingers. Squeeze strongly three times as described above, take the object away, or flip the red lever.
-> - A heavy object that rests on two bands of an open hand looks like a grip. The motors may then close those fingers on it.
+What to expect:
+
+- Lifting two fingers for 0.8 s, or lifting all fingertips off the object, releases the grip.
+- A much harder squeeze during the pull followed by relaxing can count as a release. Squeeze steadily until the motors stop.
+- If the squeeze drops while the motors still pull, the glove lets go. Squeeze again for help.
+- A heavy object resting on two bands of an open hand looks like a grip, so the motors may close those fingers on it.
 
 To release, the motors unwind the tendons at once. They do not pull first, so the squeeze does not grow.
 
@@ -133,10 +132,26 @@ Between pulls the motors are off and only their gears hold the tendons. If a ban
 - **Hold limit:** After 3 minutes the glove warns, and 20 s later it releases. Two quick squeezes keep the hold. This is accepted twice.
 - **Motor rest:** After many quick grips the firmware refuses the next one until the motors have rested, so that a grip never stops halfway.
 
-> [!WARNING]
-> Switch the glove off before taking it off. While it is READY, anything that presses two bands or fingertips starts a pull, including a sleeve, a bag or your other hand.
+Switch the glove off before taking it off. While it is READY, a sleeve or a bag that presses two bands or fingertips also starts a pull.
 
 ### States
+
+```mermaid
+stateDiagram-v2
+    [*] --> OFF: power on
+    OFF --> READY: hand open for 2 s
+    READY --> CLOSING: two fingers press
+    CLOSING --> HOLDING: target reached
+    HOLDING --> CLOSING: harder squeeze, easing off or a slip
+    CLOSING --> RELEASING: hand opens
+    HOLDING --> RELEASING: hand opens
+    RELEASING --> READY: tendons slack
+    RELEASING --> OFF: long hold, low battery or 10 grips
+    READY --> OFF: 5 minutes without a grip
+    CLOSING --> FAULT: fault
+    HOLDING --> FAULT: fault
+    FAULT --> OFF: switch off and on, or reset
+```
 
 | State | Motors | Exits when |
 |---|---|---|
@@ -164,9 +179,9 @@ Between pulls the motors are off and only their gears hold the tendons. If a ban
 
 The motors unwind the tendons to release, so the load does not have to be lifted first. The limits come from what the gears hold.
 
-- **Carry no more than 2 kg across all four fingers until you have measured the limit** in [bench test 3](#3-one-motor-with-a-weight). By rough estimate one tendon holds 3 to 4 kg before the gears turn, perhaps more with the 380:1 motors.
+- **The load limit is 2 kg across all four fingers until you have measured your own** in [bench test 3](#3-one-motor-with-a-weight). By rough estimate one tendon holds 3 to 4 kg before the gears turn, perhaps more with the 380:1 motors.
 - **With the power off, nothing pulls a slipping tendon back.** A heavy load can then open your hand slowly.
-- **Never grip anything fixed (a rail, a door handle, a strap), moving or overhead.** You cannot set these down, so you may not be able to get your hand out.
+- **Choose objects you can set down.** See the [operating limits](../SAFETY.md#operating-limits).
 
 If a band still feels tight after a release, long tones sound and the console prints how much force is left. The firmware retries after about 1 s, twice, then about every 6 s for 2 minutes, waiting longer if the motors get warm. After that it retries only on request.
 
@@ -185,10 +200,9 @@ Listed with the most urgent first.
 | One long tone (1 s), 4 s after a release. Every 4 s if the hand had opened | A band still feels a push: your hand still holds on, or a tendon is still tight | If your hand is open, flip the red lever |
 | One short beep | Ready | Press with two fingers to grip |
 
-> [!CAUTION]
-> **A sudden power loss gives no warning.** If the switch, the fuse, a plug or the battery's own protection cuts the power, the Pico stops immediately. There is no sound and no release, and the gears can keep the tendons tight. Flip the red lever.
->
-> If power returns, the glove starts in OFF and has forgotten the grip. **Squeeze once and open your hand.** If a band is still tight, the firmware finds the pull it needs and releases. It does not become READY while a sensor is still pressed.
+**Power loss:** If the switch, the fuse, a plug or the battery's own protection cuts the power, the Pico stops without a sound and the gears can keep the tendons tight. The red lever releases them.
+
+If power returns, the glove starts in OFF and has forgotten the grip. Squeeze once and open your hand. If a band is still tight, the firmware finds the pull it needs and releases. It becomes READY once no sensor is pressed.
 
 ## Troubleshooting
 
@@ -263,10 +277,9 @@ All settings are in `config.py`. Set the values marked `MEASURE` for your own bu
 | `EASE_DUTY`, `EASE_PHASE_MS`, `EASE_FALL_N_PER_S`, `EASE_OPENS` | How the glove pays out while easing, and when it takes the hand for an open one. See [bench test 4](#4-dummy-hand) |
 | `MOTOR_PINS` | If a motor runs backward, swap its two numbers |
 | `TIP_ALONE`, `PULL_TIME_MS`, `EVEN_OUT_MS` | See [Fingers That Press Unevenly](#fingers-that-press-unevenly) |
-| `TIP_FROM_LINE`, `PALM_N_PER_VOLT` | **The supplied values are guesses, and release depends on the first.** See [bench test 4](#4-dummy-hand) |
+| `TIP_FROM_LINE`, `PALM_N_PER_VOLT` | Measure both with the command `measure`, because the release depends on the first. See [bench test 4](#4-dummy-hand) |
 
-> [!WARNING]
-> The bands use the 5 kg sensor and the fingertips use the 2 kg sensor. Label them and never swap them. A 5 kg sensor under a fingertip feels nothing below about 1.5 N, so the glove would release. A band that reads too low makes its motor pull harder than requested.
+The bands use the 5 kg sensor and the fingertips the 2 kg sensor. Label them, because their readings depend on the type: a 5 kg sensor feels nothing below about 1.5 N.
 
 ### Grip Force
 
@@ -333,7 +346,7 @@ The default `config.py` matches the circuit board in [`pcb/`](../pcb/README.md).
 - Channels 0 to 3 are the palm-side band sensors and 4 to 7 are the fingertips, in the order index, middle, ring, little. Check this order on your build.
 - If you leave out the buzzer, nFAULT, a divider or the sensor resistors, set that entry to `None`.
 
-### Required Before a Hand Goes In
+### Supporting Parts
 
 All of these except tendon position sensing are covered in the [assembly guide](../docs/assembly.md).
 
@@ -351,8 +364,7 @@ The four fingertip sensors are **required**. Without buttons they are the only w
 
 ## Bench Tests
 
-> [!CAUTION]
-> **Do not skip ahead, and do not put a hand in the glove until all four tests have passed.** Clamp the pack down. Leave `GRIP_ENABLED = False` for tests 1 to 3.
+Run the four tests in order with the pack clamped down, before a hand goes in the glove. Leave `GRIP_ENABLED = False` for tests 1 to 3.
 
 ### 1. No Motors Connected
 
@@ -393,7 +405,7 @@ Use the loads in the assembly guide, starting at 1 kg. Repeat for each motor.
 1. Run `low`, then `out`, ten times. For the tuning step use `full`, which is the strongest pull the grip can ever request.
 2. Leave the weight hanging and use the red lever, with power on and with power off.
 3. Find the holding limit. Type `full`, switch off, and add weight to the hanging tendon in small steps, ten minutes each.
-4. Write down the heaviest load that did not slip and divide it by 1.5. **Never carry more than that.**
+4. Write down the heaviest load that did not slip and divide it by 1.5. This is your working load.
 
 ### 4. Dummy Hand
 
@@ -434,7 +446,7 @@ If it says `not measured`, the reason follows. Repeat this each time you raise `
 | Squeeze eased to almost nothing for 3 s, then opened | Released, and stays released |
 | Hand opened while the motors ease off, 20 tries, quickly and slowly | Releases every time |
 
-After all tests pass, have a qualified person check the device before anyone wears it.
+The glove is then ready for its [final inspection](../docs/assembly.md#step-107-have-it-checked-before-a-hand-goes-in).
 
 ## Running the Tests
 
@@ -452,7 +464,9 @@ The tests run as `config.py` says, without a ratchet. A few that are only about 
 
 The simulated hardware cannot show real forces, friction, heat, electrical noise, timing on the Pico, brown-outs, or how a wearer behaves. Some numbers in it are estimates: the gears of a stopped motor hold 36 N and then let the tendon creep out, and a motor pulls 37 N at most.
 
-## Known Issues
+## Trade-Offs
+
+What the current version does by design, or does not do yet. All figures are from simulation.
 
 - **Closing is slow,** about 6 s in the [grip simulation](../analysis/grip-sim/README.md). The motors first have to wind in the slack that the closing fingers leave.
 - **Most of the gain needs steady knuckles.** The tendons bend only the middle joints. On a 40 mm handle, 8 to 15 N is then left instead of 20 to 46 N.
@@ -461,7 +475,7 @@ The simulated hardware cannot show real forces, friction, heat, electrical noise
 - **The older glove can miss an open hand in more cases.** With `RATCHET = True` the firmware does not release to feel your squeeze again, because a ratchet may not come free at once.
 - **A hand that moves during a release can hide a stuck tendon.** Then the alarm stays quiet, and only the one long tone asks you to check.
 - **After easing, the help can stay too high.** Friction in the housings holds on to some of the pull, up to twice your own squeeze in the worst simulated case.
-- **Fingers are not equal.** Some tendons end up with much less pull than others, because the fingers shift while the tendons tighten. The force sensors do not show it, because the object then presses harder on that finger. A longer final pull (`EVEN_OUT_MS` 2200) was simulated and not adopted: it took a second longer and made the glove let go more often. [Tendon position sensing](#required-before-a-hand-goes-in) would help.
+- **Fingers are not equal.** Some tendons end up with much less pull than others, because the fingers shift while the tendons tighten. The force sensors do not show it, because the object then presses harder on that finger. A longer final pull (`EVEN_OUT_MS` 2200) was simulated and not adopted: it took a second longer and made the glove let go more often. [Tendon position sensing](#supporting-parts) would help.
 
 ## References
 

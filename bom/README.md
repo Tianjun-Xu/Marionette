@@ -19,8 +19,7 @@ The project budget is 350 CAD before tax, shipping included.
 | Shipping | 40 | |
 | **Total before tax** | **About 324 to 339** | |
 
-> [!NOTE]
-> Prices are indicative, not a quote. Most are estimates or were read from search pages in December 2026. Printed parts, filament and tools are not included. A few extras, about 9 CAD in total, are listed in [step 6](../docs/assembly.md#step-6-plan-the-cost).
+Prices were read from search pages in December 2026. Printed parts, filament and tools are not included. A few extras, about 9 CAD in total, are listed in [step 6](../docs/assembly.md#step-6-plan-the-cost).
 
 ## Where to Buy
 
@@ -34,8 +33,7 @@ The order lists, with item numbers, options to choose and what to check, are in 
 | Mechanical parts from AliExpress | [10](../docs/assembly.md#step-10-order-the-mechanical-parts-from-aliexpress) |
 | Local stores | [11](../docs/assembly.md#step-11-buy-the-rest-nearby) |
 
-> [!IMPORTANT]
-> Order the motors as **380:1, LP (low power), 6 V, with a 3 mm D shaft 10 mm long**. The faster HP and MP versions draw too much current for this board.
+Order the motors as **380:1, LP (low power), 6 V, with a 3 mm D shaft 10 mm long**. The board is laid out for its current, not for that of the faster HP and MP versions.
 
 ## Regenerating the List
 

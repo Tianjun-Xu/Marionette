@@ -2,8 +2,7 @@
 
 Literature review for a back-routed, tendon-driven glove that adds grip strength: what exists, what limits it, and what is still open. Collected on 21 December 2026.
 
-> [!NOTE]
-> This review is older than the current design. The glove no longer has a lock, does not drive the knuckles and is no longer meant for a 10 kg carry. See [What the Glove Does Now](#what-the-glove-does-now) for the differences and [Design Decisions](../design-decisions.md) for the reasons.
+**Current design:** The glove no longer has a lock, does not drive the knuckles and is no longer meant for a 10 kg carry. See [What the Glove Does Now](#what-the-glove-does-now) for the differences and [Design Decisions](../design-decisions.md) for the reasons.
 
 ## Contents
 
@@ -211,8 +210,7 @@ Full notes: [Prior Art](prior-art.md)
 | Zero-power lock on each spool of a motor-assist glove, rated for a 10 kg carry | Not found | NTU powered clutch, MR clutch | No. In the archived ratchet version |
 | Trust and agency measured in a grip-glove study | Not found | – | Possible later study |
 
-> [!IMPORTANT]
-> The combination that looked new in this review, motor assist with a zero-power lock, belongs to the archived ratchet version. The current design has not had its own novelty search.
+The combination that looked new in this review, motor assist with a zero-power lock, belongs to the archived ratchet version. The current design has not had its own novelty search.
 
 **Limits of the search:** no patent classification codes, no Chinese or Korean utility models, and neither the Bioservo and Nuada patent families nor the full Exo-Glove text were read. Bioservo's "Locking Tendency" setting may be a firmware hold mode.
 

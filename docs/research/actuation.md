@@ -2,8 +2,7 @@
 
 Sizing of the motors, Bowden sheaths, tendons and battery for a tendon-driven grip-augmentation glove. Literature notes, collected on 21 December 2026.
 
-> [!NOTE]
-> These notes are older than the current design. The glove now uses four 6 V 380:1 low-power (LP) gearmotors instead of the HPCB version discussed here, a 2S 450 mAh battery, and greased 0.6 mm braided tendons in PTFE-lined spring housings. See [Design Decisions](../design-decisions.md).
+**Current design:** The glove now uses four 6 V 380:1 low-power (LP) gearmotors instead of the HPCB version discussed here, a 2S 450 mAh battery, and greased 0.6 mm braided tendons in PTFE-lined spring housings. See [Design Decisions](../design-decisions.md).
 
 Labels: **[MFR]** marks a manufacturer or retailer claim that is not independently verified. **[SECONDARY]** marks a number from a citing source or search summary, not from the primary paper's text.
 

@@ -1,18 +1,24 @@
 # How It Works
 
-![The fingers open, and closed on a handle](../media/fingers.png)
+The glove bends the middle joint of each finger with a tendon that a small motor on the forearm winds in. This page follows the pull from the motor to the finger, and then the firmware that decides how hard to pull.
 
-*[Grip simulation](../analysis/grip-sim/README.md) in MuJoCo with the glove's real parts on the hand.*
+![The glove with its parts named](../media/overview.png)
 
 - [Tendon Path](#tendon-path)
 - [Motor Pack](#motor-pack)
+- [Electronics](#electronics)
 - [Control](#control)
 - [Limits](#limits)
 
 ## Tendon Path
 
-```
-motor ──▶ spool ──▶ cross pin ──▶ housing ──▶ ring ──▶ over the band ──▶ back to the ring (bead and knot)
+![The fingers open, and closed on a handle](../media/fingers.png)
+
+*[Grip simulation](../analysis/grip-sim/README.md) in MuJoCo with the glove's real parts on the hand.*
+
+```mermaid
+flowchart LR
+    A[Motor] --> B[Spool] --> C[Cross pin] --> D[Housing] --> E[Ring] --> F["Over the band"] --> G["Back to the ring: bead and knot"]
 ```
 
 1. An N20 gearmotor turns a spool about as thick as a pencil. The spool winds in the tendon at about 32 N, and at up to 37 N.
@@ -24,9 +30,9 @@ Tightening the tendon bends the middle joint. The tendon is greased, because fri
 
 ## Motor Pack
 
-![Inside the motor pack with all four motors pulling](../media/motor_pack.png)
+![The open motor pack with its parts named](../media/motor_pack.png)
 
-*[Motor pack simulation](../analysis/pack-sim/README.md) in MuJoCo, lid and release plate left out.*
+*[Motor pack simulation](../analysis/pack-sim/README.md) in MuJoCo at full pull. The lid and the release plate are left out.*
 
 Each finger has a sled that carries its motor and spool. Between pulls the gears inside the motor hold the tendon. The sleds slide on rails because the housings need slack when the wrist and knuckles move. An elastic silicone cord returns each sled.
 
@@ -37,11 +43,32 @@ There are two ways to release:
 | **Normal** | The motors unwind the tendons when you open your hand |
 | **Red lever** | The lever pulls one plate that lies across all four sleds and turns four small release levers. Each one frees the end of its housing, which slides back and lets the tendon go slack. A magnet in the lever moves away from a small switch in the lid, which switches the whole glove off |
 
-![Motor pack before and after the red lever is flipped](../media/red_lever_steps.png)
+![Motor pack before and after the red lever is flipped](../media/red_lever.png)
 
 *The same simulation before and after the red lever is flipped.*
 
+## Electronics
+
+![The open electronics box with its parts named](../media/electronics_box.png)
+
+The box sits behind the motor pack and holds the battery and one custom board. The board carries the Pico 2, two motor driver chips, the sensor multiplexer, the battery protection and every plug. See [Circuit Board](../pcb/README.md) and [Wiring](wiring.md).
+
 ## Control
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Ready: hand open for 2 s
+    Ready --> Pull: two fingers press
+    Pull --> Hold: target force reached
+    Hold --> Pull: squeeze grows, or a tendon slips
+    Hold --> Ease: squeeze eases
+    Ease --> Hold: help matches again
+    Pull --> Release: hand opens
+    Hold --> Release: hand opens
+    Ease --> Release: hand opens
+    Release --> Ready: tendons slack
+```
 
 | Phase | What the firmware does |
 |---|---|
@@ -55,7 +82,7 @@ Closing takes about 6 s in the simulation, most of it winding in slack.
 
 ### Adaptive Help
 
-![Squeeze with the glove compared with your own, on three handles](../media/adaptive_help.png)
+![Grip with and without the glove for three handles, and the force the glove adds](../media/adaptive_help.png)
 
 *[Grip simulation](../analysis/grip-sim/README.md#adaptive-help) in MuJoCo with the glove's own firmware, knuckles held steady.*
 
@@ -71,6 +98,6 @@ If a sensor breaks, the battery runs low or the control loop runs late, the firm
 
 ## Limits
 
-- By rough estimate, the gears hold 3 to 4 kg on one tendon before they turn. Test this on one motor first.
+- By rough estimate, the gears hold 3 to 4 kg on one tendon before they turn. [Step 23](assembly.md#step-23-test-what-one-motor-holds) measures it.
 - Handles of about 40 mm and larger fit best. On thinner handles the rings touch each other first.
 - Replace the tendons after about 500 grips. This number is an estimate.

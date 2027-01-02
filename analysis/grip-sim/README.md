@@ -4,9 +4,9 @@ Physics simulation of a hand wearing the glove, in [MuJoCo](https://mujoco.org/)
 
 ![The simulated hand gripping a 40 mm handle, without and with the glove's pull](../../media/sim_hand.png)
 
-*One grip at 40% effort with steady knuckles. In this one the glove adds 54 N. The median over eight positions is 52 N.*
+*One grip at 40% effort with steady knuckles. Green arrows show how hard each finger segment pushes on the handle. Here the glove adds about 54 N, and the median over eight positions is 52 N.*
 
-All numbers here are simulated. The hand's strength, the friction and the skin are assumptions.
+The hand's strength, the friction and the skin are assumed values, listed under [Model](#model).
 
 - [Quick Start](#quick-start)
 - [Files](#files)
@@ -26,8 +26,8 @@ python run_skin.py       # slippery and grippy gloves, about three minutes
 python run_release.py    # red lever, a few seconds
 python run_sessions.py   # the real firmware on the simulated hand, about four minutes
 python run_adaptive.py   # light to firm squeezes, and easing off, about four minutes
-python worn.py           # one grip with the glove's real parts, for the pictures
-python cover.py          # the same grip as the cover picture of the main README
+python worn.py           # one grip with the glove's real parts on the hand, half a minute
+python pictures.py       # draws that grip, about eight minutes
 ```
 
 `run_grip.py --quick` runs the 50 mm handle only.
@@ -46,7 +46,7 @@ python cover.py          # the same grip as the cover picture of the main README
 | `run_sessions.py` | Many grips with the firmware |
 | `run_adaptive.py` | How the firmware's help follows the wearer's own squeeze |
 | `worn.py` | One grip with the CAD model's parts on the hand, housings that bend and a thumb. Needs `gmsh`, `pyvista` and `matplotlib` too |
-| `cover.py` | The same grip drawn with studio light, and with the knit glove on the hand. Needs the same packages as `worn.py` |
+| `pictures.py` | Pictures and a film of that grip, with the knit glove on the hand. Needs the same packages as `worn.py` |
 
 ## Results
 
@@ -135,7 +135,7 @@ In nine different grips with 37 N on every tendon, all tendons were slack after 
 
 The firmware adds about half of the wearer's own squeeze instead of a fixed force. Each row is the mean of two positions, with steady knuckles:
 
-![Squeeze with the glove compared with your own, on three handles](../../media/adaptive_help.png)
+![Grip with and without the glove for three handles, and the force the glove adds](../../media/adaptive_help.png)
 
 | Effort | 40 mm: own → with glove | 50 mm | 70 mm |
 |---|---|---|---|

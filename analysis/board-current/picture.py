@@ -1,16 +1,17 @@
 """Draws the result of board_current.py over the board's own outline and printed names."""
 import os
+import sys
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 
 import board_current as bc
 
+sys.path.insert(0, os.path.join(bc.ROOT, "analysis"))
+import studio                                                               # noqa: E402
+
 MEDIA = os.path.join(bc.ROOT, "media")
-NAMES = ("Front", "Inner layer 1, ground", "Inner layer 2, supplies", "Back, seen from behind")
+NAMES = ("Front", "Inner layer 1: ground", "Inner layer 2: supplies", "Back, seen from behind")
 
 
 def panel(ax, dens, layer, norm):
@@ -30,28 +31,27 @@ def panel(ax, dens, layer, norm):
         names = np.ones(ink.shape + (4,))
         names[..., 3] = ink
         ax.imshow(turn(names), origin="lower", extent=ext, interpolation="antialiased", interpolation_stage="rgba")
-    ax.set_title(NAMES[layer], color="w", fontsize=13)
+    ax.set_title(NAMES[layer], loc="left", x=0.02, fontsize=15)
     ax.axis("off")
     return im
 
 
 def sheet(dens, layers, name, size, dpi):
     norm = LogNorm(0.3, 30)
-    fig, axes = plt.subplots(1, 2, figsize=size, facecolor="#14171c")
+    fig, axes = studio.chart(size[0] * 160, size[1] * 160, 1, 2)
     for ax, l in zip(axes, layers):
         im = panel(ax, dens, l, norm)
     fig.subplots_adjust(0.005, 0.09, 0.995, 0.95, wspace=0.01)
     bar = fig.colorbar(im, cax=fig.add_axes([0.3, 0.055, 0.4, 0.016]), orientation="horizontal", ticks=[0.3, 1, 3, 10, 30])
     bar.ax.set_xticklabels(["0.3", "1", "3", "10", "30"])
-    bar.set_label("current density, A/mm²", color="w", fontsize=11)
-    bar.ax.tick_params(colors="w")
-    fig.savefig(os.path.join(MEDIA, name), dpi=dpi, facecolor=fig.get_facecolor())
-    plt.close(fig)
+    bar.set_label("Current density, A/mm²", color=studio.INK, fontsize=12)
+    bar.outline.set_visible(False)
+    fig.savefig(os.path.join(MEDIA, name), dpi=dpi)
 
 
 def draw(dens):
     sheet(dens, (0, 3), "circuit_board.png", (15, 10.4), 150)
-    sheet(dens, (1, 2), "circuit_board_inner.png", (15, 10.4), 100)
+    sheet(dens, (1, 2), "circuit_board_inner.png", (15, 10.4), 120)
 
 
 if __name__ == "__main__":

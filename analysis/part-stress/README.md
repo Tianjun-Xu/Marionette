@@ -2,9 +2,11 @@
 
 Second opinion on all fourteen strength tests in `cad/source/test_*.test.txt`, and on three loads that are not among them. It uses the same loads and clamps with a different mesher ([gmsh](https://gmsh.info/)) and solver ([scikit-fem](https://github.com/kinnala/scikit-fem)).
 
-![Stress in the spool and in the front of the sled](../../media/part_stress.png)
+![Stress in the spool, the sled, the red lever and a strap slot](../../media/part_stress.png)
 
-Every load reaches the target of 2, but the layer strength is assumed. The proof load in [step 49](../../docs/assembly.md#step-49-one-finger-proof-load-the-tendon) of the assembly guide decides.
+*Four of the seventeen cases. Blue arrows are the loads, and the bending is drawn 10 times larger.*
+
+Every load reaches the target of 2 with the layer strengths listed under [Accuracy](#accuracy). The proof load in [step 49](../../docs/assembly.md#step-49-one-finger-proof-load-the-tendon) of the assembly guide checks the real print.
 
 ## Usage
 
@@ -47,22 +49,22 @@ The loads and clamps come from `cad/source/test_*.test.txt` and the three `test_
 
 ### What Was Changed
 
-The target was raised from 1.5 to 2 on 1 January 2027. Both columns give the lower of the two solvers. Three loads had never been tested before; their old values are from the CAD program only.
+The target was raised from 1.5 to 2 on 1 January 2027. Both columns give the lower of the two solvers. Three tests are new, and their old values are from the CAD program only.
 
 | Part | Before | Now | Change |
 |---|---|---|---|
 | Spool, one point | 1.65 | 2.41 | Polycarbonate instead of PETG |
 | Spool, held for 10 minutes | 1.51 | 2.24 | The same, and a thicker pin that sticks only about 4 mm out of the sled |
-| Hole of the spool's front pin | 1.12, never tested | 2.04 | Pin 2.5 mm thick instead of 2. The sled's front wall reaches back to the spool, and there is more plastic above the pin |
+| Hole of the spool's front pin | 1.12 (new test) | 2.04 | Pin 2.5 mm thick instead of 2. The sled's front wall reaches back to the spool, and there is more plastic above the pin |
 | Sled's front | 1.63 | 2.53 | The longer front wall and a smaller pocket behind the release pin |
 | Sled's cross pin holes | 1.58 | 3.23 | Ribs along the side walls, rounded corners |
 | Red lever | 1.57 | 2.22 | 5 mm thick instead of 4.4, and 1 mm wider |
 | Red lever's tongue | 1.60 | 2.03 | 2.6 mm thick instead of 2.2, with a smoother root |
-| Lid, under the red lever | 1.19, never tested | 2.03 | The flat seat runs on for 6 mm under the lever. The channels for the release levers start behind it |
+| Lid, under the red lever | 1.19 (new test) | 2.03 | The flat seat runs on for 6 mm under the lever. The channels for the release levers start behind it |
 | Release lever | 1.94 | 2.59 | Polycarbonate instead of PETG, and a thicker arm |
 | Front strap slot | 1.72 | 2.04 | Deeper bar, rounder slot |
 | Rear strap slot | 1.98 | 2.16 | The same |
-| Box strap slot | 1.07, never tested | 2.06 | Bar 5.5 mm deep instead of 3.4, rounder slot |
+| Box strap slot | 1.07 (new test) | 2.06 | Bar 5.5 mm deep instead of 3.4, rounder slot |
 
 ## Accuracy
 

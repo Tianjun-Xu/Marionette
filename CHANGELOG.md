@@ -12,18 +12,22 @@ All notable changes to this project are listed here. The format is based on [Kee
 - Firmware: the command `measure` finds `TIP_FROM_LINE` and `PALM_N_PER_VOLT` on a dummy finger, and `stream` prints all forces as a table.
 - Firmware: the command `cycle` finds `WIND_CREDIT` for each motor, and `trim` moves a tendon's start by a few millimetres without a new knot. In the simulation, a motor that winds 13% less than assumed moved the tendon by 78 to 87 mm in 60 grips, and by 1 to 3 mm in ten grips once `cycle` had measured it.
 - Grip simulation for smaller and larger hands and for three glove surfaces.
-- New cover picture with the knit glove on the hand, drawn from the grip simulation by `analysis/grip-sim/cover.py`.
+- **New pictures in one style,** all drawn from the simulations and the design files: cover, labelled overview, motor pack, red lever, printed parts and electronics box, plus two short films of a grip and of a release. `analysis/studio.py` holds the light, the labels and the chart style.
+- Two more cases in the stress picture, and a second panel in the grip chart that shows what the glove adds.
+- [`docs/development.md`](docs/development.md): setup, checks and conventions for changing the design.
 
 ### Changed
 
 - **The glove is a rubber-coated one now.** In the simulation the whole grip is 11 to 34% higher than with an uncoated one.
-- The project status is now "building and testing". The notices that the design has not been built are gone. The safety steps in the guides are unchanged.
+- **All safety information is in [`SAFETY.md`](SAFETY.md) now,** with a table of precautions for each stage of the build. The guides give plain instructions and link to it.
+- New README with the performance and the specifications up front.
 - Firmware: the long tone about a band that still feels a push repeats if the hand had opened.
 - Print times and weights now come from slicing the current files. The shopping list shows the filament needed.
 - All STEP files were exported again and checked part by part in a second CAD kernel.
 
 ### Fixed
 
+- The board check `pcb/source/drc.py` reported pins and nets that were fine. It now knows the netlist's pin names and the hand-soldered lid lead, and ends with OK or FAILED.
 - The red lever and the box's front lid were turned the wrong way up for printing. The CAD now turns them as the assembly guide says.
 - The fully open release levers touched the inside of the pack lid. Four shallow channels in the lid and a bevel on the levers now leave 0.36 mm.
 - The little finger's motor wires pressed on the lid with the sled right at the front. Their recess is longer now.

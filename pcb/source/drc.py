@@ -1,5 +1,5 @@
 # reads glove_board.kicad_pcb back: every net joined? shorts? smallest gaps, rings, edge distance
-import re,math,sys
+import json,re,math,sys
 from collections import defaultdict
 t=open('glove_board.kicad_pcb',encoding='utf8').read()
 tok=re.findall(r'"(?:[^"\\]|\\.)*"|[()]|[^\s()]+',t)
@@ -75,15 +75,23 @@ for k,(n,l,Q) in enumerate(Z):   # planes join own-net holes and pads inside the
     m=[i for i,it in enumerate(IT) if it[0]==n and l in it[1] and it[6] and inside(*it[6],Q)]
     if l.startswith('In'):
         for i in m[1:]: P[fd(i)]=fd(m[0])
+at={it[4]:i for i,it in enumerate(IT) if it[4] not in('track','via')}
+for a,b in(('J_LID.1','J_LID2.1'),('J_LID.4','J_LID2.2')): P[fd(at[a])]=fd(at[b])   # the lid lead, two wires soldered by hand
+size=lambda Q:(max(p[0] for p in Q)-min(p[0] for p in Q))*(max(p[1] for p in Q)-min(p[1] for p in Q))
+for n,l,Q in Z:   # the snap-off lid board: its ground area joins the switch and the lead
+    if n=='GND' and not l.startswith('In') and all(inside(*IT[at[q]][6],Q) for q in('J_LID2.1','SW1.2')) and not inside(*IT[at['J_LID.1']][6],Q): P[fd(at['SW1.2'])]=fd(at['J_LID2.1'])
 gr=defaultdict(lambda:defaultdict(list))
 for i,it in enumerate(IT):
     if it[4]!='track' and it[4]!='via': gr[it[0]][fd(i)].append(it[4])
-want={}
+want={};pad=json.load(open('pins.json',encoding='utf8'))   # the netlist's names for pins (K, +, G ...) and the pads' numbers
+num=lambda q:q.split('.')[0]+'.'+pad.get(q.split('.')[0],{}).get('pins',{}).get(q.split('.',1)[1],q.split('.',1)[1])
 for r in open('netlist.txt',encoding='utf8'):
-    if ':' in r: n,v=r.strip().split(':',1);want[n]=set(v.split())
+    m=re.fullmatch(r'([\w+-]+): (.+)',r.strip())
+    if m and len(m[2].split())>1: want[m[1]]={num(q) for q in m[2].split()}   # (a net with one pin is not connected to anything)
 have={n:{q for c in v.values() for q in c} for n,v in gr.items()}
-bad=[n for n in want if want[n]-have.get(n,set())];print('nets in list',len(want),'pins missing from board:',{n:want[n]-have.get(n,set()) for n in bad})
-print('split without counting outer fills:',{n:[len(c)<9 and c or len(c) for c in v.values()] for n,v in gr.items() if len(v)>1})
+bad={n:want[n]-have.get(n,set()) for n in want if want[n]-have.get(n,set())};split={n:[len(c)<9 and c or len(c) for c in v.values()] for n,v in gr.items() if len(v)>1}
+print('PINS','OK' if not bad else 'FAILED','nets with two or more pins:',len(want),'missing from the board:',bad)
+print('NETS','OK' if not split else 'FAILED','in more than one piece:',split)
 print('gaps under 0.2:',sorted(near)[:12],len(near))
 print('smallest ring',min((round((min(i[3][2]-i[3][0],i[3][3]-i[3][1])/2 if i[2]=='R' else i[3][4])-i[5]/2,3),i[4]) for i in IT if i[5]))
 E_=[(*map(F,g(e,'start')[1:3]),*map(F,g(e,'end')[1:3])) for e in D if e[0]=='gr_line' and g(e,'layer')[1]=='Edge.Cuts']

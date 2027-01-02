@@ -4,7 +4,9 @@
 
 *[Current simulation](../analysis/board-current/README.md) in scikit-fem with all four motors pulling.*
 
-One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery protection and connectors.
+One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery protection and connectors. It fills the electronics box next to the battery.
+
+![The open electronics box with its parts named](../media/electronics_box.png)
 
 | | |
 |---|---|
@@ -12,10 +14,9 @@ One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery 
 | **Layers** | 4 |
 | **Size** | About 54 × 72 mm, 1.6 mm thick |
 | **Parts** | 63. The main switch sits on a small board that snaps off one corner |
-| **Status** | Prototype |
+| **Checked with** | KiCad 8: electrical rules, design rules, netlist, footprints and Gerbers |
 
-> [!IMPORTANT]
-> The current glove has no servo and no cut-off switch, but it uses the same board. Leave the place marked SERVO empty, and solder a 10 mm piece of bare 22 AWG wire across the two CUT-OFF holes. Without that wire the motors get no power. See [Wiring](../docs/wiring.md).
+The current glove has no servo and no cut-off switch, but it uses the same board. Leave the place marked SERVO empty, and solder a 10 mm piece of bare 22 AWG wire across the two CUT-OFF holes. The motors' supply runs through that wire. See [Wiring](../docs/wiring.md).
 
 ## Schematic
 
@@ -27,18 +28,18 @@ One custom board carries the Pico 2, motor drivers, sensor multiplexer, battery 
 |---|---|---|
 | Rev 3.1 | [`rev3/`](rev3/README.md) | **Current.** Wider gaps and 5 V copper, and D3 changed to an SMBJ8.5A |
 | Rev 3 | – | Replaced by rev 3.1. Moved the balance socket within reach of the battery's own 45 mm wires, put the XT30 behind it, and moved the main fuse and power transistor to the back |
-| Rev 2 | [`rev2/`](rev2/README.md) | Deprecated. Does not fit the current box, so do not order it |
+| Rev 2 | [`rev2/`](rev2/README.md) | Replaced. Made for an earlier box |
 
 ## Ordering
 
 Upload `rev3/glove_board_gerbers.zip` to the board maker and use the [order settings](rev3/README.md#order-settings).
 
-Before you pay:
+Before ordering:
 
 1. **Run the design rule check.** Open `rev3/glove_board.kicad_pcb` in KiCad and run the check. The expected results are listed below.
 2. **Check the fit.** Print page 1 of `rev3/glove_board_sheets.pdf` at 100% and place your real parts on it.
 3. **Inspect every layer** in the board maker's viewer.
-4. **Get a review** of the battery and motor supply from someone who knows electronics.
+4. **Have the design reviewed,** above all the battery and motor supply.
 
 The boards need to cost 35 CAD or less, plus shipping, to stay within the 350 CAD project budget.
 
@@ -59,7 +60,7 @@ kicad-cli sch erc glove_board.kicad_sch
 kicad-cli pcb drc --schematic-parity glove_board.kicad_pcb
 ```
 
-KiCad also warns about printed lines clipped by pads or the board edge, which is harmless. Investigate anything else. The edge clearance rule is set to 0.3 mm, the value JLCPCB advises for a milled edge.
+KiCad also lists printed lines clipped by pads or the board edge, which is harmless. The edge clearance rule is set to 0.3 mm, the value JLCPCB advises for a milled edge.
 
 ## Editing the Board
 
@@ -77,7 +78,4 @@ python kicad_gerbers.py ../rev3/plot  # compares the Gerbers with KiCad's, see t
 
 Run `check.py` first. It creates `raster.npz`, which `gerber.py` and `kicad.py` need.
 
-`drc.py` reports two known false positives:
-
-- "Missing pins" with names like `the` and `from`. These are words from the header of the netlist.
-- GND and SW_ON shown as split. The script ignores the filled copper and the lead to the lid board.
+`drc.py` ends each check with OK or FAILED: every pin on its net, every net in one piece, and the distance of the copper to the edge.

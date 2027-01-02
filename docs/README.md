@@ -1,17 +1,20 @@
 # Documentation
 
+![The glove with its parts named](../media/overview.png)
+
 ## Guides
 
 Read them in this order.
 
 | Document | What it covers |
 |---|---|
-| [Safety](../SAFETY.md) | Limits, emergency release and known hazards |
+| [Safety](../SAFETY.md) | Limits, emergency release, checks and known hazards |
 | [How It Works](how-it-works.md) | Mechanism, control and limits |
 | [Printing](printing.md) | Print settings for every part |
 | [Assembly](assembly.md) | Full build and bench tests, step by step |
 | [Wiring](wiring.md) | Pinout, connectors and wire lengths |
 | [Testing](testing.md) | Results so far and the hardware test plan |
+| [Development](development.md) | Setup, checks and conventions for changing the design |
 
 ## Background
 

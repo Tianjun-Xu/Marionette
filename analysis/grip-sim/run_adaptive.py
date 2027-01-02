@@ -6,6 +6,7 @@ Every grip is run with and without the glove. In the third part the wearer start
 squeeze, then eases off and goes on holding.
 """
 import os
+import sys
 from multiprocessing import Pool
 
 import numpy as np
@@ -57,30 +58,22 @@ def one(case):
 
 def picture(curves):
     """curves: {handle: [(own squeeze, squeeze with the glove), ...]}"""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    ink, soft, grid = "#1f2328", "#59636e", "#e4e8ec"
-    fig, ax = plt.subplots(figsize=(8.6, 5.4), dpi=150, facecolor="white")
-    top = 235
-    ax.plot([0, top], [0, top], color=soft, lw=1.2, ls=(0, (4, 3)))
-    ax.text(209, 191, "no glove", color=soft, fontsize=10, rotation=41, ha="center", va="center")
-    for (size, line), hue in zip(curves.items(), ("#2a78d6", "#d98200", "#1a9a6c")):
-        x, y = np.array(line).T
-        ax.plot(x, y, color=hue, lw=2, marker="o", ms=6, label="%d mm handle" % size)
-    ax.set_title("Squeeze with the glove, N", loc="left", fontsize=11, color=ink)
-    ax.set_xlabel("your own squeeze, N", color=soft)
-    ax.legend(frameon=False, fontsize=10, labelcolor=ink, loc="upper left")
-    ax.set_xlim(0, top)
-    ax.set_ylim(0, top)
-    ax.grid(color=grid, lw=0.8)
-    ax.set_axisbelow(True)
-    ax.tick_params(colors=soft, length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    fig.tight_layout()
     here = os.path.dirname(os.path.abspath(__file__))
-    fig.savefig(os.path.join(os.path.dirname(os.path.dirname(here)), "media", "adaptive_help.png"), facecolor="white")
+    sys.path.insert(0, os.path.dirname(here))
+    import studio
+    fig, (a, b) = studio.chart(1920, 840, 1, 2)
+    top = 235
+    a.plot([0, top], [0, top], color=studio.SOFT, lw=1.3, ls=(0, (4, 3)))
+    a.text(212, 200, "No glove", color=studio.SOFT, fontsize=10, ha="left", va="center")
+    for (size, line), hue in zip(curves.items(), studio.HUES):
+        x, y = np.array(line).T
+        a.plot(x, y, color=hue, marker="o", ms=6, label="%d mm handle" % size)
+        b.plot(x, y - x, color=hue, marker="o", ms=6)
+    a.set(title="Grip with the glove, N", xlabel="Own squeeze, N", xlim=(0, top), ylim=(0, top))
+    b.set(title="Added by the glove, N", xlabel="Own squeeze, N", xlim=(0, top), ylim=(0, 60))
+    a.legend(loc="upper left", fontsize=10.5)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(os.path.join(os.path.dirname(os.path.dirname(here)), "media", "adaptive_help.png"))
 
 
 if __name__ == "__main__":

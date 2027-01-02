@@ -1,7 +1,6 @@
 # Board Rev 2
 
-> [!CAUTION]
-> **Deprecated. Do not order this version.** It does not fit the current box. Use [rev 3.1](../rev3/README.md). Rev 2 was never built or powered.
+Replaced by [rev 3.1](../rev3/README.md), which fits the current box. Kept for reference.
 
 Rev 2 removed the two push buttons, RELEASE (1.04 CAD) and START (0.45 CAD), which saved 1.49 CAD. No other part changed.
 

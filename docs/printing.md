@@ -1,9 +1,10 @@
 # Printing the Parts
 
+![Every printed part of the glove with its material](../media/printed_parts.png)
+
 The print files are in [`cad/print/`](../cad/print/README.md). They match the design as of 2 January 2027, and each one already lies the right way up.
 
-> [!IMPORTANT]
-> Do not rotate the files in the slicer, and do not use the files in `archive/`. Nearly every part has changed since those were made.
+Keep that orientation in the slicer, because the strength figures depend on it.
 
 ## Before You Print
 
@@ -16,7 +17,6 @@ The print files are in [`cad/print/`](../cad/print/README.md). They match the de
 - **Measure bought parts first.** Buy and measure the battery and electronics modules before printing the parts they sit in. Sellers do not always agree on sizes.
 - **Measure your fingers** before printing the rings and bands. There are up to five sizes for each finger, see [step 24](assembly.md#step-24-measure-each-finger-for-its-ring-and-band).
 - **Print the spools and release levers in PC.** It needs a nozzle of 260 to 280 °C, a bed of about 100 to 110 °C and dry filament. All eight weigh about 4 g together, so a print service or a school workshop is a good option. A PETG spool only reaches a safety factor of about 1.7.
-- **Keep the orientation given here.** The strength figures depend on it. The battery cover's catch, for example, is strong only if the box body is printed front end down.
 
 ## Step 1: Print the Test Parts
 
@@ -27,7 +27,7 @@ The print files are in [`cad/print/`](../cad/print/README.md). They match the de
 - Release lever, `pack_catch.stl` (1x)
 - Sled, `pack_sled.stl` (1x)
 
-The spool, lever and sled are the first set for the glove itself. **Do not print anything else until the release test and the motor test pass.** See [steps 13 to 23](assembly.md#test-the-release-and-one-motor-first) of the assembly guide.
+The spool, lever and sled are the first set for the glove itself. Use them for the release test and the motor test before printing the rest. See [steps 13 to 23](assembly.md#test-the-release-and-one-motor-first) of the assembly guide.
 
 ## Step 2: Print the Pack Base
 

@@ -1,38 +1,36 @@
-"""The cover picture of the README: the simulated grip of worn.py, drawn like a studio photo.
+"""The pictures of the glove on a hand, drawn from the simulated grip of worn.py.
 
 The pose, the tendons and the housings are the ones of the simulation. Only the drawing is different.
 The hand wears the knit glove with the coated palm: the smooth hand mesh in third-party/generic-hand
-is bent by the simulated joints. MuJoCo draws the scene many times, each time with one light from
-another direction, and the mean of these pictures has soft light and soft shadows.
+is bent by the simulated joints. The light comes from ../studio.py.
 
-Usage: python cover.py          (about two minutes; writes media/glove.png)
+Usage: python pictures.py             (all pictures, about eight minutes; writes them in media/)
+       python pictures.py glove grip  (only these)
 """
 import json
 import os
 import re
 import struct
+import sys
 import time
 from io import BytesIO
 
 import mujoco
 import numpy as np
 import pyvista as pv
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import worn
 from model import FINGERS, MM, fmt, frame, mesh, read
+
+import studio                                                               # noqa: E402  (worn.py adds its folder to the path)
+from studio import AMBER, INK, font, label, rgb, side_by_side
 
 GLB = os.path.join(worn.ROOT, "third-party", "generic-hand", "right.glb")
 THUMB = ("thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal")
 PARTS = ("proximal", "intermediate", "distal")
 CUFF = 60.0                     # mm along the arm, where the knit glove ends
-COUNT = 400                     # lights, one picture each
-
-
-def rgb(code):
-    """A colour as written for the web, as amounts of light."""
-    return (np.array([int(code[k:k + 2], 16) for k in (1, 3, 5)]) / 255) ** 2.2
-
+SIZE, EFFORT = 40, 0.4          # handle, mm, and the wearer's effort
 
 # what, colour, gloss (strength, sharpness): first match wins
 LOOKS = (
@@ -192,7 +190,23 @@ def round_bar(r, half, edge=0.0022):
     return v, np.vstack([np.stack([a, c, b], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
 
 
-def studio(dress):
+def longer(arm, reach=420.0, step=10.0):
+    """The arm model ends below the elbow. Its last section is drawn on, so that the arm leaves the picture."""
+    end = arm.points[:, 1].max() - 22
+    arm = arm.clip("y", origin=(0, end, 0)).triangulate()
+    edge = arm.extract_feature_edges(boundary_edges=True, feature_edges=False, manifold_edges=False, non_manifold_edges=False).points
+    ring = edge[np.abs(edge[:, 1] - end) < 0.01]
+    ring = ring[np.argsort(np.arctan2(*(ring - ring.mean(0))[:, [2, 0]].T))]
+    n, k = len(ring), int(reach / step)
+    grow = lambda i: ring.mean(0) + (ring - ring.mean(0)) * (1 + 0.10 * np.sin(min(i * step / 160, 1) * np.pi / 2)) + [0, i * step, 0]
+    v = np.vstack([grow(i) for i in range(k)])
+    i, j = np.meshgrid(np.arange(k - 1), np.arange(n), indexing="ij")
+    a, b, c, d = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n
+    t = np.vstack([np.stack([a, c, b], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
+    return arm.merge(surface(v, t), merge_points=True).extract_surface(algorithm="dataset_surface").triangulate()
+
+
+def scene(dress):
     """Adds the glove, smoother shapes, materials and a floor to the scene of worn.py."""
     def more(xml, F):
         xml, files = dress(xml, F)
@@ -201,7 +215,7 @@ def studio(dress):
         soft = arm.subdivide(1, "loop").smooth_taubin(n_iter=60, pass_band=0.02).subdivide(1, "loop").compute_normals(cell_normals=False, split_vertices=False)
         soft.points = soft.points + (0.8 + 0.8 * worn.smooth((soft.points[:, 1:2] - 75) / 15)) * soft.point_data["Normals"]   # smoothing takes a little off, and the straps must not float
         skin = glove_skin(F, soft)
-        arm = soft.clip("-y", origin=(0, CUFF - 8, 0)).triangulate()
+        arm = longer(soft.clip("-y", origin=(0, CUFF - 8, 0)).triangulate())
         v, t = arm.points, arm.faces.reshape(-1, 4)[:, 1:]
         xml = re.sub(r'<mesh name="arm_look" [^>]*/>', lambda m: '<mesh name="arm_look" smoothnormal="true" inertia="shell" vertex="%s" face="%s"/>'
                      % (fmt((v * MM).ravel()), " ".join(map(str, t.ravel()))), xml)
@@ -219,22 +233,19 @@ def studio(dress):
         r = float(re.search(r'name="handle" type="cylinder" size="([\d.e-]+)', xml).group(1))
         v, t = round_bar(r, 0.07)
         bar = '<mesh name="bar" inertia="shell" vertex="%s" face="%s"/>' % (fmt(v.ravel()), " ".join(map(str, t.ravel())))
-        looks = "".join('<material name="look%d" rgba="%s 1" specular="%g" shininess="%g"/>' % (k, fmt(rgb(c)), a, b) for k, (_, c, a, b) in enumerate(LOOKS))
-        xml = xml.replace("</asset>", bar + cuff + looks + '<texture name="knit" type="2d" file="knit.png"/>'
+        xml = xml.replace("</asset>", bar + cuff + studio.materials(LOOKS) + '<texture name="knit" type="2d" file="knit.png"/>'
                           '<material name="glove" texture="knit" specular="0.06" shininess="0.15"/><material name="hem" rgba="%s 1" specular="0.02"/>'
-                          '<material name="skin" rgba="%s 1" specular="0.10" shininess="0.25"/><material name="bar" rgba="%s 1" specular="0.3" shininess="0.5"/>'
-                          '<material name="floor" rgba="%s 1" specular="0"/></asset>'
-                          % tuple(fmt(rgb(c)) for c in ("#4a4e57", "#e6b899", "#cfae84", "#424a58")), 1)
-        xml = re.sub(r'<light [^>]*/>', '<light directional="true" pos="0 0 1" dir="0 0 -1" diffuse=".9 .9 .9" specular=".9 .9 .9" ambient="0 0 0" castshadow="true"/>'
-                     '<geom name="floor" type="plane" size="3 3 .1" pos="0 0 -0.085" material="floor" contype="0" conaffinity="0"/>' + "".join(hem), xml)
+                          '<material name="skin" rgba="%s 1" specular="0.10" shininess="0.25"/><material name="bar" rgba="%s 1" specular="0.3" shininess="0.5"/></asset>'
+                          % tuple(fmt(rgb(c)) for c in ("#4a4e57", "#e6b899", "#cfae84")), 1)
+        xml = re.sub(r'<light [^>]*/>', studio.LIGHT % (60, 60, -0.115) + "".join(hem), xml)
         xml = re.sub(r'(<geom name="handle" [^>]*/>)', r'\1<geom name="bar" type="mesh" mesh="bar" material="bar" contype="0" conaffinity="0" mass="0"/>', xml)
         xml = xml.replace("<deformable>", "<deformable>" + skin, 1)
-        xml = re.sub(r'<headlight [^>]*/>', '<headlight ambient=".05 .05 .05" diffuse="0 0 0" specular="0 0 0"/>', xml)
+        xml = re.sub(r'<headlight [^>]*/>', studio.HEADLIGHT, xml)
         return xml, files
     return more
 
 
-class Studio(worn.Worn):
+class Gloved(worn.Worn):
     def materials(self):
         """Each part gets its material. The plain finger shapes of worn.py are hidden under the glove."""
         m, hide = self.m, (1, 1, 1, 0)
@@ -243,87 +254,149 @@ class Studio(worn.Worn):
             s = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SKIN, "cad%d" % i)
             look = next((n for n, row in enumerate(LOOKS) if row[0] in path), None)
             if k >= 0 and look is not None:
-                m.geom_matid[k], m.geom_rgba[k] = m.material("look%d" % look).id, m.mat_rgba[m.material("look%d" % look).id]
+                studio.paint(m, k, "look%d" % look)
             if s >= 0:
                 m.skin_rgba[s] = (*rgb("#26282d"), 1)
         for g in range(m.ngeom):
-            name, body = m.geom(g).name, m.body(m.geom_bodyid[g]).name
-            if name.startswith("look_"):
+            if m.geom(g).name.startswith("look_"):
                 m.geom_rgba[g] = hide
-            if re.search(r"_h\d+$", body):
-                k = m.material("look%d" % [r[0] for r in LOOKS].index("Line housing")).id
-                m.geom_matid[g], m.geom_rgba[g] = k, m.mat_rgba[k]
+            if re.search(r"_h\d+$", m.body(m.geom_bodyid[g]).name):
+                studio.paint(m, g, "look%d" % [r[0] for r in LOOKS].index("Line housing"))
         m.geom_rgba[self.handle] = hide
-        a = m.geom("arm_look").id
-        m.geom_matid[a], m.geom_rgba[a] = m.material("skin").id, m.mat_rgba[m.material("skin").id]
+        studio.paint(m, m.geom("arm_look").id, "skin")
         m.tendon_rgba[:] = (*rgb("#f4f2ea"), 1)
         m.tendon_rgba[:, 3] = 0
         m.tendon_rgba[self.line_ten.ravel(), 3] = 1
 
-    def paint(self):
-        pass
-
-    def photo(self, size, look, distance, azimuth, elevation, fovy=20, count=COUNT, lens=0.0015, bright=1.9, seed=0):
-        """The mean of many pictures. The point looked at is sharp, and what is nearer or farther a little less."""
-        m, d, rng = self.m, self.d, np.random.default_rng(seed)
-        self.materials()
-        m.vis.global_.fovy = fovy
-        m.stat.extent, m.stat.center[:] = 0.30, look
-        m.vis.map.shadowclip, m.vis.map.znear, m.vis.map.zfar = 1.0, 0.1, 20
+    def pose(self, q):
+        """Put the hand in a stored pose."""
+        m, d = self.m, self.d
+        d.qpos[:] = q
         for f in FINGERS:
             b = m.body(f + "_h0")                               # from the simulated housing back to where the CAD model's ends
             g, back = b.geomadr[0], max(0.0, d.qpos[m.jnt_qposadr[b.jntadr[0]]]) + 0.008
             m.geom_size[g, 1], m.geom_pos[g], m.geom_sameframe[g] = back / 2, (0, 0, -back / 2), 0
         mujoco.mj_forward(m, d)
-        cam, opt = mujoco.MjvCamera(), mujoco.MjvOption()
-        cam.lookat[:], cam.distance, cam.azimuth, cam.elevation = look, distance, azimuth, elevation
-        opt.flags[mujoco.mjtVisFlag.mjVIS_ACTUATOR] = False
-        opt.sitegroup[:] = 0
-        az, el = np.radians([azimuth, elevation])
-        ahead = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
-        right = np.cross(ahead, [0, 0, 1.0])
-        right /= np.linalg.norm(right)
-        level = np.cross([0, 0, 1.0], right)
-        unit = lambda a: a / np.linalg.norm(a)
-        key, rim = unit(-0.75 * right - 0.25 * level + 1.0 * np.array([0, 0, 1.0])), unit(0.7 * right + 1.0 * level + 0.6 * np.array([0, 0, 1.0]))
-        total = np.zeros((size[1], size[0], 3))
-        sky = (np.arange(count) * 0.6180339887) % 1, (np.arange(count) + 0.5) / count
-        with mujoco.Renderer(m, size[1], size[0], max_geom=6000) as r:
-            for n in rng.permutation(count):
-                kind, b = n % 20, rng.random()
-                if kind < 9:                                     # a large window, a strip from behind, and the sky
-                    to = unit(key + 0.42 * unit(rng.normal(size=3)) * b ** 0.5)
-                elif kind < 12:
-                    to = unit(rim + 0.35 * unit(rng.normal(size=3)) * b ** 0.5)
-                else:
-                    t, z = 2 * np.pi * sky[0][n], np.sqrt(sky[1][n]) * 0.97 + 0.03
-                    to = np.array([np.cos(t) * np.sqrt(1 - z * z), np.sin(t) * np.sqrt(1 - z * z), z])
-                d.light_xdir[0], d.light_xpos[0] = -to, look + to
-                r.update_scene(d, cam, opt)
-                t, q = 2 * np.pi * rng.random(), lens * rng.random() ** 0.5
-                off, px = np.array([np.cos(t), np.sin(t)]) * q, (rng.random(2) - 0.5)
-                for c in r.scene.camera:
-                    up = np.array(c.up)
-                    side = np.cross(c.forward, up)
-                    high = (c.frustum_top - c.frustum_bottom) / size[1]
-                    c.pos[:] = np.array(c.pos) + side * off[0] + up * off[1]
-                    back = c.frustum_near / distance
-                    c.frustum_center += px[0] * high - off[0] * back
-                    c.frustum_top += px[1] * high - off[1] * back
-                    c.frustum_bottom += px[1] * high - off[1] * back
-                total += r.render()
-        light = total / count / 255 * bright
-        y, x = np.mgrid[-1:1:size[1] * 1j, -1:1:size[0] * 1j]
-        light *= (1 - 0.13 * (x * x + y * y))[..., None]                                     # a little darker at the corners
-        light = np.where(light > 0.8, 0.8 + 0.2 * np.tanh((light - 0.8) / 0.2), light)       # soft in the brightest spots
-        return Image.fromarray((np.clip(light, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8))
 
 
-VIEW = dict(size=(1920, 1080), look=(0.002, 0.016, -0.018), distance=0.54, azimuth=66, elevation=-28, bright=2.1)
+def simulate():
+    """One grip: the poses over time, the grip force at each, and the three stages."""
+    film, stage = [], {}
+
+    def watch(g, name):
+        stage[name] = dict(q=g.d.qpos.copy(), force=float(np.linalg.norm(g.forces()[1])), pushes=g.pushes())
+        if name == "open":
+            g.on_step = keep
+
+    def keep(g, every=[0]):
+        every[0] += 1
+        if every[0] % round(0.02 / g.dt) == 0:
+            film.append((g.d.qpos.copy(), g.forces()[1]))
+    g = worn.grip(SIZE, EFFORT, watch=watch)
+    g.on_step = None
+    g.materials()
+    return g, film, stage
+
+
+def arrows(pushes):
+    """Draws the push of each finger segment on the handle."""
+    def add(scene):
+        for p, f in pushes:
+            g = scene.geoms[scene.ngeom]
+            way = f / np.linalg.norm(f)
+            tip = p - way * 0.024                               # behind the finger, so that it can be seen
+            mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), np.zeros(3), np.eye(3).ravel(), np.array([*rgb("#2fd08c"), 1], np.float32))
+            mujoco.mjv_connector(g, mujoco.mjtGeom.mjGEOM_ARROW, 0.0028, tip - f * 0.0009, tip + f * 0.0009)     # drawn at half its length
+            g.emission = 0.5
+            scene.ngeom += 1
+    return add
+
+
+def save(image, name):
+    image.save(os.path.join(worn.MEDIA, name + ".png"), optimize=True)
+
+
+def glove(g, film, stage):
+    """The cover."""
+    g.pose(stage["pull"]["q"])
+    save(studio.Studio(g.m).aim((0.002, 0.016, -0.018), 0.54, 66, -28).photo(g.d), "glove")
+
+
+def overview(g, film, stage):
+    """The whole glove with the names of its parts."""
+    g.pose(stage["pull"]["q"])
+    s = studio.Studio(g.m, (2000, 1000)).aim((0.0, 0.118, 0.004), 0.98, 152, -34)
+    at = lambda x, y, z: s.where(np.array([x, y, z]) * MM)
+    parts = worn.cad_parts.load()
+    part = lambda words: s.where(g.d.geom("cad%d" % next(k for k, p in enumerate(parts) if words in p[0])).xpos)
+    tube = next(v for n, v, _ in parts if "Line housing, little finger" in n)
+    save(label(s.photo(g.d), (
+        ("Electronics box", "Battery, controller and motor drivers", at(-4, 272, 52), (1290, 90), "r"),
+        ("Motor pack", "Four gearmotors, one per finger", at(-6, 150, 50), (930, 165), "r"),
+        ("Tendon housings", "Spring sheaths with a PTFE liner", at(*tube[np.abs(tube[:, 1] - 66) < 3].mean(0)), (660, 262), "r"),
+        ("Guide", "Keeps the housings on the back of the hand", part("Dorsal housing guide"), (480, 370), "r"),
+        ("Ring", "Anchors the tendon", part("P1 ring"), (360, 540), "r"),
+        ("Band", "Bends the middle joint", part("P2 band"), (330, 730), "r"),
+        ("Red lever", "Frees all four tendons and cuts the power", part("Red release lever"), (1130, 700), "l"),
+        ("Coated knit glove", "Rubber palm for a better hold", at(20, 8, -14), (880, 860), "l"),
+    )), "overview")
+
+
+def fingers(g, film, stage):
+    """Open, and closed on the handle."""
+    shots = []
+    for k in ("open", "pull"):
+        g.pose(stage[k]["q"])
+        shots.append(studio.Studio(g.m, (1000, 760)).aim((0.0, -0.045, -0.022), 0.56, 158, -12).photo(g.d))
+    save(side_by_side(shots, ("Open: tendons slack", "Closed: motors pulling")), "fingers")
+
+
+def sim_hand(g, film, stage):
+    """The push of each finger segment, without and with the glove's pull."""
+    shots = []
+    for k in ("own", "pull"):
+        g.pose(stage[k]["q"])
+        shots.append(studio.Studio(g.m, (1000, 760)).aim((0.0, -0.056, -0.030), 0.56, 170, -13).photo(g.d, extra=arrows(stage[k]["pushes"])))
+    save(side_by_side(shots, ("Own squeeze: %.0f N" % stage["own"]["force"], "With the glove pulling: %.0f N" % stage["pull"]["force"])), "sim_hand")
+
+
+def gauge(image, own, force, top=220):
+    """A bar with the grip force under a picture of the film."""
+    w, h = image.size
+    draw, x0, x1, y = ImageDraw.Draw(image), 40, w - 40, h - 34
+    at = lambda f: x0 + (x1 - x0) * min(f / top, 1)
+    draw.rounded_rectangle([x0, y - 7, x1, y + 7], 7, fill="#2b313c")
+    if force > 4:
+        draw.rounded_rectangle([x0, y - 7, max(at(force), x0 + 14), y + 7], 7, fill=AMBER if force > own + 2 else "#8b95a5")
+        draw.rounded_rectangle([x0, y - 7, max(at(min(force, own)), x0 + 14), y + 7], 7, fill="#8b95a5")
+    draw.text((x0, y - 30), "Own squeeze  %.0f N" % min(force, own), font=font(21, True), fill=INK, anchor="lm")
+    if force > own + 2:
+        draw.text((x1, y - 30), "Added by the glove  +%.0f N" % (force - own), font=font(21, True), fill="#f0b23c", anchor="rm")
+    return image
+
+
+def grip(g, film, stage):
+    """A short film of the grip, with the force in every picture."""
+    s = studio.Studio(g.m, (960, 540)).aim((0.006, -0.026, -0.026), 0.60, 146, -16)
+    force = np.array([f for _, f in film])
+    k = np.ones(9) / 9
+    size = np.linalg.norm(np.column_stack([np.convolve(np.pad(c, 4, "edge"), k, "valid") for c in force.T]), axis=1)
+    shots = []
+    for (q, _), f in list(zip(film, size))[::3]:
+        g.pose(q)
+        shots.append(gauge(s.photo(g.d, count=72), stage["own"]["force"], f))
+    shots[0].save(os.path.join(worn.MEDIA, "grip.webp"), save_all=True, append_images=shots[1:], loop=0, quality=72, method=6,
+                  duration=[900] + [60] * (len(shots) - 2) + [2200])
+
+
+ALL = (glove, overview, fingers, sim_hand, grip)
 
 if __name__ == "__main__":
     t0 = time.time()
-    worn.Worn, worn.dress = Studio, studio(worn.dress)
-    g = worn.grip(40)
-    g.photo(**VIEW).save(os.path.join(worn.MEDIA, "glove.png"), optimize=True)
-    print("%.0f s" % (time.time() - t0))
+    worn.Worn, worn.dress = Gloved, scene(worn.dress)
+    world = simulate()
+    wanted = [a for a in sys.argv[1:] if not a.startswith("-")]
+    for draw in ALL:
+        if not wanted or draw.__name__ in wanted:
+            draw(*world)
+            print("%-10s %.0f s" % (draw.__name__, time.time() - t0), flush=True)

@@ -2,8 +2,7 @@
 
 Existing grip-assist gloves and tendon-driven soft hand exoskeletons, gloves with locks, and what is new about a back-routed glove. Literature notes, collected on 21 December 2026.
 
-> [!NOTE]
-> These notes are older than the current design. The glove now drives only the middle joint of each finger, with the tendon looped over a band on the middle segment, and it has no lock: the motors' gears hold the grip. The points about a zero-power lock apply to the earlier ratchet version. See [Design Decisions](../design-decisions.md).
+**Current design:** The glove now drives only the middle joint of each finger, with the tendon looped over a band on the middle segment, and it has no lock: the motors' gears hold the grip. The points about a zero-power lock apply to the earlier ratchet version. See [Design Decisions](../design-decisions.md).
 
 Source labels:
 
